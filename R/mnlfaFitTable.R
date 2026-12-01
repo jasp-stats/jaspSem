@@ -286,7 +286,7 @@
 
   keys <- c("invarianceTestScalar", "invarianceTestStrict")
   if (length(spec[["continuous"]]) == 0 && all(keys %in% names(spec[["models"]]))) {
-    fields <- c("loadings", "intercepts", "residualVariances", "variances", "means", "covariances")
+    fields <- c("loadings", "intercepts", "residualVariances", "variances", "means", "covariances", "excluded")
     if (identical(spec[["models"]][[keys[1]]][fields], spec[["models"]][[keys[2]]][fields]))
       notes <- c(notes, gettext("With only categorical indicators, the scalar and strict models are identical."))
   }

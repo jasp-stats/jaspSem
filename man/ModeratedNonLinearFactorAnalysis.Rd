@@ -25,6 +25,7 @@ ModeratedNonLinearFactorAnalysis(
   moderatorInteractionTerms = list(),
   moderators = list(optionKey = "variable", types = list(), value = list()),
   parameterEstimatesAlphaLevel = 0.05,
+  parameterEstimatesAnchorSensitivity = FALSE,
   parameterEstimatesFactorCovariances = FALSE,
   parameterEstimatesFactorMeans = FALSE,
   parameterEstimatesFactorVariance = FALSE,
@@ -60,7 +61,7 @@ Defaults to \code{FALSE}.}
 
 \item{factors, }{Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.}
 
-\item{includeIndividualModerationsList, }{For each model, tick the parameters that depend on the moderators (on all moderator terms). Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.}
+\item{includeIndividualModerationsList, }{For each model, tick the parameters that depend on the moderators. With several moderators, the boxes next to a loading or intercept (thresholds) choose which of them apply. Squares and cubes follow their moderator. An interaction applies to an indicator only if both of its moderators are ticked. Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.}
 
 \item{indicatorPreprocessing, }{Transformation of the continuous (scale) indicators before fitting, with the mean and standard deviation of the analysed cases. Ordinal indicators are never transformed.
 \itemize{
@@ -89,6 +90,9 @@ Defaults to \code{FALSE}.}
 \item{moderators, }{Variables that can moderate the measurement model. Scale moderators with more than two distinct values are standardized on the analysed cases (effects per standard deviation); with two values they are used as coded. Nominal moderators are dummy coded against their first level. Cases with a missing moderator value are excluded.}
 
 \item{parameterEstimatesAlphaLevel, }{Significance level alpha of the tests; confidence intervals and plot bands have level 1 - alpha.}
+
+\item{parameterEstimatesAnchorSensitivity, }{For metric and partial metric models: display the factor-mean effects that the fitted model implies if another indicator is taken as the anchor. A row of a power or an interaction shows the coefficient of that term. Choose the anchor before looking at this table; the data cannot show which anchor is correct.
+Defaults to \code{FALSE}.}
 
 \item{parameterEstimatesFactorCovariances, }{Display the factor correlations: the baseline on the Fisher z and the correlation scale, moderation effects on the Fisher z scale.
 Defaults to \code{FALSE}.}

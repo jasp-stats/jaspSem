@@ -36,8 +36,8 @@
     moderators     = prepared[["formula"]],
     standardize    = TRUE,
     continuous     = spec[["continuous"]],
-    loading_mod    = m[["loadings"]],
-    threshold_mod  = m[["intercepts"]],
+    loading_mod    = .mnlfaItemModeration(m, "loadings",   .mnlfaPreparedDesign(prepared)),
+    threshold_mod  = .mnlfaItemModeration(m, "intercepts", .mnlfaPreparedDesign(prepared)),
     resvar_mod     = m[["residualVariances"]],
     mean_mod       = factorList(m[["means"]]),
     var_mod        = factorList(m[["variances"]]),
@@ -46,6 +46,24 @@
     cov_param      = "fisherz",
     sparse         = 5
   )
+}
+
+#' The moderated loadings or intercepts (thresholds) of a model, as mofia_model() takes them
+#'
+#' The ticked indicators, if every moderator moderates them. Otherwise a list with the moderator columns per indicator
+#' (TRUE: all). An indicator has a term if all moderators of the term moderate it: squares and cubes follow their
+#' moderator, an interaction needs both. `columns`: the names to use, one per column of `design`.
+#' @noRd
+.mnlfaItemModeration <- function(m, parameter, design, columns = design[["columns"]]) {
+  items    <- m[[parameter]]
+  excluded <- m[["excluded"]][[parameter]]
+  if (length(excluded) == 0)
+    return(items)
+  return(lapply(stats::setNames(items, items), function(item) {
+    if (is.null(excluded[[item]]))
+      return(TRUE)
+    columns[!vapply(design[["variables"]], function(v) any(v %in% excluded[[item]]), TRUE)]
+  }))
 }
 
 #' Build the MoFIA model and collect its conditions
@@ -118,7 +136,9 @@
   # always gives at least one warning, also when its $issues are missing or unusable.
   conditions <- c(if (!is.null(built[["identificationError"]])) list(built[["identificationError"]]),
                   built[["identificationWarnings"]])
-  reported   <- list(means = character(0), variances = character(0))
+  reported   <- list(means = NULL, variances = NULL)
+  variables  <- if (length(conditions) > 0)
+    tryCatch(with(.mnlfaPreparedDesign(prepared), stats::setNames(variables, columns)), error = function(e) NULL)
   # The moderator terms are named with their display labels (as in the parameter tables): from the MoFIA model's design
   # and columns when MoFIA built the model, otherwise (a refused model) from the prepared design.
   labels     <- if (length(conditions) > 0) {
@@ -130,7 +150,8 @@
   for (condition in conditions) {
     fromError  <- inherits(condition, "mofia_identification_error")
     translated <- .mnlfaIdentificationMessages(condition[["issues"]], m, titles, spec, fromError = fromError,
-                                               conditionText = conditionMessage(condition), labels = labels)
+                                               conditionText = conditionMessage(condition), labels = labels,
+                                               variables = variables)
     if (fromError && length(translated[["errors"]]) == 0)
       translated[["errors"]] <- gettextf("Model %1$s is not identified. MoFIA reported: %2$s", label,
                                          conditionMessage(condition))
@@ -139,8 +160,8 @@
                                            conditionMessage(condition))
     out[["errors"]]   <- c(out[["errors"]], translated[["errors"]])
     out[["warnings"]] <- c(out[["warnings"]], translated[["warnings"]])
-    reported[["means"]]     <- c(reported[["means"]], translated[["reported"]][["means"]])
-    reported[["variances"]] <- c(reported[["variances"]], translated[["reported"]][["variances"]])
+    reported[["means"]]     <- rbind(reported[["means"]], translated[["reported"]][["means"]])
+    reported[["variances"]] <- rbind(reported[["variances"]], translated[["reported"]][["variances"]])
   }
 
   anchors <- .mnlfaDistinctAnchorMessages(spec, model, reported = reported)
@@ -158,12 +179,14 @@
 }
 
 # Translate MoFIA's $issues rows (columns factor, parameter, status; never the message text, except
-# inside the generic frame for rows that cannot be classified). `labels`: display labels of the model-matrix columns.
-.mnlfaIdentificationMessages <- function(issues, m, titles, spec, fromError, conditionText = NULL, labels = NULL) {
+# inside the generic frame for rows that cannot be classified). `labels`: display labels of the model-matrix columns;
+# `variables`: the moderators of each. `reported`: the factors with a message, and the moderators it is about.
+.mnlfaIdentificationMessages <- function(issues, m, titles, spec, fromError, conditionText = NULL, labels = NULL,
+                                         variables = NULL) {
   label    <- m[["label"]]
   errors   <- character(0)
   warnings <- character(0)
-  reported <- list(means = character(0), variances = character(0))
+  reported <- list(means = NULL, variances = NULL)
 
   usable <- is.data.frame(issues) && all(c("factor", "parameter", "status") %in% names(issues))
   if (!usable)
@@ -197,8 +220,9 @@
 
     # Every text names the moderator terms of its issue row, with their display labels.
     terms <- .mnlfaIssueTerms(field("moderators", i), spec[["decoded"]], labels)
+    about <- data.frame(factor = factor, moderator = .mnlfaIssueModerators(field("moderators", i), variables))
     if (parameter == "mean") {
-      reported[["means"]] <- c(reported[["means"]], factor)
+      reported[["means"]] <- rbind(reported[["means"]], about)
       if (status == "not_identified") {
         text <- gettextf("Model %1$s is not identified: the mean of factor '%2$s' and the intercepts or thresholds of all its indicators depend on the moderators (%3$s), and a shift of the mean is offset exactly by shifts of the intercepts or thresholds. Keep at least one anchor indicator (leave its intercepts unchecked) or uncheck the factor mean.",
                          label, title, terms)
@@ -211,7 +235,7 @@
                                          label, title, terms))
       }
     } else {
-      reported[["variances"]] <- c(reported[["variances"]], factor)
+      reported[["variances"]] <- rbind(reported[["variances"]], about)
       if (status == "not_identified")
         errors <- c(errors, gettextf("Model %1$s is not identified: the variance of factor '%2$s' and the loadings of all its indicators depend on the binary moderator (%3$s), and a larger factor variance is offset exactly by smaller loadings. Keep at least one anchor indicator (leave its loadings unchecked) or uncheck the factor variance.",
                                      label, title, terms))
@@ -221,6 +245,14 @@
     }
   }
   return(list(errors = unique(errors), warnings = unique(warnings), reported = reported))
+}
+
+# The moderators one MoFIA issue row is about; NA (any) if its columns cannot be read. A column of several moderators
+# (an interaction) is listed only together with the columns of these moderators.
+.mnlfaIssueModerators <- function(terms, variables) {
+  columns <- if (!is.null(variables) && !is.na(terms)) .mnlfaSplitColumns(terms, names(variables))
+  found   <- unique(unlist(Filter(function(v) length(v) == 1, variables[columns])))
+  return(if (length(found) > 0) found else NA_character_)
 }
 
 # The moderator terms of one MoFIA issue row for display. MoFIA lists its model-matrix columns (comma separated);
@@ -242,7 +274,9 @@
 # its own anchor indicator with unmoderated intercept (loading)? The deficient set is split into its
 # connected groups (factors linked through shared eligible anchors); each group is judged on its own,
 # so a moderated loading on an unrelated factor cannot soften the verdict for another group.
-# Factors already reported by a per-factor rule for the same parameter are reported only there.
+# Factors already reported by a per-factor rule for the same parameter (and moderator) are reported only there.
+# With moderators excluded for single indicators, every moderator is checked on its own. Squares, cubes and interactions
+# need no check: an indicator that is not moderated by a moderator is not moderated by them either.
 .mnlfaDistinctAnchorMessages <- function(spec, model, reported) {
   m        <- spec[["models"]][[model]]
   label    <- m[["label"]]
@@ -250,38 +284,60 @@
   warnings <- character(0)
   indicatorsOf <- stats::setNames(lapply(spec[["factors"]], `[[`, "indicators"), spec[["factorNames"]])
 
-  checks <- list(
-    list(factors = m[["means"]],     free = setdiff(spec[["indicators"]], m[["intercepts"]]),
-         reported = reported[["means"]],     what = gettext("means"),     anchorPar = gettext("intercepts"),
-         isMeans = TRUE),
-    list(factors = m[["variances"]], free = setdiff(spec[["indicators"]], m[["loadings"]]),
-         reported = reported[["variances"]], what = gettext("variances"), anchorPar = gettext("loadings"),
-         isMeans = FALSE))
+  moderators <- if (length(m[["excluded"]]) == 0) NA_character_ else spec[["moderatorVariables"]]
+  free       <- function(parameter, v) {
+    setdiff(spec[["indicators"]], Filter(function(item) !v %in% m[["excluded"]][[parameter]][[item]], m[[parameter]]))
+  }
+  alreadyReported <- function(x, v) x[["factor"]][is.na(v) | is.na(x[["moderator"]]) | x[["moderator"]] == v]
+  found      <- list()                                # per message and severity: the moderators
+  for (v in moderators) {
+    checks <- list(
+      list(factors = m[["means"]],     free = free("intercepts", v),
+           reported = alreadyReported(reported[["means"]], v),     what = gettext("means"),     anchorPar = gettext("intercepts"),
+           isMeans = TRUE),
+      list(factors = m[["variances"]], free = free("loadings", v),
+           reported = alreadyReported(reported[["variances"]], v), what = gettext("variances"), anchorPar = gettext("loadings"),
+           isMeans = FALSE))
 
-  for (check in checks) {
-    if (length(check[["factors"]]) == 0)
-      next
-    eligible <- stats::setNames(lapply(check[["factors"]], function(f) intersect(indicatorsOf[[f]], check[["free"]])),
-                                check[["factors"]])
-    owner   <- .mnlfaMaxMatching(eligible)
-    deficit <- .mnlfaDeficientSet(eligible, owner)
-    for (group in .mnlfaAnchorGroups(deficit, eligible)) {
-      report <- spec[["factorNames"]][spec[["factorNames"]] %in% setdiff(group, check[["reported"]])]
-      if (length(report) == 0)
+    for (check in checks) {
+      if (length(check[["factors"]]) == 0)
         next
-      sharedAnchors <- spec[["indicators"]][spec[["indicators"]] %in% unlist(eligible[group], use.names = FALSE)]
-      loadingMod    <- any(unique(unlist(indicatorsOf[group], use.names = FALSE)) %in% m[["loadings"]])
-      reportTitles  <- spec[["factorTitles"]][match(report, spec[["factorNames"]])]
-      text <- gettextf("Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their %4$s cannot all be separated. Give one of these factors an additional anchor (leave the %5$s of another of its indicators unchecked) or uncheck the %4$s of one of them.",
-                       label,
-                       paste(sprintf("'%s'", reportTitles), collapse = ", "),
-                       paste(spec[["decoded"]][sharedAnchors], collapse = ", "),
-                       check[["what"]], check[["anchorPar"]])
-      if (check[["isMeans"]] && !loadingMod)
-        errors <- c(errors, text)
-      else
-        warnings <- c(warnings, text)
+      eligible <- stats::setNames(lapply(check[["factors"]], function(f) intersect(indicatorsOf[[f]], check[["free"]])),
+                                  check[["factors"]])
+      owner   <- .mnlfaMaxMatching(eligible)
+      deficit <- .mnlfaDeficientSet(eligible, owner)
+      for (group in .mnlfaAnchorGroups(deficit, eligible)) {
+        report <- spec[["factorNames"]][spec[["factorNames"]] %in% setdiff(group, check[["reported"]])]
+        if (length(report) == 0)
+          next
+        sharedAnchors <- spec[["indicators"]][spec[["indicators"]] %in% unlist(eligible[group], use.names = FALSE)]
+        loadingMod    <- any(unique(unlist(indicatorsOf[group], use.names = FALSE)) %in% m[["loadings"]])
+        reportTitles  <- spec[["factorTitles"]][match(report, spec[["factorNames"]])]
+        isError <- check[["isMeans"]] && !loadingMod
+        text    <- if (isError)
+          gettext("Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their %4$s cannot all be separated. Give one of these factors an additional anchor (leave the %5$s of another of its indicators unchecked) or uncheck the %4$s of one of them.")
+        else
+          gettext("Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their %4$s can be hard or impossible to separate. Consider giving one of these factors an additional anchor (leave the %5$s of another of its indicators unchecked) or unchecking the %4$s of one of them.")
+        text    <- sprintf(text, label,
+                           paste(sprintf("'%s'", reportTitles), collapse = ", "),
+                           paste(spec[["decoded"]][sharedAnchors], collapse = ", "),
+                           check[["what"]], check[["anchorPar"]])
+        known   <- match(TRUE, vapply(found, function(x) x[["text"]] == text && x[["isError"]] == isError, TRUE))
+        if (is.na(known))
+          known <- length(found) + 1
+        found[[known]] <- list(text = text, isError = isError,
+                               moderators = c(if (known <= length(found)) found[[known]][["moderators"]], v))
+      }
     }
+  }
+  for (x in found) {
+    message <- if (setequal(x[["moderators"]], moderators)) x[["text"]] else
+      paste(x[["text"]], gettextf("This concerns the moderators: %s.",
+                                  paste(spec[["decoded"]][x[["moderators"]]], collapse = ", ")))
+    if (x[["isError"]])
+      errors <- c(errors, message)
+    else
+      warnings <- c(warnings, message)
   }
   return(list(errors = errors, warnings = warnings))
 }

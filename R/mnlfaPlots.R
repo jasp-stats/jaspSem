@@ -247,10 +247,7 @@
   X <- X[, index, drop = FALSE]
   colnames(X) <- columns
   attr(X, "assign") <- NULL
-  factors <- attr(tt, "factors")
-  exprs   <- as.list(attr(tt, "variables"))[-1]
-  attr(X, "termVariables") <- lapply(assign[index], function(term)
-    unique(unlist(lapply(exprs[factors[, term] > 0], all.vars))))
+  attr(X, "termVariables") <- .mnlfaTermVariables(tt, assign[index])
   return(X)
 }
 
@@ -619,6 +616,8 @@
     notes <- c(notes, sprintf(ngettext(length(data[["terms"]]), "The curve includes the moderator term %s.",
                                        "The curve includes the moderator terms %s."),
                               paste(data[["terms"]], collapse = ", ")))
+  else
+    notes <- c(notes, gettextf("In model %s, this parameter does not depend on the plotted moderators; the curve is constant.", label))
   notes <- c(notes, moderators[["notes"]], data[["fixedNote"]])
 
   item        <- match(target[["item"]], fit[["model"]][["items"]])

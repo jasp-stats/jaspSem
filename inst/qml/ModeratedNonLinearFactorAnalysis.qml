@@ -38,6 +38,7 @@ Form
 	// have together with its preset default at that moment, and restores that value after such a push (checked in JASP
 	// Desktop 0.98.1). Memory of this form only, not saved: a saved file keeps the values themselves.
 	property var	rowMemory:		({})
+	property var	excludedMemory:	({})	// the same for the excluded moderators of a row
 	// The number of factors as an int: a rename does not change it, so the parameter lists are not rebuilt on a rename.
 	property int	factorCount:	factors.factorsTitles.length
 
@@ -46,11 +47,18 @@ Form
 		rowMemory[key] = {value: value, preset: preset};
 	}
 
+	// The stored exclusions of a row; anything else than an array of names counts as none (R refuses the model).
+	function parseExcluded(text)
+	{
+		try { var x = JSON.parse(text); return Array.isArray(x) && x.every(y => typeof y === "string") ? x : []; } catch (e) { return []; }
+	}
+
 	function forgetModel(model)
 	{
-		for (var key in rowMemory)
-			if (key.indexOf(model + "|") === 0)
-				delete rowMemory[key];
+		for (const memory of [rowMemory, excludedMemory])
+			for (var key in memory)
+				if (key.indexOf(model + "|") === 0)
+					delete memory[key];
 	}
 
 	// An interaction row is remembered by its unordered pair, so that "Male:Age" finds the choice made for "Age:Male".
@@ -357,7 +365,7 @@ Form
 			optionKeyLabel: "keyLabel"
 			id: modFirstLayer
 			addItemManually: false
-			info: qsTr("For each model, tick the parameters that depend on the moderators (on all moderator terms). Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.")
+			info: qsTr("For each model, tick the parameters that depend on the moderators. With several moderators, the boxes next to a loading or intercept (thresholds) choose which of them apply. Squares and cubes follow their moderator. An interaction applies to an indicator only if both of its moderators are ticked. Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.")
 			rowComponent: TabView
 			{
 				id: modSecondLayer
@@ -386,7 +394,7 @@ Form
 						name: "moderationItemList"
 						implicitWidth: modThirdLayer.width - 2
 						addItemManually: false
-						headerLabels: [qsTr("Include"), "   ", qsTr("Display Plot")]
+						headerLabels: [qsTr("Include")]
 						// Categorical indicators have no residual-variance rows.
 						source: modThirdLayer.moderationTypeValue == "indicators" ?
 							{name: factors.name, use: rowValue == "residualVariances" ? "type=scale" : ""} :
@@ -434,9 +442,81 @@ Form
 										checked = m.value;
 								}
 								Component.onCompleted:			Qt.callLater(settle)
-								onClicked:						rememberRow(memoryKey, checked, presetDefaultChecked)
-								onCheckedChanged:				if (settled) { if (control.activeFocus) rememberRow(memoryKey, checked, presetDefaultChecked); else Qt.callLater(restore) }
-								onPresetDefaultCheckedChanged:	if (settled) { rememberRow(memoryKey, presetDefaultChecked, presetDefaultChecked); Qt.callLater(restore) }
+								onClicked:						{ rememberRow(memoryKey, checked, presetDefaultChecked); excludedModerators.store([]) }
+								onCheckedChanged:				if (settled) { if (control.activeFocus) { rememberRow(memoryKey, checked, presetDefaultChecked); excludedModerators.store([]) } else Qt.callLater(restore) }
+								onPresetDefaultCheckedChanged:	if (settled) { rememberRow(memoryKey, presetDefaultChecked, presetDefaultChecked); excludedModerators.store([]); Qt.callLater(restore) }
+							}
+							// The moderators that do NOT moderate this parameter, as a JSON array of their names ("[]": all moderators do). One field
+							// per row holds the choice; the boxes beside it only show and edit it.
+							TextField
+							{
+								id:				excludedModerators
+								name:			"excludedModerators"
+								visible:		false
+								defaultValue:	"[]"
+								property var	names:	parseExcluded(value)
+								property string	memoryKey:	includeIndividualModeration.memoryKey
+								// Single moderators can be chosen for loadings and intercepts only.
+								property bool	eligible:	(modFourthLayer.moderationParamValue === "loadings" || modFourthLayer.moderationParamValue === "intercepts") &&
+																moderators.columnsNames.length > 1
+								property bool	settled:	false
+								function settle()
+								{
+									if (excludedMemory[memoryKey] === undefined)
+										excludedMemory[memoryKey] = value;
+									else
+										restore();
+									settled = true;
+									checkLeft();
+								}
+								function restore()	{ var m = excludedMemory[memoryKey]; if (m !== undefined && value !== m) value = m; }
+								// The moderators that are left; with several moderators and none left, the row is not moderated: Include is
+								// unticked and the exclusions are cleared, so ticking Include again means all moderators.
+								property int	remaining:	moderators.columnsNames.filter(x => names.indexOf(x) === -1).length
+								function store(list)
+								{
+									excludedMemory[memoryKey] = JSON.stringify(list);
+									value = JSON.stringify(list);
+								}
+								function toggle(moderator, wanted)
+								{
+									if (wanted !== undefined && wanted === (names.indexOf(moderator) === -1))
+										return;
+									store(names.indexOf(moderator) === -1 ? names.concat([moderator]) : names.filter(x => x !== moderator));
+									checkLeft();
+								}
+								function checkLeft()
+								{
+									if (!settled || !eligible || remaining > 0 || !includeIndividualModeration.checked)
+										return;
+									rememberRow(includeIndividualModeration.memoryKey, false, includeIndividualModeration.presetDefaultChecked);
+									includeIndividualModeration.checked = false;
+									store([]);
+								}
+								onRemainingChanged:	if (settled) Qt.callLater(checkLeft)
+								Component.onCompleted:	Qt.callLater(settle)
+								onValueChanged:			if (settled) Qt.callLater(restore)
+							}
+							// Greyed and unticked while Include is unticked.
+							Repeater
+							{
+								model: excludedModerators.eligible ? moderators.columnsNames : []
+								CheckBox
+								{
+									isBound:	false
+									label:		modelData
+									enabled:	includeIndividualModeration ? includeIndividualModeration.checked : false
+									// What the box should show. Every change by the user counts (mouse, space, enter): a box that differs from it.
+									property bool stored: enabled && !!excludedModerators && excludedModerators.names.indexOf(modelData) === -1
+									checked:	stored
+									onCheckedChanged:
+									{
+										var field = excludedModerators, moderator = modelData, wanted = checked;
+										if (field && enabled && wanted !== stored)
+											Qt.callLater(function() { field.toggle(moderator, wanted) });
+									}
+									onStoredChanged: if (checked !== stored) checked = Qt.binding(() => stored)
+								}
 							}
 						}
 					}
@@ -518,7 +598,19 @@ Form
 			CheckBox { name: "parameterEstimatesIntercepts"; label: qsTr("Intercepts"); info: qsTr("Display the intercepts of continuous indicators and the thresholds of ordinal indicators, with their moderation effects.") }
 			CheckBox { name: "parameterEstimatesResidualVariances"; label: qsTr("Residual variances"); info: qsTr("Display the residual variances of continuous indicators; moderation effects are shown as variance ratios.") }
 			CheckBox { name: "parameterEstimatesFactorVariance"; label: qsTr("Factor variances"); info: qsTr("Display the moderation effects on the factor variances as variance ratios; the baseline variance is fixed at 1.") }
-			CheckBox { name: "parameterEstimatesFactorMeans"; label: qsTr("Factor means"); info: qsTr("Display the moderation effects on the factor means; the baseline mean is fixed at 0.") }
+			CheckBox
+			{
+				name:	"parameterEstimatesFactorMeans"
+				label:	qsTr("Factor means")
+				info:	qsTr("Display the moderation effects on the factor means; the baseline mean is fixed at 0.")
+
+				CheckBox
+				{
+					name:	"parameterEstimatesAnchorSensitivity"
+					label:	qsTr("Anchor sensitivity")
+					info:	qsTr("For metric and partial metric models: display the factor-mean effects that the fitted model implies if another indicator is taken as the anchor. A row of a power or an interaction shows the coefficient of that term. Choose the anchor before looking at this table; the data cannot show which anchor is correct.")
+				}
+			}
 			CheckBox { name: "parameterEstimatesFactorCovariances"; label: qsTr("Factor correlations"); info: qsTr("Display the factor correlations: the baseline on the Fisher z and the correlation scale, moderation effects on the Fisher z scale.") }
 
 		}

@@ -23,6 +23,7 @@ Imports:
   tibble,
   tidyr,
   SEMsens, 
+  jsonlite,
   MoFIA
 Remotes:
   jasp-stats/jaspBase,

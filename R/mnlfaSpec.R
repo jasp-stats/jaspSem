@@ -317,6 +317,8 @@
         .mnlfaReadFactorRows(rows, parameter, label, spec)
       model[["errors"]] <- c(model[["errors"]], result[["errors"]])
       model[[parameter]] <- result[["checked"]]
+      if (length(result[["excluded"]]) > 0)
+        model[["excluded"]][[parameter]] <- result[["excluded"]]
       if (parameter == "residualVariances") {
         model[["ignoredResiduals"]] <- result[["ignored"]]
         for (item in result[["ignored"]])
@@ -331,6 +333,9 @@
 
 # Indicator rows: each eligible indicator exactly once; only stale residual-variance rows of
 # assigned categorical indicators are tolerated (unchecked: no effect; checked: footnote).
+# `excluded`: per checked indicator, the moderators that do not moderate it (loadings and intercepts; nothing for an
+# indicator that all moderators moderate). As in the form, the checkbox alone decides with a single moderator, and an
+# indicator without any moderator left is not checked.
 .mnlfaReadIndicatorRows <- function(rows, parameter, label, spec) {
   errors   <- character(0)
   eligible <- if (parameter == "residualVariances") spec[["continuous"]] else spec[["indicators"]]
@@ -338,6 +343,9 @@
   seen     <- character(0)
   checked  <- character(0)
   ignored  <- character(0)
+  excluded <- list()
+  variables <- spec[["moderatorVariables"]]
+  single    <- parameter %in% c("loadings", "intercepts") && length(variables) > 1
 
   for (row in rows) {
     value <- .mnlfaScalar(row[["value"]])
@@ -368,15 +376,38 @@
       }
       next
     }
-    if (flag)
+    names <- if (single) .mnlfaExcludedModerators(row[["excludedModerators"]]) else character(0)
+    if (is.null(names)) {
+      errors <- c(errors, gettextf("Model %1$s: the moderators of the %2$s setting of '%3$s' cannot be read.", label, parLabel, name))
+      next
+    }
+    displayed <- spec[["decoded"]][variables]        # the form stores displayed names
+    without   <- variables[displayed %in% names | variables %in% setdiff(names, displayed)]
+    if (flag && length(without) < length(variables)) {
       checked <- c(checked, item)
+      if (length(without) > 0)
+        excluded[[item]] <- without
+    }
   }
   for (item in setdiff(eligible, seen))
     errors <- c(errors, gettextf("Model %1$s: the %2$s settings have no row for indicator '%3$s'. Settings are never filled in from defaults. Remove '%3$s' from its factor and assign it again to rebuild the settings.",
                                  label, parLabel, spec[["decoded"]][[item]]))
 
   order <- spec[["indicators"]]
-  return(list(errors = errors, checked = order[order %in% checked], ignored = order[order %in% ignored]))
+  return(list(errors = errors, checked = order[order %in% checked], ignored = order[order %in% ignored],
+              excluded = excluded[order[order %in% names(excluded)]]))
+}
+
+# The moderators excluded for one row, a JSON array of names; none if the row has no such setting (older files). NULL if
+# the setting cannot be read.
+.mnlfaExcludedModerators <- function(x) {
+  text <- .mnlfaScalar(x)
+  if (is.na(text) || !nzchar(text))
+    return(character(0))
+  names <- tryCatch(jsonlite::fromJSON(text, simplifyVector = FALSE), error = function(e) NULL)
+  valid <- is.list(names) && is.null(names(names)) &&
+    all(vapply(names, function(name) is.character(name) && length(name) == 1 && !is.na(name), TRUE))
+  return(if (valid) as.character(unlist(names)))
 }
 
 .mnlfaReadFactorRows <- function(rows, parameter, label, spec) {

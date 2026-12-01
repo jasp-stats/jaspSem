@@ -38,6 +38,23 @@
   return(paste0("list(", paste0(.mnlfaListName(factors), " = TRUE", collapse = ", "), ")"))
 }
 
+# The moderated loadings or intercepts (thresholds): the indicators, or a list with the moderator columns per indicator
+# when single moderators are excluded. The columns are named as MoFIA names them for the shown formula and data.
+.mnlfaItemModerationText <- function(spec, prepared, m, parameter) {
+  dec <- function(x) unname(spec[["decoded"]][x])
+  if (length(m[["excluded"]][[parameter]]) == 0)
+    return(.mnlfaChr(dec(m[[parameter]])))
+  shown     <- list(formula = .mnlfaFormula(prepared[["formulaParts"]], dec),
+                    data    = stats::setNames(prepared[["data"]][spec[["moderatorVariables"]]],
+                                              dec(spec[["moderatorVariables"]])))
+  columns   <- tryCatch(.mnlfaPreparedDesign(shown)[["columns"]], error = function(e) NULL)   # e.g., a moderator named "."
+  if (is.null(columns))
+    return(sprintf("stop(%s)", .mnlfaQuote(gettext("The single moderators cannot be written as code with these variable names."))))
+  moderated <- .mnlfaItemModeration(m, parameter, .mnlfaPreparedDesign(prepared), columns)
+  entries   <- vapply(moderated, function(x) if (isTRUE(x)) "TRUE" else .mnlfaChr(x), "")
+  return(paste0("list(", paste0(.mnlfaListName(dec(names(moderated))), " = ", entries, collapse = ", "), ")"))
+}
+
 .mnlfaSeArguments <- function(seChoice) {
   switch(seChoice,
          robustHuberWhite                   = c(se = "MLR", information = "exact"),
@@ -105,8 +122,8 @@
              sprintf("  loadings = list(%s),", paste(loadings, collapse = ", ")),
              sprintf("  moderators = %s,", formula),
              sprintf("  standardize = TRUE, continuous = %s,", .mnlfaChr(dec(spec[["continuous"]]))),
-             sprintf("  loading_mod = %s,", .mnlfaChr(dec(m[["loadings"]]))),
-             sprintf("  threshold_mod = %s,", .mnlfaChr(dec(m[["intercepts"]]))),
+             sprintf("  loading_mod = %s,", .mnlfaItemModerationText(spec, prepared, m, "loadings")),
+             sprintf("  threshold_mod = %s,", .mnlfaItemModerationText(spec, prepared, m, "intercepts")),
              sprintf("  resvar_mod = %s,", .mnlfaChr(dec(m[["residualVariances"]]))),
              sprintf("  mean_mod = %s, var_mod = %s, cor_mod = %s,", .mnlfaFactorList(m[["means"]]),
                      .mnlfaFactorList(m[["variances"]]), if (corMod) "TRUE" else "FALSE"),

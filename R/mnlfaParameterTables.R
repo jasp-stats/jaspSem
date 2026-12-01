@@ -30,7 +30,8 @@
 # The tables depend on the model definition and link (through the display dependencies), the SE choice, alpha and
 # the switches; never on anything that refits.
 .mnlfaParameterTableDeps <- function() {
-  c(.mnlfaMofiaDisplayDeps, "errorCalculationMethod", "parameterEstimatesAlphaLevel", names(.mnlfaParameterSwitches))
+  c(.mnlfaMofiaDisplayDeps, "errorCalculationMethod", "parameterEstimatesAlphaLevel", names(.mnlfaParameterSwitches),
+    "parameterEstimatesAnchorSensitivity")
 }
 
 #' The parameter tables
@@ -54,6 +55,9 @@
   alpha  <- options[["parameterEstimatesAlphaLevel"]]
   coding <- .mnlfaModeratorCodingNote(spec, prepared)
   titles <- stats::setNames(spec[["factorTitles"]], spec[["factorNames"]])
+  # The anchor sensitivity option is nested under the factor means.
+  anchorSensitivity <- isTRUE(options[["parameterEstimatesFactorMeans"]]) &&
+    isTRUE(options[["parameterEstimatesAnchorSensitivity"]])
   for (k in seq_along(models)) {
     key <- names(models)[k]
     if (length(models[[key]][["errors"]]) > 0 || is.null(fits[[key]]))
@@ -81,6 +85,9 @@
     for (s in ticked)
       .mnlfaParameterTable(modelContainer, .mnlfaParameterSwitches[[s]], match(s, names(.mnlfaParameterSwitches)),
                            built, modelNotes, coding, alpha)
+    if (anchorSensitivity)
+      .mnlfaAnchorSensitivityTable(modelContainer, fit, standardErrors, alpha, labels, titles, spec[["decoded"]],
+                                   modelNotes, coding)
   }
   return()
 }
@@ -334,6 +341,166 @@
                                                                                  rows[["kind"]] == "baseline"))
 }
 
+#' The rows of the anchor sensitivity table of one fit
+#'
+#' For each factor: the factor-mean effects implied by each eligible indicator as the anchor, gamma + beta / lambda,
+#' with delta-method intervals. Eligible: loads only on this factor and its loading is not moderated by any term. Each
+#' moderator term of a factor's mean is judged on its own, and it has rows only if exactly one of the factor's
+#' indicators has intercepts or thresholds that are not moderated by this term (the anchor), the anchor is eligible and
+#' so is at least one other indicator. Otherwise `reasons` says why not: one row per factor and reason, `mods` the terms
+#' concerned (none: the whole factor). Never refits. Relies on JASP's variance identification. `V`: the covariance
+#' matrix of the selected standard errors, NULL without inference.
+#' @noRd
+.mnlfaAnchorSensitivityRows <- function(fit, V, alpha) {
+  model <- fit[["model"]]
+  par   <- model[["par"]]
+  theta <- unname(fit[["coefficients"]])
+  q     <- stats::qnorm(1 - alpha / 2)
+  at    <- function(block, column, value, mod = NULL) {
+    sel <- par[["block"]] == block & par[[column]] %in% value
+    if (!is.null(mod))
+      sel <- sel & par[["mod"]] %in% mod
+    which(sel)
+  }
+  # gamma + beta / lambda and its interval; the gradient has only these three elements
+  implied <- function(g, b, l) {
+    active   <- c(g, b, l)
+    estimate <- theta[g]
+    gradient <- 1
+    if (length(b) == 1) {
+      estimate <- estimate + theta[b] / theta[l]
+      gradient <- c(1, 1 / theta[l], -theta[b] / theta[l]^2)
+    } else {
+      active <- g
+    }
+    if (!all(is.finite(c(theta[active], estimate))))
+      return(rep(NA_real_, 3))
+    S        <- if (!is.null(V)) V[active, active, drop = FALSE]
+    usable   <- !is.null(S) && all(is.finite(S)) && all(diag(S) >= 0)
+    variance <- if (usable) drop(gradient %*% S %*% gradient) else NA_real_
+    se       <- if (is.finite(variance) && variance >= 0) sqrt(variance) else NA_real_
+    c(estimate, estimate - q * se, estimate + q * se)
+  }
+
+  rows    <- list()
+  reasons <- list()
+  omitted <- list()
+  across  <- integer(0)
+  for (d in seq_along(model[["factors"]])) {
+    means      <- at("gamma", "factor", d)
+    means      <- means[order(par[["mod"]][means])]
+    indicators <- par[["item"]][at("lambda0", "factor", d)]
+    moderated  <- indicators[vapply(indicators, function(j) length(at("lambda1", "item", j)) > 0, TRUE)]
+    crossed    <- indicators[vapply(indicators, function(j) length(at("lambda0", "item", j)) > 1, TRUE)]
+    eligible   <- setdiff(indicators, c(moderated, crossed))
+    anchors    <- lapply(par[["mod"]][means], function(m)
+      indicators[vapply(indicators, function(j) length(at("beta", "item", j, m)) == 0, TRUE)])
+    reason     <- vapply(anchors, function(anchor)
+      if (length(anchor) != 1) "anchor" else if (!anchor %in% eligible || length(eligible) < 2) "eligible" else "", "")
+    if (length(means) == 0)
+      reasons[[length(reasons) + 1]] <- list(factor = d, reason = "mean", mods = integer(0))
+    for (why in setdiff(unique(reason), ""))
+      reasons[[length(reasons) + 1]] <- list(factor = d, reason = why, mods = if (all(reason == why)) integer(0) else
+                                                                              par[["mod"]][means][reason == why])
+    shown <- which(reason == "")
+    if (length(shown) == 0)
+      next
+    if (length(moderated) > 0)
+      omitted[[as.character(d)]] <- moderated
+    across <- union(across, crossed)
+    for (k in shown)
+      for (j in c(anchors[[k]], setdiff(eligible, anchors[[k]]))) {
+        g      <- means[k]
+        anchor <- j == anchors[[k]]
+        l      <- intersect(at("lambda0", "factor", d), at("lambda0", "item", j))
+        values <- implied(g, if (anchor) integer(0) else at("beta", "item", j, par[["mod"]][g]), l)
+        rows[[length(rows) + 1]] <- data.frame(factor = d, mod = par[["mod"]][g], item = j, fitted = anchor,
+                                               estimate = values[1], lower = values[2], upper = values[3],
+                                               weak = !is.null(V) && isTRUE(theta[l]^2 < q^2 * V[l, l]))
+      }
+  }
+  list(rows = do.call(rbind, rows), reasons = reasons,
+       moderated = omitted, crossed = across)
+}
+
+# The anchor sensitivity table of one model. A model without one gets the reasons below its factor means instead.
+.mnlfaAnchorSensitivityTable <- function(modelContainer, fit, standardErrors, alpha, labels, titles, decoded,
+                                         modelNotes, coding) {
+  built <- .mnlfaAnchorSensitivityRows(fit, if (isTRUE(standardErrors[["available"]])) standardErrors[["vcov"]], alpha)
+  rows    <- built[["rows"]]
+  model   <- fit[["model"]]
+  item    <- function(j) unname(unlist(decoded[model[["items"]][j]]))
+  factor  <- function(d) unname(titles[model[["factors"]][d]])
+  term    <- function(m) {
+    column <- colnames(model[["X"]])[m]
+    if (column %in% names(labels)) labels[[column]] else column
+  }
+  # one note per reason; a factor that has rows for other terms is listed with the terms concerned
+  reasons <- vapply(unique(vapply(built[["reasons"]], `[[`, "", "reason")), function(reason) {
+    factors <- paste(vapply(Filter(function(x) x[["reason"]] == reason, built[["reasons"]]), function(x) {
+      if (length(x[["mods"]]) == 0)
+        return(factor(x[["factor"]]))
+      gettextf("%1$s (%2$s)", factor(x[["factor"]]), paste(vapply(x[["mods"]], term, ""), collapse = ", "))
+    }, ""), collapse = ", ")
+    switch(reason,
+      mean     = gettextf("Anchor sensitivity is not shown for: %s. The factor mean must depend on the moderators.", factors),
+      anchor   = gettextf("Anchor sensitivity is not shown for: %s. Exactly one indicator of a factor must have intercepts or thresholds that are constant for the effect (the anchor).", factors),
+      eligible = gettextf("Anchor sensitivity is not shown for: %s. The anchor and at least one other indicator must load only on the factor and have constant loadings.", factors))
+  }, "")
+  if (is.null(rows)) {
+    for (reason in reasons)
+      modelContainer[["factorMeans"]]$addFootnote(reason)
+    return()
+  }
+
+  table   <- createJaspTable(gettext("Factor-Mean Effects Implied by Each Indicator"))
+  ciTitle <- gettextf("%s%% CI", format(100 * (1 - alpha)))
+  table$position <- length(.mnlfaParameterSwitches) + 1
+  table$addColumnInfo(name = "factor",   title = gettext("Factor"),   type = "string", combine = TRUE)
+  table$addColumnInfo(name = "effect",   title = gettext("Effect"),   type = "string")
+  table$addColumnInfo(name = "anchor",   title = gettext("Anchor"),   type = "string")
+  table$addColumnInfo(name = "estimate", title = gettext("Estimate"), type = "number")
+  table$addColumnInfo(name = "lower",    title = gettext("Lower"),    type = "number", overtitle = ciTitle)
+  table$addColumnInfo(name = "upper",    title = gettext("Upper"),    type = "number", overtitle = ciTitle)
+  modelContainer[["anchorSensitivity"]] <- table
+
+  for (i in seq_len(nrow(rows))) {
+    row     <- rows[i, ]
+    rowName <- paste0("row", i)
+    anchor  <- if (row[["fitted"]]) gettextf("%s (fitted model)", item(row[["item"]])) else item(row[["item"]])
+    table$addRows(list(factor = factor(row[["factor"]]), effect = term(row[["mod"]]), anchor = anchor,
+                       estimate = row[["estimate"]], lower = row[["lower"]], upper = row[["upper"]]),
+                  rowNames = rowName)
+    if (is.na(row[["estimate"]]))
+      table$addFootnote(gettext("Not defined, because the loading of this indicator is zero or a parameter has no finite estimate."),
+                        colNames = "anchor", rowNames = rowName)
+    else if (isTRUE(standardErrors[["available"]]) && is.na(row[["lower"]]))
+      table$addFootnote(gettext("The estimated sampling variance of this row or of one of its parameters is negative or not finite; its interval is not shown."),
+                        colNames = "anchor", rowNames = rowName)
+    else if (row[["weak"]])
+      table$addFootnote(gettext("The loading of this indicator is not distinguishable from zero; this row is unreliable."),
+                        colNames = "anchor", rowNames = rowName)
+  }
+
+  table$addFootnote(gettext("Each row is the factor-mean effect in the fitted model if the intercept or thresholds of that indicator are taken as invariant for this effect. The data cannot show for which indicator this holds: rows can differ by sampling error alone, and similar rows can share the same bias. Intervals are pointwise. The loading decisions are taken as given."))
+  for (d in names(built[["moderated"]]))
+    table$addFootnote(gettextf("Not shown for factor '%1$s' because their loadings are moderated: %2$s. Refitting the model with another anchor for this factor can change the fit, the estimates, their signs and their intervals.",
+                               factor(as.integer(d)), paste(item(built[["moderated"]][[d]]), collapse = ", ")))
+  # Without an interaction, unticking a box exchanges the anchor of terms that have the same indicators.
+  beta <- model[["par"]][model[["par"]][["block"]] == "beta", ]
+  if (any(attr(stats::terms(model[["design"]][["terms"]]), "order") > 1) &&
+      any(table(beta[["item"]]) < ncol(model[["X"]])))
+    table$addFootnote(gettext("A row exchanges the anchor for one effect only. Changing the moderator boxes of an indicator can also change an interaction, so a model with other boxes can differ from a row."))
+  if (length(built[["crossed"]]) > 0)
+    table$addFootnote(gettextf("Not shown because they load on several factors: %s.",
+                               paste(item(built[["crossed"]]), collapse = ", ")))
+  for (reason in reasons)
+    table$addFootnote(reason)
+  for (note in unique(c(coding[nzchar(coding)], modelNotes)))
+    table$addFootnote(note)
+  return()
+}
+
 .mnlfaEmptyParameterRows <- function() {
   data.frame(table = character(0), factor = character(0), indicator = character(0), effect = character(0),
              estimate = numeric(0), se = numeric(0), z = numeric(0), p = numeric(0), lower = numeric(0),
@@ -446,14 +613,22 @@
 #' the masked data; standardization does not change the labels. Used for the moderator terms of the
 #' identification messages, which also exist when MoFIA refuses the model. The columns are written in MoFIA's naming
 #' (`.mnlfaMofiaColumnNames`), so that they match the columns MoFIA lists in its issues also for nominal levels that
-#' contain a comma; the labels keep the original levels.
+#' contain a comma; the labels keep the original levels. `variables`: per column, the moderators of its term.
 #' @noRd
 .mnlfaPreparedDesign <- function(prepared) {
   tt <- stats::terms(prepared[["formula"]])
   mf <- stats::model.frame(tt, prepared[["data"]])
   mm <- stats::model.matrix(tt, mf)
+  assign <- attr(mm, "assign")
   list(terms = tt, xlevels = stats::.getXlevels(tt, mf), contrasts = attr(mm, "contrasts"),
-       columns = .mnlfaMofiaColumnNames(colnames(mm)[attr(mm, "assign") > 0]))
+       columns = .mnlfaMofiaColumnNames(colnames(mm)[assign > 0]),
+       variables = .mnlfaTermVariables(tt, assign[assign > 0]))
+}
+
+# The moderators of the terms with the numbers `assign`.
+.mnlfaTermVariables <- function(tt, assign) {
+  exprs <- as.list(attr(tt, "variables"))[-1]
+  lapply(assign, function(term) unique(unlist(lapply(exprs[attr(tt, "factors")[, term] > 0], all.vars))))
 }
 
 # The labels of the prepared design, or NULL if they cannot be derived.
