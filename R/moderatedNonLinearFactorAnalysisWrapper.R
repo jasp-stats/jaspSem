@@ -19,7 +19,7 @@
 
 #' MNLFA
 #'
-#' @param addGroupVariableToData, Save the group variable created by splitting the continuous moderator to the dataset.
+#' @param addGroupVariableToData, Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.
 #'    Defaults to \code{FALSE}.
 #' @param categoricalIndicatorLink, Link function for ordinal and binary indicators: logit (default) or probit. Available only when an ordinal indicator is assigned.
 #' @param checkModelFitPerGroup, Fit the measurement model separately in each group.

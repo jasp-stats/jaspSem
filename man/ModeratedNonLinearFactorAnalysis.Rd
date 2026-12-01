@@ -42,7 +42,7 @@ ModeratedNonLinearFactorAnalysis(
 )
 }
 \arguments{
-\item{addGroupVariableToData, }{Save the group variable created by splitting the continuous moderator to the dataset.
+\item{addGroupVariableToData, }{Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.
 Defaults to \code{FALSE}.}
 
 \item{categoricalIndicatorLink, }{Link function for ordinal and binary indicators: logit (default) or probit. Available only when an ordinal indicator is assigned.}

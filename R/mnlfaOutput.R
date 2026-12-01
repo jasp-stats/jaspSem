@@ -31,13 +31,6 @@
 # state it was built from is still valid (the Sync-off display relies on this).
 .mnlfaMofiaDisplayDeps <- c(.mnlfaMofiaModelDeps, "categoricalIndicatorLink")
 
-# Any indicator that is not a scale variable cannot use the legacy data handling of the fit per group, which converts
-# every column to numeric; such data take the group CFA with ordered indicators.
-.mnlfaHasCategoricalIndicators <- function(options) {
-  types <- unlist(lapply(options[["factors"]], function(factor) factor[["indicators.types"]]), use.names = FALSE)
-  return(any(types != "scale"))
-}
-
 #' The MoFIA part of the analysis
 #'
 #' Builds every enabled model, fits the accepted ones (only with Sync on: `fitModels`) and shows the
@@ -265,31 +258,5 @@
     html$position <- k
     syntaxContainer[[paste0(key, "Syntax")]] <- html
   }
-  return()
-}
-
-#' The fit per group with ordinal indicators
-#'
-#' The legacy data handling and grouping are kept unchanged; only the assigned ordinal indicator columns
-#' keep their categorical type and are passed to lavaan::cfa as `ordered`.
-#' @noRd
-.mnlfaOrderedGroupFit <- function(jaspResults, dataset, options, ready) {
-  if (!ready)
-    return()
-
-  factors <- options[["factors"]]
-  items   <- unlist(lapply(factors, function(factor) factor[["indicators"]]), use.names = FALSE)
-  types   <- unlist(lapply(factors, function(factor) factor[["indicators.types"]]), use.names = FALSE)
-  ordinal <- unique(items[types == "ordinal"])
-
-  groupData <- .mnlfaHandleData(jaspResults, dataset, options, ready)
-  for (item in ordinal)
-    groupData[[item]] <- dataset[[item]]
-  groupOptions <- .mnlfaPreprocessOptions(options)
-
-  .mnlfaCreateContainer(jaspResults, groupOptions)
-  .mnlfaFitPerGroup(jaspResults, groupData, groupOptions, ready, ordered = ordinal)
-  .mnlfaFitPerGroupTable(jaspResults, groupData, groupOptions, ready, ordered = ordinal)
-  .mnlfaAddGroupingVariableToData(jaspResults, groupData, groupOptions)
   return()
 }

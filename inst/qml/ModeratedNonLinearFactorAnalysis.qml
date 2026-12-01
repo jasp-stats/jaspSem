@@ -272,7 +272,7 @@ Form
 				min: 2
 				info: qsTr("Number of groups into which continuous moderator variables are split for the assumption check.")
 			}
-			CheckBox { name: "addGroupVariableToData"; label: qsTr("Add group variable to data"); enabled: fitPerGroup.checked; info: qsTr("Save the group variable created by splitting the continuous moderator to the dataset.") }
+			CheckBox { name: "addGroupVariableToData"; label: qsTr("Add group variable to data"); enabled: fitPerGroup.checked; info: qsTr("Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.") }
 		}
 
 		ColumnLayout
