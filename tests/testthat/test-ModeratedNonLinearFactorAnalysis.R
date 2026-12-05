@@ -8,7 +8,8 @@ context("Moderated Non-Linear Factor Analysis")
 # The recorded tables come from running these configurations (as jaspTools::makeTestsFromExamples() records them).
 # When this file was written they were compared with independent fits (relative tolerance 1e-8): tests 1-5 and 7
 # with hand-written MoFIA fits (n(par), -2LL, information criteria, model comparisons, every recorded parameter
-# table), test 8 with lavaan::cfa() per group. Test 6 checks the shown syntax against the fit table itself.
+# table), tests 8 and 9 with lavaan::cfa() per group (Age split at its median; the indicators regressed on Age within
+# each group, by residuals or, for ordinal indicators, in the model). Test 6 checks the shown syntax against the fit table.
 
 mnlfaData <- function(file) utils::read.csv(testthat::test_path("mnlfa", file))
 
@@ -388,7 +389,7 @@ test_that("An analysis saved with jaspSem 0.97.1 (OpenMx) opens and is refitted 
   expect_identical(plot[["title"]], "Loadings: y2")
 })
 
-test_that("Fit per group: one lavaan CFA per group of the binned moderators", {
+test_that("Fit per group: Age split at its median and detrended within groups; largest residual correlations", {
   options <- mnlfaOptions(factors        = list(mnlfaFactor(1, paste0("y", 1:4)), mnlfaFactor(2, paste0("y", 5:8))),
                           moderators     = list(mnlfaModerator("Age"), mnlfaModerator("Male")),
                           moderatorTypes = c("scale", "scale"),
@@ -396,13 +397,45 @@ test_that("Fit per group: one lavaan CFA per group of the binned moderators", {
                           checkModelFitPerGroup = TRUE)
   results <- runMnlfa(mnlfaData("continuous.csv"), options)
   group   <- results[["results"]][["groupContainer"]][["collection"]]
-  table   <- group[["groupContainer_checkModelFitPerGroupTable"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list(98, 0.999010505099724, 19.4809280592622, 19, "Age_nominal_1:Male_nominal_1",
-        0.42639794663789, 0.0160712708306746, 0.0484327716818694, 89,
-        0.971409078001804, 31.5850430722906, 19, "Age_nominal_1:Male_nominal_2",
-        0.0347853119875157, 0.0862691560238694, 0.0512309422509571,
-        97, 1, 18.0886341043773, 19, "Age_nominal_2:Male_nominal_2",
-        0.516525116240924, 0, 0.0404636522004913, 116, 1, 18.1806828932366,
-        19, "Age_nominal_2:Male_nominal_1", 0.510400836917032, 0, 0.0391186586499299))
+  table   <- group[["groupContainer_checkModelFitPerGroupTable"]]
+  jaspTools::expect_equal_tables(table[["data"]],
+    list(106, 1, 18.4808331249279, 19, "Age_nominal_1:Male_nominal_1",
+         0.490564489300046, 0, 0.0542398021602024, 97, 0.999592178776421,
+         19.1785100175255, 19, "Age_nominal_1:Male_nominal_2", 0.445439397728333,
+         0.00984166614859129, 0.0415380386614024, 108, 0.994889733683571,
+         21.8929444609047, 19, "Age_nominal_2:Male_nominal_1", 0.289616623895553,
+         0.0375475297289315, 0.0434361073495511, 89, 0.996904903168108,
+         20.4610066991007, 19, "Age_nominal_2:Male_nominal_2", 0.367331553036754,
+         0.0293937028772388, 0.0429539209183725))
+  notes <- vapply(table[["footnotes"]], `[[`, "", "text")
+  expect_true("Age was split at its median (46); group 1 has the lower values." %in% notes)
+  jaspTools::expect_equal_tables(group[["groupContainer_largestResidualTable"]][["data"]],
+    list("y5", "y1", "Age_nominal_1:Male_nominal_1", 0.190356194366256,
+         "y5", "y2", "Age_nominal_1:Male_nominal_1", 0.113267814546657,
+         "y6", "y3", "Age_nominal_1:Male_nominal_1", -0.0957998932318255,
+         "y8", "y1", "Age_nominal_1:Male_nominal_2", -0.103532528692767,
+         "y8", "y4", "Age_nominal_1:Male_nominal_2", -0.0979213197962018,
+         "y7", "y3", "Age_nominal_1:Male_nominal_2", 0.0929828108136405,
+         "y5", "y3", "Age_nominal_2:Male_nominal_1", -0.162823878463298,
+         "y7", "y1", "Age_nominal_2:Male_nominal_1", 0.097780279506477,
+         "y5", "y1", "Age_nominal_2:Male_nominal_1", -0.080680050941366,
+         "y5", "y1", "Age_nominal_2:Male_nominal_2", 0.157996444049891,
+         "y7", "y4", "Age_nominal_2:Male_nominal_2", -0.116256903061969,
+         "y8", "y1", "Age_nominal_2:Male_nominal_2", 0.084665353402677))
+})
+
+test_that("Fit per group with ordinal items: WLSMV with the regression on Age in the model, RMSEA and CFI empty", {
+  options <- mnlfaOptions(factors        = list(mnlfaFactor(1, paste0("o", 1:5), type = "ordinal")),
+                          moderators     = list(mnlfaModerator("Age")),
+                          moderatorTypes = "scale",
+                          models         = character(0),
+                          checkModelFitPerGroup = TRUE)
+  results <- runMnlfa(ordinalData(), options)
+  table   <- results[["results"]][["groupContainer"]][["collection"]][["groupContainer_checkModelFitPerGroupTable"]]
+  jaspTools::expect_equal_tables(table[["data"]],
+    list(201, "", 3.87866153046427, 5, "Age_nominal_1", 0.567014798566186,
+         "", 0.00592771796009747, 199, "", 1.57970033479403, 5, "Age_nominal_2",
+         0.903693210819401, "", 0.00314814898554184))
+  notes <- vapply(table[["footnotes"]], `[[`, "", "text")
+  expect_true("RMSEA and CFI are not available for ordinal indicators with moderators in the model, and uncorrected ones overstate fit." %in% notes)
 })
