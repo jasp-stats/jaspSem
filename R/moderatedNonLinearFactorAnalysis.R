@@ -410,7 +410,10 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   fitPerGroupTable$addFootnote(gettext("The fit per group is descriptive: in large groups, p < .05 is expected even when the factor structure is correct. Similar fit and the same largest residual correlations in all groups indicate the same structure."))
   for (note in fits[["notes"]])
     fitPerGroupTable$addFootnote(note)
-  fitPerGroupTable$addRows(fits[["rows"]], rowNames = fits[["rows"]][["model"]])
+  # One row at a time: jaspTable ignores rowNames for a data.frame, and the cell footnotes above need them.
+  rows <- fits[["rows"]]
+  for (i in seq_len(nrow(rows)))
+    fitPerGroupTable$addRows(as.list(rows[i, , drop = FALSE]), rowNames = rows[["model"]][i])
 
   .mnlfaGroupResidualTable(groupContainer, fits)
 
