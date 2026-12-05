@@ -261,7 +261,7 @@ Form
 				label: qsTr("Check model fit per group");
 				id: fitPerGroup;
 				enabled: moderators.columnsNames != ""
-				info: qsTr("Fit the measurement model separately in each group.")
+				info: qsTr("Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit.")
 			}
 			IntegerField
 			{
@@ -270,7 +270,7 @@ Form
 				defaultValue: 2;
 				enabled: fitPerGroup.checked;
 				min: 2
-				info: qsTr("Number of groups into which continuous moderator variables are split for the assumption check.")
+				info: qsTr("Number of groups into which continuous moderator variables are split for the assumption check, at quantiles (groups of equal size; 2 is a median split). A continuous moderator with at most this many distinct values forms one group per value.")
 			}
 			CheckBox { name: "addGroupVariableToData"; label: qsTr("Add group variable to data"); enabled: fitPerGroup.checked; info: qsTr("Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.") }
 		}

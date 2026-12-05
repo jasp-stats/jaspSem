@@ -22,7 +22,7 @@
 #' @param addGroupVariableToData, Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.
 #'    Defaults to \code{FALSE}.
 #' @param categoricalIndicatorLink, Link function for ordinal and binary indicators: logit (default) or probit. Available only when an ordinal indicator is assigned.
-#' @param checkModelFitPerGroup, Fit the measurement model separately in each group.
+#' @param checkModelFitPerGroup, Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit.
 #'    Defaults to \code{FALSE}.
 #' @param errorCalculationMethod, Standard errors for the parameter tables, likelihood-ratio tests and plot bands; changing them does not refit the models. Huber-White sandwich (default) uses the exact information matrix and scaled likelihood-ratio tests: the Satorra-Bentler (2001) test, or its strictly positive 2010 version when the 2001 scaling factor is not positive. The reduced-information variant is for comparison with other MNLFA software and is not robust to misspecification. Standard uses the inverse observed information and the unscaled likelihood-ratio test.
 #' @param factorScoreColumnPrefix, Text placed before each factor title in the saved score column names.
@@ -66,7 +66,7 @@
 #'    Defaults to \code{FALSE}.
 #' @param showSyntax, Show R code that fits each model with the MoFIA package outside JASP.
 #'    Defaults to \code{FALSE}.
-#' @param splitContinuousVariablesIntoGroups, Number of groups into which continuous moderator variables are split for the assumption check.
+#' @param splitContinuousVariablesIntoGroups, Number of groups into which continuous moderator variables are split for the assumption check, at quantiles (groups of equal size; 2 is a median split). A continuous moderator with at most this many distinct values forms one group per value.
 #' @param syncAnalysisBox, Fit the models. While unchecked, they are not fitted (the fit per group still runs).
 #'    Defaults to \code{FALSE}.
 #' @param warnings, List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.

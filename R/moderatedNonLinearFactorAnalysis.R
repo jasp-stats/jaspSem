@@ -108,12 +108,24 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
     for (key in paste0(rep(.mnlfaModelKeys, each = 2), c("State", "ModelState")))
       if (!is.null(mainContainer[[key]]))
         mainContainer[[key]] <- NULL
+  # Group fits and the saved group column of a build before the detrended check (equal-width ranges, no detrending) are
+  # recomputed. The marker has no dependencies, so it stays once set.
+  if (is.null(jaspResults[["groupCheckMethod"]])) {
+    if (!is.null(mainContainer) && !is.null(mainContainer[["checkModelFitPerGroupState"]]))
+      mainContainer[["checkModelFitPerGroupState"]] <- NULL
+    for (key in c("groupContainer", "groupVariableContainer"))
+      if (!is.null(jaspResults[[key]]))
+        jaspResults[[key]] <- NULL
+    jaspResults[["groupCheckMethod"]] <- createJaspState("quantiles-detrended")
+  }
   return()
 }
 
 ##### FIT PER GROUP #####
-# One CFA per group (lavaan). The groups are the combinations of the levels of the nominal moderators and of equal-width
-# ranges of the scale moderators. Squares, cubes and interactions form no groups.
+# One CFA per group (lavaan). The groups are the combinations of the levels of the nominal moderators and of quantile
+# ranges of the scale moderators (a median split by default). Within each group, the indicators are detrended on the
+# scale moderators (linear terms), so that changes of the item and factor means within a group, which the MNLFA models
+# itself, do not show as misfit. Squares, cubes and interactions form no groups and are not detrended.
 
 # Create a main container for everything
 .mnlfaCreateContainer <- function(jaspResults) {
@@ -135,8 +147,12 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
 #' The data and the groups of the fit per group
 #'
 #' `data`: the indicators; ordinal ones as they are, the others numeric and centered or standardized if chosen. `group`:
-#' the group of each case, NA if a moderator value is missing. `splits`: per scale moderator with more than two values,
-#' where it was split.
+#' the group of each case, NA if a moderator value is missing. `scale`: the values of the scale moderators (the
+#' regressors of the detrending). `splits`: per scale moderator, how it was split (cut points at quantiles, or its values
+#' if it has at most as many distinct values as groups are asked for).
+#'
+#' The quantiles are taken over the cases with a value on every moderator, so the groups do not change with the
+#' indicators. A case at a cut point goes to the lower group.
 #' @noRd
 .mnlfaGroupCases <- function(dataset, options) {
   items <- .mnlfaGroupIndicators(options)
@@ -151,28 +167,78 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
 
   moderators <- vapply(options[["moderators"]], function(moderator) .mnlfaScalar(moderator[["variable"]]), "")
   nominal    <- options[["moderators.types"]] == "nominal"
-  splits     <- list()
-  parts      <- list()
-  for (moderator in c(moderators[nominal], moderators[!nominal])) {
-    name   <- jaspBase::decodeColNames(moderator)
-    values <- as.character(dataset[[moderator]])
-    part   <- paste0(name, "_", values)
+  nGroups    <- options[["splitContinuousVariablesIntoGroups"]]
+  values     <- list()
+  for (moderator in moderators) {
+    value <- as.character(dataset[[moderator]])
     if (!moderator %in% moderators[nominal]) {
-      values <- as.numeric(values)
-      values[!is.finite(values)] <- NA
-      limits <- if (all(is.na(values))) c(0, 0) else range(values, na.rm = TRUE)
-      breaks <- seq(limits[1], limits[2], length.out = options[["splitContinuousVariablesIntoGroups"]] + 1)
-      bin    <- pmax(1, findInterval(values, breaks[-length(breaks)], left.open = TRUE))
-      part   <- paste0(name, "_nominal_", bin)
-      if (length(unique(values[!is.na(values)])) > 2)
-        splits[[name]] <- breaks[-c(1, length(breaks))]
+      value <- suppressWarnings(as.numeric(value))
+      value[!is.finite(value)] <- NA
     }
-    part[is.na(values)]  <- NA
-    parts[[moderator]]   <- part
+    values[[moderator]] <- value
+  }
+  present <- Reduce(`&`, lapply(values, Negate(is.na)), rep(TRUE, nrow(dataset)))
+
+  splits <- list()
+  parts  <- list()
+  keys   <- list()    # the order of the groups: nominal levels alphabetically, then groups of the scale moderators
+  for (moderator in c(moderators[nominal], moderators[!nominal])) {
+    name  <- jaspBase::decodeColNames(moderator)
+    value <- values[[moderator]]
+    part  <- paste0(name, "_", value)
+    if (!moderator %in% moderators[nominal]) {
+      distinct <- sort(unique(value[present]))
+      if (length(distinct) <= nGroups) {
+        # Few values: each value forms a group.
+        bin <- match(value, distinct)
+        splits[[name]] <- list(values = distinct)
+      } else {
+        cuts <- unique(stats::quantile(value[present], probs = seq_len(nGroups - 1) / nGroups, names = FALSE))
+        bin  <- findInterval(value, cuts, left.open = TRUE) + 1
+        splits[[name]] <- list(cuts = cuts, groups = length(unique(bin[present])))
+      }
+      part <- paste0(name, "_nominal_", bin)
+    }
+    part[!present]     <- NA
+    parts[[moderator]] <- part
+    keys[[moderator]]  <- if (moderator %in% moderators[nominal]) value else bin
   }
   group <- do.call(paste, c(unname(parts), sep = ":"))
-  group[Reduce(`|`, lapply(parts, is.na))] <- NA
-  return(list(data = data, group = group, splits = splits, ordinal = items[["ordinal"]]))
+  group[!present] <- NA
+  sorted <- if (length(keys) > 0) group[do.call(order, unname(keys))] else group
+  return(list(data = data, group = group, groups = unique(sorted[!is.na(sorted)]), scale = values[moderators[!nominal]],
+              splits = splits, ordinal = items[["ordinal"]]))
+}
+
+# Fits one group: continuous indicators are replaced by their residuals from a regression on the scale moderators;
+# with ordinal indicators the regression is part of the model (WLSMV), as subtracting is not possible for categories.
+# `regressors` holds the scale moderators that vary within the group (complete cases only).
+.mnlfaFitGroup <- function(fitArgs, data, regressors, ordinal) {
+  if (ncol(regressors) > 0) {
+    if (ordinal) {
+      fitArgs[["model"]] <- paste0(fitArgs[["model"]], "\n", paste(names(data), collapse = " + "), " ~ ",
+                                   paste(names(regressors), collapse = " + "))
+      data <- cbind(data, regressors)
+    } else {
+      data[] <- as.data.frame(qr.resid(qr(cbind(1, as.matrix(regressors))), as.matrix(data)))
+    }
+  }
+  return(do.call(lavaan::cfa, c(fitArgs, list(data = data))))
+}
+
+# The largest absolute residual correlations (observed minus model-implied) of one group's fit.
+.mnlfaGroupLargestResiduals <- function(fit, group, n = 3) {
+  residuals <- tryCatch(lavaan::lavResiduals(fit, type = "cor", zstat = FALSE, summary = FALSE), error = function(e) NULL)
+  r <- if (!is.null(residuals[["cov"]])) residuals[["cov"]] else residuals[["res.cov"]]
+  if (is.null(r) || nrow(r) < 2)
+    return(NULL)
+  r[upper.tri(r, diag = TRUE)] <- NA
+  largest <- order(abs(r), decreasing = TRUE, na.last = NA)
+  largest <- largest[seq_len(min(n, length(largest)))]
+  return(data.frame(model  = group,
+                    item1  = jaspBase::decodeColNames(rownames(r)[row(r)[largest]]),
+                    item2  = jaspBase::decodeColNames(colnames(r)[col(r)[largest]]),
+                    resCor = r[largest]))
 }
 
 # Fits the groups; the state holds the rows and notes of the table.
@@ -183,8 +249,9 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
 
   options[["factors"]] <- Filter(function(factor) length(factor[["indicators"]]) > 0, options[["factors"]])
   cases    <- .mnlfaGroupCases(dataset, options)
-  groups   <- unique(cases[["group"]][!is.na(cases[["group"]])])
+  groups   <- cases[["groups"]]
   complete <- stats::complete.cases(cases[["data"]])
+  ordinal  <- length(cases[["ordinal"]]) > 0
 
   # this part is borrowed from jaspFactor
   options[["seType"]]            <- "default"
@@ -197,37 +264,64 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
                     orthogonal = FALSE,
                     missing    = "default")
   # Ordinal indicators are declared as ordered; their columns keep their categorical type.
-  if (length(cases[["ordinal"]]) > 0)
+  if (ordinal)
     fitArgs[["ordered"]] <- cases[["ordinal"]]
 
   # we fit a model per group so we have access to all the fit indices, which we would not have if we would use
-  # the lavaan built-in group functionality
-  titles <- .mnlfaGroupFitTitles(length(cases[["ordinal"]]) > 0)
-  rows   <- list()
-  notes  <- character(0)
+  # the lavaan built-in group functionality. Cases with a missing indicator value are left out (listwise), before the
+  # detrending.
+  rows         <- list()
+  residuals    <- list()
+  notes        <- character(0)
+  detrended    <- character(0)    # the scale moderators regressed on in at least one group
+  robust       <- FALSE           # robust RMSEA/CFI shown (ordinal indicators without a regression in the model)
+  notAvailable <- character(0)    # groups whose RMSEA/CFI are empty by design (ordinal, regression in the model)
   for (group in groups) {
-    inGroup <- which(cases[["group"]] == group)
-    fit     <- try(do.call(lavaan::cfa, c(fitArgs, list(data = cases[["data"]][inGroup, , drop = FALSE]))), silent = TRUE)
-    values  <- stats::setNames(rep(NA_real_, length(titles)), names(titles))
+    inGroup    <- which(cases[["group"]] == group & complete)
+    regressors <- as.data.frame(lapply(cases[["scale"]], `[`, inGroup), check.names = FALSE)
+    regressors <- regressors[vapply(regressors, function(x) length(unique(x)) > 1, TRUE)]
+    detrended  <- union(detrended, names(regressors))
+    inModel    <- ordinal && ncol(regressors) > 0
+    titles     <- .mnlfaGroupFitTitles(ordinal, robust = ordinal && !inModel)
+    fit        <- try(.mnlfaFitGroup(fitArgs, cases[["data"]][inGroup, , drop = FALSE], regressors, ordinal), silent = TRUE)
+    values     <- stats::setNames(rep(NA_real_, length(titles)), names(titles))
     if (isTryError(fit)) {
       notes <- c(notes, gettextf("The model for group %1$s could not be fitted: %2$s", group,
                                  trimws(gsub("\\s+", " ", jaspBase::.extractErrorMessage(fit)))))
     } else if (!fit@optim$converged) {
       notes <- c(notes, gettextf("The model for group %s did not converge.", group))
     } else {
-      values      <- .mnlfaGroupFitMeasures(fit, length(cases[["ordinal"]]) > 0)
-      notComputed <- names(titles)[is.na(values)]
+      values      <- .mnlfaGroupFitMeasures(fit, ordinal, robust = !inModel)
+      empty       <- if (inModel) c("rmsea", "cfi") else character(0)
+      notComputed <- setdiff(names(titles)[is.na(values)], empty)
       # A measure lavaan cannot compute (e.g. the robust RMSEA when its computation fails) stays empty, with a note.
       if (length(notComputed) > 0)
         notes <- c(notes, gettextf("Group %1$s: %2$s could not be computed.", group,
                                    paste(titles[notComputed], collapse = ", ")))
+      robust           <- robust || (ordinal && !inModel)
+      notAvailable     <- c(notAvailable, if (inModel) group)
+      residuals[[group]] <- .mnlfaGroupLargestResiduals(fit, group)
     }
-    rows[[group]] <- data.frame(model = group, N = sum(complete[inGroup]), as.list(values))
+    rows[[group]] <- data.frame(model = group, N = length(inGroup), as.list(values))
   }
 
-  for (name in names(cases[["splits"]]))
-    notes <- c(notes, gettextf("%1$s was split into ranges of equal width at %2$s; range 1 has the lowest values.", name,
-                               paste(vapply(signif(cases[["splits"]][[name]], 4), format, ""), collapse = ", ")))
+  for (name in names(cases[["splits"]])) {
+    split <- cases[["splits"]][[name]]
+    if (!is.null(split[["values"]])) {
+      if (length(split[["values"]]) > 2)
+        notes <- c(notes, gettextf("%1$s has %2$s values; each value forms a group (group 1 has the lowest value).",
+                                   name, length(split[["values"]])))
+      next
+    }
+    cuts <- paste(vapply(signif(split[["cuts"]], 4), format, ""), collapse = ", ")
+    notes <- c(notes, if (options[["splitContinuousVariablesIntoGroups"]] == 2)
+      gettextf("%1$s was split at its median (%2$s); group 1 has the lower values.", name, cuts)
+    else
+      gettextf("%1$s was split at its quantiles (%2$s); group 1 has the lowest values.", name, cuts))
+    if (split[["groups"]] < options[["splitContinuousVariablesIntoGroups"]])
+      notes <- c(notes, gettextf("Because of tied values, %1$s forms %2$s instead of %3$s groups.", name,
+                                 split[["groups"]], options[["splitContinuousVariablesIntoGroups"]]))
+  }
   excluded <- sum(is.na(cases[["group"]]))
   if (excluded > 0)
     notes <- c(notes, sprintf(ngettext(excluded, "%d case with a missing moderator value is in no group.",
@@ -238,23 +332,31 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
       "%d case with a missing indicator value is left out of its group (listwise deletion).",
       "%d cases with a missing indicator value are left out of their groups (listwise deletion)."), incomplete))
 
-  state <- createJaspState(list(rows = do.call(rbind, unname(rows)), notes = notes))
+  state <- createJaspState(list(rows         = do.call(rbind, unname(rows)),
+                                residuals    = do.call(rbind, unname(residuals)),
+                                notes        = notes,
+                                detrended    = jaspBase::decodeColNames(detrended),
+                                ordinal      = ordinal,
+                                robust       = robust,
+                                notAvailable = notAvailable))
   state$dependOn(options = c("splitContinuousVariablesIntoGroups", "checkModelFitPerGroup"))
   jaspResults[["mainContainer"]][["checkModelFitPerGroupState"]] <- state
 
   return()
 }
 
-# Continuous indicators (ML): the standard test and the indices based on it. Ordinal indicators (WLSMV): the scaled
-# and shifted test and the robust RMSEA and CFI for categorical data (Savalei, 2021), taken from the same fits. The
-# unscaled DWLS statistic and the RMSEA and CFI based on it indicate much better fit with categorical data than the
-# same data would give uncategorized (Xia & Yang, 2019; Savalei, 2021).
-.mnlfaGroupFitTitles <- function(categorical) {
+# Continuous indicators (ML on the detrended indicators): the standard test and the indices based on it. Ordinal
+# indicators (WLSMV): the scaled and shifted test and the SRMR. Their RMSEA and CFI stay empty when the regression on
+# the moderators is part of the model: lavaan computes no robust versions for categorical data (Savalei, 2021) with
+# covariates in the model, and the unscaled DWLS statistic and the RMSEA and CFI based on it indicate much better fit
+# than the same data would give uncategorized (Xia & Yang, 2019; Savalei, 2021). Without that regression (only nominal
+# moderators), the robust RMSEA and CFI are shown.
+.mnlfaGroupFitTitles <- function(categorical, robust = categorical) {
   c(chisq  = if (categorical) gettext("\u03a7\u00b2 (scaled)") else "\u03a7\u00b2",
     df     = gettext("df"),
     pvalue = gettext("p"),
-    rmsea  = if (categorical) gettext("RMSEA (robust)") else gettext("RMSEA"),
-    cfi    = if (categorical) gettext("CFI (robust)") else gettext("CFI"),
+    rmsea  = if (robust) gettext("RMSEA (robust)") else gettext("RMSEA"),
+    cfi    = if (robust) gettext("CFI (robust)") else gettext("CFI"),
     srmr   = gettext("SRMR"))
 }
 
@@ -264,7 +366,8 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   if (!options[["checkModelFitPerGroup"]]) return()
 
   fitPerGroupTable <- createJaspTable(gettext("Fit per Group Test"))
-  fitPerGroupTable$info <- gettext("CFA fit statistics computed separately for each group defined by the moderator. This checks whether the baseline factor model fits adequately within each group before testing invariance.")
+  fitPerGroupTable$info <- gettext("CFA fit statistics computed separately for each group defined by the moderators, after removing the linear trends of the indicators in the continuous moderators within each group. This checks whether the factor model fits adequately within each group before testing invariance.")
+  fitPerGroupTable$position <- 1
   fitPerGroupTable$addColumnInfo(name = "model", title = gettext("Group Model"), type = "string")
 
   groupContainer <- createJaspContainer()
@@ -282,8 +385,8 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
     return()
   }
 
-  categorical <- length(.mnlfaGroupIndicators(options)[["ordinal"]]) > 0
-  titles      <- .mnlfaGroupFitTitles(categorical)
+  categorical <- isTRUE(fits[["ordinal"]])
+  titles      <- .mnlfaGroupFitTitles(categorical, robust = isTRUE(fits[["robust"]]))
   fitPerGroupTable$addColumnInfo(name = "N",      title = gettext("N"),       type = "integer")
   fitPerGroupTable$addColumnInfo(name = "chisq",  title = titles[["chisq"]],  type = "number")
   fitPerGroupTable$addColumnInfo(name = "df",     title = titles[["df"]],     type = "integer")
@@ -292,29 +395,61 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   fitPerGroupTable$addColumnInfo(name = "cfi",    title = titles[["cfi"]],    type = "number")
   fitPerGroupTable$addColumnInfo(name = "srmr",   title = titles[["srmr"]],   type = "number")
 
-  if (categorical) {
+  detrended <- paste(fits[["detrended"]], collapse = ", ")
+  if (length(fits[["detrended"]]) > 0 && !categorical)
+    fitPerGroupTable$addFootnote(gettextf("Within each group, every indicator was regressed on %s and the model was fitted to the residuals. This removes changes of the item and factor means within a group, which the MNLFA models itself.", detrended))
+  if (length(fits[["detrended"]]) > 0 && categorical)
+    fitPerGroupTable$addFootnote(gettextf("Within each group, the model includes a regression of every indicator on %s (WLSMV). This removes changes of the item and factor means within a group, which the MNLFA models itself. \u03a7\u00b2 is the scaled and shifted test statistic.", detrended))
+  if (length(fits[["notAvailable"]]) > 0)
+    fitPerGroupTable$addFootnote(gettext("RMSEA and CFI are not available for ordinal indicators with moderators in the model, and uncorrected ones overstate fit."),
+                                 colNames = c("rmsea", "cfi"), rowNames = fits[["notAvailable"]])
+  if (isTRUE(fits[["robust"]])) {
     fitPerGroupTable$addFootnote(gettext("With ordinal indicators, lavaan estimates the model by WLSMV. \u03a7\u00b2 is the scaled and shifted test statistic; RMSEA and CFI are the robust versions for categorical data, which approximate the values the data would give had they not been categorized."))
     fitPerGroupTable$addCitation("Savalei, V. (2021). Improving fit indices in structural equation modeling with categorical data. Multivariate Behavioral Research, 56(3), 390-407.")
   }
+  fitPerGroupTable$addFootnote(gettext("The fit per group is descriptive: in large groups, p < .05 is expected even when the factor structure is correct. Similar fit and the same largest residual correlations in all groups indicate the same structure."))
   for (note in fits[["notes"]])
     fitPerGroupTable$addFootnote(note)
-  fitPerGroupTable$setData(fits[["rows"]])
+  fitPerGroupTable$addRows(fits[["rows"]], rowNames = fits[["rows"]][["model"]])
+
+  .mnlfaGroupResidualTable(groupContainer, fits)
+
+  return()
+}
+
+# The largest residual correlations of each group's fit, below the fit table (same container and dependencies).
+.mnlfaGroupResidualTable <- function(groupContainer, fits) {
+
+  residualTable <- createJaspTable(gettext("Largest Residual Correlations per Group"))
+  residualTable$info <- gettext("The three largest residual correlations (observed minus model-implied) of each group's fit.")
+  residualTable$position <- 2
+  residualTable$addColumnInfo(name = "model",  title = gettext("Group Model"),          type = "string", combine = TRUE)
+  residualTable$addColumnInfo(name = "item1",  title = gettext("Indicator 1"),          type = "string")
+  residualTable$addColumnInfo(name = "item2",  title = gettext("Indicator 2"),          type = "string")
+  residualTable$addColumnInfo(name = "resCor", title = gettext("Residual Correlation"), type = "number")
+  groupContainer[["largestResidualTable"]] <- residualTable
+
+  if (is.null(fits[["residuals"]]))
+    return()
+  residualTable$addFootnote(gettext("The same pairs in all groups point to misfit that does not depend on the moderators. The model absorbs part of a local dependence into the loadings, so a listed pair need not be its source."))
+  residualTable$setData(fits[["residuals"]])
 
   return()
 }
 
 # The fit measures of one group's fit, in the order of .mnlfaGroupFitTitles(); a measure lavaan does not report or cannot
 # compute is NA. lavaan's warnings about such measures are muffled: the table notes the empty cells.
-.mnlfaGroupFitMeasures <- function(fit, categorical) {
+# `robust = FALSE` with categorical indicators: RMSEA and CFI stay NA (see .mnlfaGroupFitTitles()).
+.mnlfaGroupFitMeasures <- function(fit, categorical, robust = TRUE) {
   measures <- if (categorical)
-    c(chisq = "chisq.scaled", df = "df.scaled", pvalue = "pvalue.scaled", rmsea = "rmsea.robust", cfi = "cfi.robust",
-      srmr = "srmr")
+    c(chisq = "chisq.scaled", df = "df.scaled", pvalue = "pvalue.scaled",
+      rmsea = if (robust) "rmsea.robust" else NA, cfi = if (robust) "cfi.robust" else NA, srmr = "srmr")
   else
     c(chisq = "chisq", df = "df", pvalue = "pvalue", rmsea = "rmsea", cfi = "cfi", srmr = "srmr")
   all <- tryCatch(withCallingHandlers(lavaan::fitmeasures(fit),
                                       warning = function(w) invokeRestart("muffleWarning")),
                   error = function(e) NULL)
-  return(vapply(measures, function(m) if (m %in% names(all)) as.numeric(all[[m]]) else NA_real_, numeric(1)))
+  return(vapply(measures, function(m) if (!is.na(m) && m %in% names(all)) as.numeric(all[[m]]) else NA_real_, numeric(1)))
 }
 
 ##### HELPER #####
