@@ -78,6 +78,8 @@
 #' @param structuralModelIgnored, Estimate the measurement model only, ignoring the structural (inner) model.
 #'    Defaults to \code{FALSE}.
 #' @param tolerance, Tolerance threshold for the convergence criterion. Smaller values require stricter convergence.
+#' @param ... options that are not an argument of this function: the options of an older version of the
+#'   analysis, to be used together with `version`. They are upgraded to the options of this version.
 PLSSEM <- function(
           data = NULL,
           version = "1",
@@ -112,9 +114,15 @@ PLSSEM <- function(
           seed = 1,
           setSeed = FALSE,
           structuralModelIgnored = FALSE,
-          tolerance = 1e-05) {
+          tolerance = 1e-05,
+          ...) {
 
-   options <- mget(names(formals(sys.function())), envir = environment(), inherits = FALSE)
+   options <- mget(setdiff(names(formals(sys.function())), "..."), envir = environment(), inherits = FALSE)
+   options <- c(options, list(...))
+   if (!all(nzchar(names(options))) || anyDuplicated(names(options)))
+      stop("The extra options given to PLSSEM must be named, each name once.")
+   if (...length() > 0L && missing(version))
+      stop("PLSSEM has no option ", paste(names(list(...)), collapse = ", "), ". Options of an older version need the `version` they were written for.")
    options[["data"]] <- NULL
    options[["version"]] <- NULL
 

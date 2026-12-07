@@ -53,6 +53,8 @@
 #' @param splitContinuousVariablesIntoGroups, Number of groups into which continuous moderator variables are split for the assumption check.
 #' @param syncAnalysisBox, Click to start or synchronize the analysis. The analysis does not run automatically due to computational intensity.
 #'    Defaults to \code{FALSE}.
+#' @param ... options that are not an argument of this function: the options of an older version of the
+#'   analysis, to be used together with `version`. They are upgraded to the options of this version.
 ModeratedNonLinearFactorAnalysis <- function(
           data = NULL,
           version = "1",
@@ -81,9 +83,15 @@ ModeratedNonLinearFactorAnalysis <- function(
           showSyntax = FALSE,
           splitContinuousVariablesIntoGroups = 2,
           syncAnalysisBox = FALSE,
-          warnings = FALSE) {
+          warnings = FALSE,
+          ...) {
 
-   options <- mget(names(formals(sys.function())), envir = environment(), inherits = FALSE)
+   options <- mget(setdiff(names(formals(sys.function())), "..."), envir = environment(), inherits = FALSE)
+   options <- c(options, list(...))
+   if (!all(nzchar(names(options))) || anyDuplicated(names(options)))
+      stop("The extra options given to ModeratedNonLinearFactorAnalysis must be named, each name once.")
+   if (...length() > 0L && missing(version))
+      stop("ModeratedNonLinearFactorAnalysis has no option ", paste(names(list(...)), collapse = ", "), ". Options of an older version need the `version` they were written for.")
    options[["data"]] <- NULL
    options[["version"]] <- NULL
 

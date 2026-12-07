@@ -32,7 +32,8 @@ ModeratedNonLinearFactorAnalysis(
   showSyntax = FALSE,
   splitContinuousVariablesIntoGroups = 2,
   syncAnalysisBox = FALSE,
-  warnings = FALSE
+  warnings = FALSE,
+  ...
 )
 }
 \arguments{
@@ -89,6 +90,9 @@ Defaults to \code{FALSE}.}
 
 \item{syncAnalysisBox, }{Click to start or synchronize the analysis. The analysis does not run automatically due to computational intensity.
 Defaults to \code{FALSE}.}
+
+\item{...}{options that are not an argument of this function: the options of an older version of the
+analysis, to be used together with `version`. They are upgraded to the options of this version.}
 }
 \description{
 MNLFA
