@@ -314,14 +314,14 @@
         loadingMod    <- any(unique(unlist(indicatorsOf[group], use.names = FALSE)) %in% m[["loadings"]])
         reportTitles  <- spec[["factorTitles"]][match(report, spec[["factorNames"]])]
         isError <- check[["isMeans"]] && !loadingMod
+        factorList <- paste(sprintf("'%s'", reportTitles), collapse = ", ")
+        anchorList <- paste(spec[["decoded"]][sharedAnchors], collapse = ", ")
         text    <- if (isError)
-          gettext("Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their %4$s cannot all be separated. Give one of these factors an additional anchor (leave the %5$s of another of its indicators unchecked) or uncheck the %4$s of one of them.")
+          gettextf("Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their %4$s cannot all be separated. Give one of these factors an additional anchor (leave the %5$s of another of its indicators unchecked) or uncheck the %4$s of one of them.",
+                   label, factorList, anchorList, check[["what"]], check[["anchorPar"]])
         else
-          gettext("Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their %4$s can be hard or impossible to separate. Consider giving one of these factors an additional anchor (leave the %5$s of another of its indicators unchecked) or unchecking the %4$s of one of them.")
-        text    <- sprintf(text, label,
-                           paste(sprintf("'%s'", reportTitles), collapse = ", "),
-                           paste(spec[["decoded"]][sharedAnchors], collapse = ", "),
-                           check[["what"]], check[["anchorPar"]])
+          gettextf("Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their %4$s can be hard or impossible to separate. Consider giving one of these factors an additional anchor (leave the %5$s of another of its indicators unchecked) or unchecking the %4$s of one of them.",
+                   label, factorList, anchorList, check[["what"]], check[["anchorPar"]])
         known   <- match(TRUE, vapply(found, function(x) x[["text"]] == text && x[["isError"]] == isError, TRUE))
         if (is.na(known))
           known <- length(found) + 1

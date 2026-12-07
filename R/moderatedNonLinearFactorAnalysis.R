@@ -404,9 +404,10 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
     fitPerGroupTable$addFootnote(gettext("RMSEA and CFI are not available for ordinal indicators with moderators in the model, and uncorrected ones overstate fit."),
                                  colNames = c("rmsea", "cfi"), rowNames = fits[["notAvailable"]])
   if (isTRUE(fits[["robust"]])) {
-    fitPerGroupTable$addFootnote(gettext("With ordinal indicators, lavaan estimates the model by WLSMV. \u03a7\u00b2 is the scaled and shifted test statistic; RMSEA and CFI are the robust versions for categorical data, which approximate the values the data would give had they not been categorized."))
+    fitPerGroupTable$addFootnote(gettext("With ordinal indicators, the model is estimated by WLSMV. \u03a7\u00b2 is the scaled and shifted test statistic; RMSEA and CFI are the robust versions for categorical data, which approximate the values the data would give had they not been categorized."))
     fitPerGroupTable$addCitation("Savalei, V. (2021). Improving fit indices in structural equation modeling with categorical data. Multivariate Behavioral Research, 56(3), 390-407.")
   }
+  fitPerGroupTable$addCitation("Rosseel, Y. (2012). lavaan: An R Package for Structural Equation Modeling. Journal of Statistical Software, 48(2), 1-36. URL http://www.jstatsoft.org/v48/i02/")
   fitPerGroupTable$addFootnote(gettext("The fit per group is descriptive: in large groups, p < .05 is expected even when the factor structure is correct. Similar fit and the same largest residual correlations in all groups indicate the same structure."))
   for (note in fits[["notes"]])
     fitPerGroupTable$addFootnote(note)
