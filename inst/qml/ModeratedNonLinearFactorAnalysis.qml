@@ -261,7 +261,7 @@ Form
 				label: qsTr("Check model fit per group");
 				id: fitPerGroup;
 				enabled: moderators.columnsNames != ""
-				info: qsTr("Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit.")
+				info: qsTr("Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit. The fit per group is descriptive: in large groups, p < .05 is expected already for small misfit. A second table lists the three largest residual correlations of each group. The model absorbs part of a local dependence between two indicators into their loadings, so a listed pair need not be its source.")
 			}
 			IntegerField
 			{

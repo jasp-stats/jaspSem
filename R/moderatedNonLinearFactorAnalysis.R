@@ -408,7 +408,6 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
     fitPerGroupTable$addCitation("Savalei, V. (2021). Improving fit indices in structural equation modeling with categorical data. Multivariate Behavioral Research, 56(3), 390-407.")
   }
   fitPerGroupTable$addCitation("Rosseel, Y. (2012). lavaan: An R Package for Structural Equation Modeling. Journal of Statistical Software, 48(2), 1-36. URL http://www.jstatsoft.org/v48/i02/")
-  fitPerGroupTable$addFootnote(gettext("The fit per group is descriptive: in large groups, p < .05 is expected even when the factor structure is correct. Similar fit and the same largest residual correlations in all groups indicate the same structure."))
   for (note in fits[["notes"]])
     fitPerGroupTable$addFootnote(note)
   # One row at a time: jaspTable ignores rowNames for a data.frame, and the cell footnotes above need them.
@@ -435,7 +434,7 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
 
   if (is.null(fits[["residuals"]]))
     return()
-  residualTable$addFootnote(gettext("The same pairs in all groups point to misfit that does not depend on the moderators. The model absorbs part of a local dependence into the loadings, so a listed pair need not be its source."))
+  residualTable$addFootnote(gettext("Large residual correlations indicate local misfit. Pairs that stand out in only some groups point to a structure that differs between groups; pairs that stand out in all groups point to misfit of the model in all groups (e.g., a missing residual correlation), which should be addressed before the MNLFA."))
   residualTable$setData(fits[["residuals"]])
 
   return()
