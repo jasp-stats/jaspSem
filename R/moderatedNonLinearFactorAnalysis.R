@@ -434,7 +434,7 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
 
   if (is.null(fits[["residuals"]]))
     return()
-  residualTable$addFootnote(gettext("Large residual correlations indicate local misfit. Pairs that stand out in only some groups point to a structure that differs between groups; pairs that stand out in all groups point to misfit of the model in all groups (e.g., a missing residual correlation), which should be addressed before the MNLFA."))
+  residualTable$addFootnote(gettext("Large residual correlations indicate local misfit. Pairs that stand out in only some groups point to a structure that differs between groups; pairs that stand out in all groups point to misfit of the model in all groups."))
   residualTable$setData(fits[["residuals"]])
 
   return()
