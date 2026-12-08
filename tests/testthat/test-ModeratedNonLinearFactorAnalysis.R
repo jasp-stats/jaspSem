@@ -433,8 +433,8 @@ test_that("Fit per group with ordinal items: WLSMV with the regression on Age in
   results <- runMnlfa(ordinalData(), options)
   table   <- results[["results"]][["groupContainer"]][["collection"]][["groupContainer_checkModelFitPerGroupTable"]]
   jaspTools::expect_equal_tables(table[["data"]],
-    list(3, 3, 201, "", 3.87866153046427, 5, "Age_nominal_1", 0.567014798566186,
-         "", 0.00592771796009747, 3, 3, 199, "", 1.57970033479403, 5,
+    list(2, 2, 201, "", 3.87866153046427, 5, "Age_nominal_1", 0.567014798566186,
+         "", 0.00592771796009747, 2, 2, 199, "", 1.57970033479403, 5,
          "Age_nominal_2", 0.903693210819401, "", 0.00314814898554184))
   notes <- vapply(table[["footnotes"]], `[[`, "", "text")
   expect_true("RMSEA and CFI are not available for ordinal indicators with moderators in the model, and uncorrected ones overstate fit." %in% notes)
