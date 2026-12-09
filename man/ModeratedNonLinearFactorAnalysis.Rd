@@ -14,6 +14,7 @@ ModeratedNonLinearFactorAnalysis(
   factorScoreColumnPrefix = "FS_",
   factorScoreModel = "",
   factorScoreSavedToData = FALSE,
+  factorScoreStandardErrorSavedToData = FALSE,
   factors = list(list(indicators = list(), name = "Factor1", title = "Factor 1")),
   includeIndividualModerationsList = list(),
   indicatorPreprocessing = "none",
@@ -57,6 +58,9 @@ Defaults to \code{FALSE}.}
 \item{factorScoreModel, }{Model whose factor scores are saved (only if it converged).}
 
 \item{factorScoreSavedToData, }{Save expected a posteriori factor scores from the selected model. Scores include moderated factor means and variances; posterior standard deviations do not include parameter uncertainty.
+Defaults to \code{FALSE}.}
+
+\item{factorScoreStandardErrorSavedToData, }{Also save the posterior standard deviation of each score, one column per factor named like the score column with "_SE" appended. It does not include the uncertainty of the parameter estimates.
 Defaults to \code{FALSE}.}
 
 \item{factors, }{Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.}

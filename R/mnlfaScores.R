@@ -19,14 +19,17 @@
 # JASP's own row mask. The columns are owned by the
 # analysis: rewritten when the model or data change, removed when the option is switched off or no longer applies.
 
-# The score output depends on the model definitions and link (through the display dependencies) and the three score
+# The score output depends on the model definitions and link (through the display dependencies) and the four score
 # options; never on anything that refits.
 .mnlfaScoreDeps <- function() {
-  c(.mnlfaMofiaDisplayDeps, "factorScoreSavedToData", "factorScoreModel", "factorScoreColumnPrefix")
+  c(.mnlfaMofiaDisplayDeps, "factorScoreSavedToData", "factorScoreModel", "factorScoreColumnPrefix",
+    "factorScoreStandardErrorSavedToData")
 }
 
-# Column name = prefix + factor title (the default prefix "FS_" is the form's default).
+# Column name = prefix + factor title (the default prefix "FS_" is the form's default); its standard error column
+# appends "_SE".
 .mnlfaScoreColumnNames <- function(prefix, titles) paste0(prefix, titles)
+.mnlfaScoreSeColumnNames <- function(prefix, titles) paste0(.mnlfaScoreColumnNames(prefix, titles), "_SE")
 
 # Whether a data column of this name may be written: it does not exist or this analysis created it. A seam for
 # tests; production asks JASP.
@@ -44,21 +47,27 @@
 
 #' The factor scores of one fit as data columns
 #'
-#' EAP scores from `MoFIA::mofia_scores()` (one row per fitted case, in the order of the data JASP passed), mapped to
-#' the rows of the dataset by JASP's original row indices `rowIndices`; rows JASP excluded stay NA. MoFIA's
-#' `row_index` is used only as a consistency check: it must be `seq_len(N)` of the masked data. Returns a matrix
-#' with `nInput` rows and one column per factor (MoFIA factor names).
+#' EAP scores and their posterior standard deviations from `MoFIA::mofia_scores()` (one row per fitted case, in the
+#' order of the data JASP passed), mapped to the rows of the dataset by JASP's original row indices `rowIndices`; rows
+#' JASP excluded stay NA. MoFIA's `row_index` is used only as a consistency check: it must be `seq_len(N)` of the
+#' masked data. Returns a list of two matrices, `scores` and `standardErrors`, each with `nInput` rows and one column
+#' per factor (MoFIA factor names).
 #' @noRd
 .mnlfaScoreValues <- function(fit, rowIndices, nInput) {
-  scores  <- MoFIA::mofia_scores(fit)
-  factors <- fit[["model"]][["factors"]]
-  index   <- attr(scores, "row_index")
+  scores    <- MoFIA::mofia_scores(fit)
+  factors   <- fit[["model"]][["factors"]]
+  sdColumns <- paste0(factors, "_sd")
+  index     <- attr(scores, "row_index")
   if (nrow(scores) != length(rowIndices) || !identical(as.integer(index), seq_len(length(rowIndices))) ||
-      !all(factors %in% names(scores)))
+      !identical(names(scores), as.character(c(factors, sdColumns))))
     stop(gettext("The factor scores do not match the analysed cases."))
-  out <- matrix(NA_real_, nInput, length(factors), dimnames = list(NULL, factors))
-  out[rowIndices, ] <- as.matrix(scores[, factors, drop = FALSE])
-  return(out)
+  # by position: the names can repeat (a factor named "F_sd" next to the SD column of a factor "F")
+  toRows <- function(positions) {
+    out <- matrix(NA_real_, nInput, length(factors), dimnames = list(NULL, factors))
+    out[rowIndices, ] <- as.matrix(scores[, positions, drop = FALSE])
+    return(out)
+  }
+  return(list(scores = toRows(seq_along(factors)), standardErrors = toRows(length(factors) + seq_along(factors))))
 }
 
 # Score output that can no longer be valid (option off, nothing fitted, invalid settings): remove the columns written
@@ -84,10 +93,11 @@
 
 #' Factor scores saved to the data
 #'
-#' A table "Factor Scores" lists the written columns (factor, column, cases with and without a score). No columns and
+#' A table "Factor Scores" lists the written columns (factor, column, its standard error column if those are saved too,
+#' cases with and without a score). No columns and
 #' a footnote when no usable model is selected (refused, not fitted, or any outcome other than converged: not
 #' converged, saddle point, singular, factor correlation matrix not positive definite, error). A name that exists in
-#' the data without being owned by the analysis, or two factors with the same column name, give an error on this table
+#' the data without being owned by the analysis, or two columns with the same name, give an error on this table
 #' only; nothing is written then and the rest of the output stays. Columns written earlier under other names are
 #' removed. Built from the cached fits; never fits.
 #' @noRd
@@ -105,6 +115,9 @@
   jaspResults[["mofiaFactorScoreTable"]] <- table
   table$addColumnInfo(name = "factor",  title = gettext("Factor"),                type = "string")
   table$addColumnInfo(name = "column",  title = gettext("Column"),                type = "string")
+  saveSe <- isTRUE(options[["factorScoreStandardErrorSavedToData"]])   # absent in files saved before this option
+  if (saveSe)
+    table$addColumnInfo(name = "seColumn", title = gettext("Standard error column"), type = "string")
   table$addColumnInfo(name = "scored",  title = gettext("Cases with a score"),    type = "integer")
   table$addColumnInfo(name = "missing", title = gettext("Cases without a score"), type = "integer")
 
@@ -141,8 +154,11 @@
   titles  <- spec[["factorTitles"]]
   prefix  <- .mnlfaPlotValue(options[["factorScoreColumnPrefix"]])
   columns <- .mnlfaScoreColumnNames(prefix, titles)
+  seNames <- .mnlfaScoreSeColumnNames(prefix, titles)
+  if (saveSe)
+    columns <- c(columns, seNames)
   clash   <- if (anyDuplicated(columns) > 0)
-    gettextf("The factor scores cannot be saved: two factors would get the same column name (%s). Change the factor titles or the prefix.",
+    gettextf("The factor scores cannot be saved: two columns would get the same name (%s). Change the factor titles or the prefix.",
              paste(unique(columns[duplicated(columns)]), collapse = ", "))
   else if (!all(available <- vapply(columns, .mnlfaColumnAvailable, TRUE)))
     sprintf(ngettext(sum(!available),
@@ -169,14 +185,21 @@
   rows <- list()
   for (d in seq_along(spec[["factorNames"]])) {
     column <- columns[d]
-    scores <- values[, spec[["factorNames"]][d]]
+    scores <- values[["scores"]][, spec[["factorNames"]][d]]
     columnContainer[[column]] <- jaspBase::createJaspColumn(column)
     columnContainer[[column]]$setScale(scores)
     rows[[d]] <- list(factor = titles[d], column = column, scored = sum(!is.na(scores)), missing = sum(is.na(scores)))
+    if (saveSe) {
+      columnContainer[[seNames[d]]] <- jaspBase::createJaspColumn(seNames[d])
+      columnContainer[[seNames[d]]]$setScale(values[["standardErrors"]][, spec[["factorNames"]][d]])
+      rows[[d]][["seColumn"]] <- seNames[d]
+    }
   }
   table$setData(do.call(rbind, lapply(rows, as.data.frame, stringsAsFactors = FALSE)))
   table$addFootnote(gettextf("Expected a posteriori (EAP) factor scores of model %s, saved to the data. The scores include the moderated factor means and variances; their posterior standard deviations do not include parameter uncertainty.",
                              label))
+  if (saveSe)
+    table$addFootnote(gettext("The standard error of a score is its posterior standard deviation."))
   if (prepared[["nInput"]] > length(prepared[["rowIndices"]]))
     table$addFootnote(gettext("Cases excluded from the analysis (a missing moderator value or no observed indicator) have no score."))
   finish(columns)

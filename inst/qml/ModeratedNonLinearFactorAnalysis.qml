@@ -646,6 +646,15 @@ Form
 				defaultValue: "FS_"
 				info: qsTr("Text placed before each factor title in the saved score column names.")
 			}
+
+			// Column name = prefix + factor title + "_SE".
+			CheckBox
+			{
+				name: "factorScoreStandardErrorSavedToData"
+				label: qsTr("Also save standard errors")
+				checked: false
+				info: qsTr("Also save the posterior standard deviation of each score, one column per factor named like the score column with \"_SE\" appended. It does not include the uncertainty of the parameter estimates.")
+			}
 		}
 
 	}

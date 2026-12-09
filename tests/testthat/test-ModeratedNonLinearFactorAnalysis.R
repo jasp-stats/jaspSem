@@ -442,3 +442,121 @@ test_that("Fit per group with ordinal items: WLSMV with the regression on Age in
   for (row in table[["data"]])
     expect_setequal(names(row[[".footnotes"]]), c("rmsea", "cfi"))
 })
+
+# Factor scores. jaspTools does not write data columns, so the analysis is checked through its score table and column
+# container; the saved values are checked on MoFIA fits through .mnlfaScoreValues(), which maps them to the data rows.
+
+scoreTableRows <- function(results) results[["results"]][["mofiaFactorScoreTable"]][["data"]]
+
+scoreColumnNames <- function(results) {
+  names <- names(results[["results"]][["mofiaFactorScoreColumns"]][["collection"]])
+  return(sub("^mofiaFactorScoreColumns_", "", names))
+}
+
+# The moderation boxes of the Scalar preset with two factors (y1-y4, y5-y8), written out so that the test does not
+# depend on the form building them: residual variances, factor means, variances and the correlation are moderated.
+scalarModeration <- function() {
+  items     <- paste0("y", 1:8)
+  rows      <- function(values, ticked) {
+    lapply(values, function(v) list(value = v, includeIndividualModeration = v %in% ticked))
+  }
+  parameter <- function(key, label, rows) list(keyValue = key, keyLabel = label, moderationItemList = rows)
+  factors   <- c("Factor1", "Factor2")
+  list(list(keyValue = "invarianceTestScalar", keyLabel = "Scalar", moderationTypeList = list(
+    list(keyValue = "indicators", keyLabel = "Indicators", moderationParameterList = list(
+      parameter("loadings",          "Loadings",           rows(items, character(0))),
+      parameter("intercepts",        "Intercepts",         rows(items, character(0))),
+      parameter("residualVariances", "Residual variances", rows(items, items)))),
+    list(keyValue = "factors", keyLabel = "Factors", moderationParameterList = list(
+      parameter("variances",   "Variances",    rows(factors, factors)),
+      parameter("means",       "Means",        rows(factors, factors)),
+      parameter("covariances", "Correlations", rows("Factor1:Factor2", "Factor1:Factor2")))))))
+}
+
+test_that("Factor scores saved with standard errors: one score and one standard error column per factor", {
+  data <- mnlfaData("continuous.csv")
+  data$Age[c(3, 17)] <- NA
+  options <- mnlfaOptions(factors        = list(mnlfaFactor(1, paste0("y", 1:4)), mnlfaFactor(2, paste0("y", 5:8))),
+                          moderators     = list(mnlfaModerator("Age"), mnlfaModerator("Male")),
+                          moderatorTypes = c("scale", "scale"),
+                          models         = "invarianceTestScalar",
+                          includeIndividualModerationsList    = scalarModeration(),
+                          factorScoreSavedToData              = TRUE,
+                          factorScoreModel                    = "invarianceTestScalar",
+                          factorScoreColumnPrefix             = "FS_",
+                          factorScoreStandardErrorSavedToData = TRUE)
+  results <- runMnlfa(data, options)
+  expect_identical(results[["status"]], "complete")
+  expect_setequal(scoreColumnNames(results), c("FS_Factor 1", "FS_Factor 1_SE", "FS_Factor 2", "FS_Factor 2_SE"))
+  rows <- scoreTableRows(results)
+  expect_identical(vapply(rows, `[[`, "", "column"),   c("FS_Factor 1", "FS_Factor 2"))
+  expect_identical(vapply(rows, `[[`, "", "seColumn"), c("FS_Factor 1_SE", "FS_Factor 2_SE"))
+  # the two cases without an Age value are excluded from the analysis and get no score
+  expect_equal(vapply(rows, function(row) as.numeric(row[["scored"]]),  0), c(398, 398))
+  expect_equal(vapply(rows, function(row) as.numeric(row[["missing"]]), 0), c(2, 2))
+
+  options$factorScoreStandardErrorSavedToData <- FALSE
+  results <- runMnlfa(data, options)
+  expect_setequal(scoreColumnNames(results), c("FS_Factor 1", "FS_Factor 2"))
+  expect_null(scoreTableRows(results)[[1]][["seColumn"]])
+
+  # an SE column name that equals another score column is refused before anything is written
+  options$factorScoreStandardErrorSavedToData <- TRUE
+  options$factors[[2]]$title <- "Factor 1_SE"
+  results <- runMnlfa(data, options)
+  expect_null(results[["results"]][["mofiaFactorScoreColumns"]])
+  expect_match(results[["results"]][["mofiaFactorScoreTable"]][["error"]][["errorMessage"]], "FS_Factor 1_SE")
+})
+
+test_that("Saved factor scores of an unmoderated model equal lavaan's regression scores and their standard errors", {
+  # Without moderation the EAP score of continuous items is the regression (Thurstone) score of a CFA, and its
+  # posterior SD the standard error of that score, so lavaan is an independent reference. Rows that JASP excluded
+  # stay empty.
+  data  <- mnlfaData("continuous.csv")
+  items <- paste0("y", 1:4)
+  keep  <- setdiff(seq_len(nrow(data)), c(3, 17))
+  model <- MoFIA::mofia_model(data[keep, c(items, "Age")], items = items, moderators = "Age", continuous = items,
+                              mean_mod = FALSE, var_mod = FALSE)
+  fit   <- MoFIA::mofia(model)
+  saved <- jaspSem:::.mnlfaScoreValues(fit, keep, nrow(data))
+  expect_true(all(is.na(saved$scores[c(3, 17), ])))
+  expect_true(all(is.na(saved$standardErrors[c(3, 17), ])))
+
+  cfa       <- lavaan::cfa("f =~ y1 + y2 + y3 + y4", data = data[keep, ], std.lv = TRUE, meanstructure = TRUE)
+  reference <- lavaan::lavPredict(cfa, method = "regression", se = "standard")
+  expect_equal(unname(saved$scores[keep, 1]),         unname(reference[, 1]),             tolerance = 1e-4)
+  # without missing indicators every case has the same standard error; lavaan returns it once (a 1 x 1 matrix)
+  referenceSe <- unname(attr(reference, "se")[[1]][1, 1])
+  expect_equal(unname(saved$standardErrors[keep, 1]), rep(referenceSe, length(keep)), tolerance = 1e-4)
+})
+
+test_that("Moderated factor scores depend on the case's own responses and moderators only, not on the row order", {
+  # Copies of case 1 are appended: the same (a), with the largest Age (b), with y1 missing (c).
+  data  <- mnlfaData("continuous.csv")[, c(paste0("y", 1:4), "Age")]
+  n     <- nrow(data)
+  extra <- data[c(1, 1, 1), ]
+  extra$Age[2] <- max(data$Age)
+  extra$y1[3]  <- NA
+  data  <- rbind(data, extra)
+  rownames(data) <- NULL
+  items <- paste0("y", 1:4)
+
+  scoresOf <- function(data) {
+    fit <- MoFIA::mofia(MoFIA::mofia_model(data, items = items, moderators = "Age", continuous = items))
+    jaspSem:::.mnlfaScoreValues(fit, seq_len(nrow(data)), nrow(data))
+  }
+  saved <- scoresOf(data)
+
+  expect_equal(saved$scores[n + 1, ],         saved$scores[1, ])                        # (a)
+  expect_equal(saved$standardErrors[n + 1, ], saved$standardErrors[1, ])
+  expect_false(isTRUE(all.equal(saved$scores[n + 2, ], saved$scores[1, ])))             # (b)
+  expect_gt(saved$standardErrors[n + 3, 1], saved$standardErrors[1, 1])                 # (c)
+
+  # the permuted data are refitted, which moves the estimates by the optimizer's tolerance (scores by about 1e-5);
+  # scores attached to the wrong rows would differ by about 1
+  set.seed(1)
+  order    <- sample(nrow(data))
+  permuted <- scoresOf(data[order, ])
+  expect_equal(permuted$scores,         saved$scores[order, , drop = FALSE],         tolerance = 1e-4)
+  expect_equal(permuted$standardErrors, saved$standardErrors[order, , drop = FALSE], tolerance = 1e-4)
+})

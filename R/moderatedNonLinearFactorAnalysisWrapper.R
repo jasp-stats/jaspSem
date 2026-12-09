@@ -29,6 +29,8 @@
 #' @param factorScoreModel, Model whose factor scores are saved (only if it converged).
 #' @param factorScoreSavedToData, Save expected a posteriori factor scores from the selected model. Scores include moderated factor means and variances; posterior standard deviations do not include parameter uncertainty.
 #'    Defaults to \code{FALSE}.
+#' @param factorScoreStandardErrorSavedToData, Also save the posterior standard deviation of each score, one column per factor named like the score column with "_SE" appended. It does not include the uncertainty of the parameter estimates.
+#'    Defaults to \code{FALSE}.
 #' @param factors, Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.
 #' @param includeIndividualModerationsList, For each model, tick the parameters that depend on the moderators. With several moderators, the boxes next to a loading or intercept (thresholds) choose which of them apply. Squares and cubes follow their moderator. An interaction applies to an indicator only if both of its moderators are ticked. Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.
 #' @param indicatorPreprocessing, Transformation of the continuous (scale) indicators before fitting, with the mean and standard deviation of the analysed cases. Ordinal indicators are never transformed.
@@ -81,6 +83,7 @@ ModeratedNonLinearFactorAnalysis <- function(
           factorScoreColumnPrefix = "FS_",
           factorScoreModel = "",
           factorScoreSavedToData = FALSE,
+          factorScoreStandardErrorSavedToData = FALSE,
           factors = list(list(indicators = list(), name = "Factor1", title = "Factor 1")),
           includeIndividualModerationsList = list(),
           indicatorPreprocessing = "none",
