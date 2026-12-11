@@ -1,0 +1,55 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "dem60": "",
+      "dem65": "",
+      "ind60": 1,
+      "rownames": "ind60"
+    },
+    {
+      "dem60": 1,
+      "dem65": "",
+      "ind60": 0.5216234848874083,
+      "rownames": "dem60"
+    },
+    {
+      "dem60": 0.946324373734241,
+      "dem65": 1,
+      "ind60": 0.493625017661149,
+      "rownames": "dem65"
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_cors_impliedCon_1",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "rownames",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "ind60",
+        "title": "ind60",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "dem60",
+        "title": "dem60",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "dem65",
+        "title": "dem65",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "1"
+}

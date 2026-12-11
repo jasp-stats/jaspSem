@@ -1,0 +1,61 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "adjustedRsq": 0.25129366169997225,
+      "grp": "1",
+      "rsq": 0.27209105998608424,
+      "var": "dem60"
+    },
+    {
+      "adjustedRsq": 0.8925449580470323,
+      "grp": "1",
+      "rsq": 0.8955298203235036,
+      "var": "dem65"
+    },
+    {
+      "adjustedRsq": 0.07720317053730619,
+      "grp": "2",
+      "rsq": 0.10214362538764925,
+      "var": "dem60"
+    },
+    {
+      "adjustedRsq": 0.9931264183633209,
+      "grp": "2",
+      "rsq": 0.9933121908399879,
+      "var": "dem65"
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_tabrsquared",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "combine": true,
+        "name": "grp",
+        "title": "Group",
+        "type": "string"
+      },
+      {
+        "name": "var",
+        "title": "Outcome",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "rsq",
+        "title": "R²",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "adjustedRsq",
+        "title": "Adjusted R²",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "R-Squared"
+}

@@ -1,0 +1,169 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "est": 0.8234725006116729,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "y1"
+    },
+    {
+      "est": 0.8251568380001374,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "y2"
+    },
+    {
+      "est": 0.6157380963876331,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "y3"
+    },
+    {
+      "est": 0.9672907208593451,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "y4"
+    },
+    {
+      "est": 0.8589038633043102,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "y5"
+    },
+    {
+      "est": 0.8602963336949868,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "y6"
+    },
+    {
+      "est": 0.8196520283417726,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "y7"
+    },
+    {
+      "est": 0.7532171497525361,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "y8"
+    },
+    {
+      "est": 0.9657713968253585,
+      "group": "1",
+      "lhs": "ind60",
+      "rhs": "x1"
+    },
+    {
+      "est": 1.001767533871652,
+      "group": "1",
+      "lhs": "ind60",
+      "rhs": "x2"
+    },
+    {
+      "est": 0.8235888052134668,
+      "group": "1",
+      "lhs": "ind60",
+      "rhs": "x3"
+    },
+    {
+      "est": 0.8103259321567435,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "y1"
+    },
+    {
+      "est": 0.6439918416673611,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "y2"
+    },
+    {
+      "est": 0.8168872409944457,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "y3"
+    },
+    {
+      "est": 0.8658004090395811,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "y4"
+    },
+    {
+      "est": 0.835471049666637,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "y5"
+    },
+    {
+      "est": 0.7024311120654869,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "y6"
+    },
+    {
+      "est": 0.7880416162549041,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "y7"
+    },
+    {
+      "est": 0.9086164141847539,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "y8"
+    },
+    {
+      "est": 1.0585287427591856,
+      "group": "2",
+      "lhs": "ind60",
+      "rhs": "x1"
+    },
+    {
+      "est": 0.8826434918100735,
+      "group": "2",
+      "lhs": "ind60",
+      "rhs": "x2"
+    },
+    {
+      "est": 0.7464073598456288,
+      "group": "2",
+      "lhs": "ind60",
+      "rhs": "x3"
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_params_loading",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "combine": true,
+        "name": "group",
+        "title": "Group",
+        "type": "string"
+      },
+      {
+        "combine": true,
+        "name": "lhs",
+        "title": "Construct",
+        "type": "string"
+      },
+      {
+        "name": "rhs",
+        "title": "Indicator",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "est",
+        "title": "Estimate",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Loadings"
+}

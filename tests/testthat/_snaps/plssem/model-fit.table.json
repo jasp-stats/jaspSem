@@ -1,0 +1,51 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "critValue": 0.4302658801943476,
+      "measure": "dG",
+      "statistic": 0.2955477307204541
+    },
+    {
+      "critValue": 0.056015221890453104,
+      "measure": "SRMR",
+      "statistic": 0.05299465192224521
+    },
+    {
+      "critValue": 0.20709608219442127,
+      "measure": "dL",
+      "statistic": 0.18535658673575522
+    },
+    {
+      "critValue": 1.9715837231500768,
+      "measure": "dML",
+      "statistic": 1.6752294803584196
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_fittab",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "measure",
+        "title": "Distance Measure",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "statistic",
+        "title": "Test Statistic",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "critValue",
+        "title": "Critical Value (95% Quantile)",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Model Fit"
+}
