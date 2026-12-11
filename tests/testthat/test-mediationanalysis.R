@@ -105,7 +105,7 @@ options$emulation        <- "lavaan"
 options$estimator        <- "ml"
 options$errorCalculationMethod   <- "bootstrap"
 options$ciLevel                <- 0.95
-options$bootstrapSamples <- 100
+options$bootstrapSamples <- 200
 options$bootstrapCiType  <- "percentileBiasCorrected"
 options$naAction         <- "fiml"
 
@@ -113,39 +113,23 @@ set.seed(1)
 results <- jaspTools::runAnalysis("MediationAnalysis", "test.csv", options, makeTests = F)
 
 test_that("Direct effects table results match", {
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_dir"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(0.0761400418471621, 0.67144328199062, 0.257757843176866, "contcor1",
-                                      "<unicode>", 0.0602005168476014, "contNormal", 0.137154686851546,
-                                      1.87932216604351))
+  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_dir"]]
+  jaspTools::expect_snapshot_table(table, "direct-effects")
 })
 
 test_that("Indirect effects table results match", {
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_ind"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(-0.299720820153127, 0.0732936772629952, -0.0893136104463748, "contcor2",
-                                      "<unicode>", "<unicode>", 0.321618931631225, 0.0901123208860908,
-                                      "contcor1", "contNormal", -0.991136501292364))
+  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_ind"]]
+  jaspTools::expect_snapshot_table(table, "indirect-effects")
 })
 
 test_that("Path coefficients table results match", {
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_path"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(-0.475862350312371, 0.11058551725881, -0.136980447123533, "contcor2",
-                                      "<unicode>", 0.309092736100577, "contNormal", 0.1346738091268,
-                                      -1.01712759156134, 0.0761400418471621, 0.67144328199062, 0.257757843176866,
-                                      "contcor1", "<unicode>", 0.0602005168476014, "contNormal", 0.137154686851546,
-                                      1.87932216604351, 0.481651772564286, 0.75463988878285, 0.652017220865318,
-                                      "contcor1", "<unicode>", 0, "contcor2", 0.0654581731453709,
-                                      9.960822148478))
+  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_path"]]
+  jaspTools::expect_snapshot_table(table, "path-coefficients")
 })
 
 test_that("Total effects table results match", {
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_tot"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(-0.00126713143815475, 0.440665080659029, 0.168444232730491, "contcor1",
-                                      "<unicode>", 0.102761008340492, "contNormal", 0.103237850066545,
-                                      1.63161314016047))
+  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_tot"]]
+  jaspTools::expect_snapshot_table(table, "total-effects")
 })
 
 
@@ -159,7 +143,7 @@ options$standardizedEstimateType <- "all"
 options$emulation        <- "lavaan"
 options$estimator        <- "ml"
 options$errorCalculationMethod   <- "bootstrap"
-options$bootstrapSamples <- 100
+options$bootstrapSamples <- 200
 options$bootstrapCiType  <- "percentile"
 options$ciLevel                <- 0.95
 options$naAction         <- "fiml"
@@ -168,39 +152,23 @@ set.seed(1)
 results <- jaspTools::runAnalysis("MediationAnalysis", "test.csv", options, makeTests = F)
 
 test_that("Direct effects table results match", {
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_dir"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(0.00199972978415685, 0.507013814969438, 0.246415337277754, "contcor1",
-                                      "<unicode>", 0.0468922517340504, "contNormal", 0.123996777945369,
-                                      1.98727209981473))
+  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_dir"]]
+  jaspTools::expect_snapshot_table(table, "direct-effects-2")
 })
 
 test_that("Indirect effects table results match", {
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_ind"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(-0.291761049102628, 0.077145133775399, -0.0853834093674347, "contcor2",
-                                      "<unicode>", "<unicode>", 0.327810547743048, 0.0872565040567844,
-                                      "contcor1", "contNormal", -0.978533466248766))
+  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_ind"]]
+  jaspTools::expect_snapshot_table(table, "indirect-effects-2")
 })
 
 test_that("Path coefficients table results match", {
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_path"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(-0.414163309323928, 0.12431149578601, -0.129957536548202, "contcor2",
-                                      "<unicode>", 0.303430302457657, "contNormal", 0.126282087152938,
-                                      -1.02910507323824, 0.00199972978415685, 0.507013814969438, 0.246415337277754,
-                                      "contcor1", "<unicode>", 0.0468922517340504, "contNormal", 0.123996777945369,
-                                      1.98727209981473, 0.552952099539788, 0.782767982205505, 0.657010063712354,
-                                      "contcor1", "<unicode>", 0, "contcor2", 0.0570818137821871,
-                                      11.5099717437041))
+  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_path"]]
+  jaspTools::expect_snapshot_table(table, "path-coefficients-2")
 })
 
 test_that("Total effects table results match", {
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_tot"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(-0.0352345287443855, 0.337187300357418, 0.161031927910319, "contcor1",
-                                      "<unicode>", 0.0999482490400043, "contNormal", 0.0978855272669042,
-                                      1.64510456659475))
+  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_tot"]]
+  jaspTools::expect_snapshot_table(table, "total-effects-2")
 })
 
 
@@ -212,7 +180,7 @@ test_that("R-squared is unaffected by bootstrapped standardized estimates", {
   options$emulation                <- "lavaan"
   options$estimator                <- "ml"
   options$errorCalculationMethod   <- "bootstrap"
-  options$bootstrapSamples         <- 100
+  options$bootstrapSamples         <- 200
   options$bootstrapCiType          <- "percentile"
   options$standardizedEstimate     <- TRUE
   options$standardizedEstimateType <- "all"
@@ -223,9 +191,8 @@ test_that("R-squared is unaffected by bootstrapped standardized estimates", {
   set.seed(1)
   results <- jaspTools::runAnalysis("MediationAnalysis", "test.csv", options, makeTests = FALSE)
 
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_rsquared"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list("contNormal", 0.0355299165169844, "contcor2", 0.431662223819312))
+  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_rsquared"]]
+  jaspTools::expect_snapshot_table(table, "r-squared-is-unaffected-by-bootstrapped-standardized-estimates")
 })
 
 # R-squared, path plot, syntax
@@ -247,9 +214,9 @@ test_that("R-squared, path plot, and syntax work", {
   results <- jaspTools::runAnalysis("MediationAnalysis", "test.csv", options, makeTests = FALSE)
 
   # R-squared table
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_rsquared"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list("contNormal", 0.0355299165169844, "contcor2", 0.431662223819312))
+  snapshotTableNode_ <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_rsquared"]]
+  table <- snapshotTableNode_[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode_, "r-squared-path-plot-and-syntax-work")
 
   # Path plot
   expect_true(!is.null(results[["results"]][["modelContainer"]][["collection"]][["modelContainer_plot"]][["data"]]))

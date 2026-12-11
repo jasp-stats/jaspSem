@@ -1,0 +1,108 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "ci.lower": -0.4262576704513613,
+      "ci.upper": 0.10821916134008322,
+      "est": -0.13698044712353288,
+      "lhs": "contcor2",
+      "op": "→",
+      "pvalue": 0.2996713621359173,
+      "rhs": "contNormal",
+      "se": 0.13207537909112083,
+      "z": -1.0371383982856333
+    },
+    {
+      "ci.lower": 0.05994117279773417,
+      "ci.upper": 0.6662694563466117,
+      "est": 0.2577578431768654,
+      "lhs": "contcor1",
+      "op": "→",
+      "pvalue": 0.06751213739938611,
+      "rhs": "contNormal",
+      "se": 0.1409861532239856,
+      "z": 1.8282493513200821
+    },
+    {
+      "ci.lower": 0.49708961939895724,
+      "ci.upper": 0.7822277530760513,
+      "est": 0.6520172208653175,
+      "lhs": "contcor1",
+      "op": "→",
+      "pvalue": 0,
+      "rhs": "contcor2",
+      "se": 0.06964214906370479,
+      "z": 9.362393746190804
+    }
+  ],
+  "footnotes": [
+    {
+      "cols": null,
+      "myOrder": 0,
+      "rows": null,
+      "symbol": "<em>Note.<\/em>",
+      "text": ""
+    }
+  ],
+  "name": "modelContainer_parest_path",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "lhs",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "op",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "rhs",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "est",
+        "title": "Estimate",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "se",
+        "title": "Std. Error",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "z",
+        "title": "z-value",
+        "type": "number"
+      },
+      {
+        "format": "dp:3;p:.001",
+        "name": "pvalue",
+        "title": "p",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "ci.lower",
+        "overTitle": "95% Confidence Interval",
+        "title": "Lower",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "ci.upper",
+        "overTitle": "95% Confidence Interval",
+        "title": "Upper",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Path coefficients"
+}

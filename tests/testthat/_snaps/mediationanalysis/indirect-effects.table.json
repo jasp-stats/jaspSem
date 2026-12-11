@@ -1,0 +1,98 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "ci.lower": -0.2973926374195193,
+      "ci.upper": 0.0678042471693121,
+      "est": -0.0893136104463745,
+      "m": "contcor2",
+      "op1": "→",
+      "op2": "→",
+      "pvalue": 0.3216189316312257,
+      "se": 0.09011232088609067,
+      "x": "contcor1",
+      "y": "contNormal",
+      "z": -0.9911365012923614
+    }
+  ],
+  "footnotes": [
+    {
+      "cols": null,
+      "myOrder": 0,
+      "rows": null,
+      "symbol": "<em>Note.<\/em>",
+      "text": ""
+    }
+  ],
+  "name": "modelContainer_parest_ind",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "x",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "op1",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "m",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "op2",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "y",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "est",
+        "title": "Estimate",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "se",
+        "title": "Std. Error",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "z",
+        "title": "z-value",
+        "type": "number"
+      },
+      {
+        "format": "dp:3;p:.001",
+        "name": "pvalue",
+        "title": "p",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "ci.lower",
+        "overTitle": "95% Confidence Interval",
+        "title": "Lower",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "ci.upper",
+        "overTitle": "95% Confidence Interval",
+        "title": "Upper",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Indirect effects"
+}
