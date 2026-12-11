@@ -231,12 +231,12 @@
     },
     "MoFIA": {
       "Package": "MoFIA",
-      "Version": "0.1.0.9000",
+      "Version": "0.1.1",
       "Source": "GitHub",
       "Type": "Package",
       "Title": "Moderated Factor and Item Analysis",
-      "Authors@R": "person(\"Henrik\", \"Godmann\", email = \"hrgodmann@gmail.com\", role = c(\"aut\", \"cre\"))",
-      "Description": "Fits moderated nonlinear factor analysis models (Bauer and Hussong, 2009, <doi:10.1037/a0015583>; Bauer, 2017, <doi:10.1037/met0000077>) by marginal maximum likelihood. Item loadings, thresholds or intercepts and residual variances, as well as factor means, variances and correlations, can depend on any number of moderators. Items can be binary, ordinal (logit or probit link), continuous, or mixed. The factors are integrated out by adaptive Gauss-Hermite quadrature with analytic gradients in C++. Provides maximum likelihood, robust (sandwich) and score-based standard errors, scaled likelihood-ratio tests (Satorra and Bentler, 2001, <doi:10.1007/BF02296192>) and Wald tests for measurement invariance and differential item functioning.",
+      "Authors@R": "c( person(\"Henrik\", \"Godmann\", email = \"hrgodmann@gmail.com\", role = c(\"aut\", \"cre\"), comment = c(ORCID = \"0009-0003-6410-4765\")), person(\"Julius M.\", \"Pfadt\", role = \"aut\"))",
+      "Description": "Fits moderated nonlinear factor analysis models, described by Bauer and Hussong (2009) <doi:10.1037/a0015583> and Bauer (2017) <doi:10.1037/met0000077>, by marginal maximum likelihood. Item loadings, thresholds or intercepts and residual variances, as well as factor means, variances and correlations, can depend on any number of moderators. Items can be binary, ordinal (logit or probit link), continuous, or mixed. The factors are integrated out by adaptive Gauss-Hermite quadrature with analytic gradients in 'C++'. Provides maximum likelihood, robust (sandwich) and score-based standard errors, scaled likelihood-ratio tests as in Satorra and Bentler (2001) <doi:10.1007/BF02296192>, and Wald tests for measurement invariance and differential item functioning.",
       "License": "GPL (>= 3)",
       "Encoding": "UTF-8",
       "Depends": [
@@ -273,8 +273,8 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "hrgodmann",
       "RemoteRepo": "MoFIA",
-      "RemoteRef": "2553b5b041b66117c24d1c819a03c5c23213acc6",
-      "RemoteSha": "2553b5b041b66117c24d1c819a03c5c23213acc6"
+      "RemoteRef": "0a4332acb4ba701ba51489035654dd8e0020fdf8",
+      "RemoteSha": "0a4332acb4ba701ba51489035654dd8e0020fdf8"
     },
     "OpenMx": {
       "Package": "OpenMx",
