@@ -8,7 +8,7 @@ model <- "
   dem60 ~ ind60
   dem65 ~ ind60 + dem60
 "
-options$models <- list(list(name = "Model1", syntax = list(model = model, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = model, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
 options$group                     <- ""
 options$innerWeightingScheme      <- "path"
 options$convergenceCriterion      <- "absoluteDifference"
@@ -67,7 +67,7 @@ model1 = "
   dem60 ~ ind60
   dem65 ~ dem60
 "
-options$models <- list(list(name = "Model1", syntax = list(model = model1, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = model1, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
 options$group                         <- "group"
 options$innerWeightingScheme          <- "path"
 options$convergenceCriterion          <- "absoluteDifference"
@@ -330,7 +330,7 @@ model <- "
   dem60 ~ ind60
   dem65 ~ ind60 + dem60
 "
-options$models <- list(list(name = "Model1", syntax = list(model = model, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = model, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
 options$group <- ""
 options$innerWeightingScheme      <- "path"
 options$convergenceCriterion      <- "absoluteDifference"
@@ -448,7 +448,7 @@ model <- "
     SAT  =~ sat1  + sat2  + sat3  + sat4
     LOY  =~ loy1  + loy2  + loy3  + loy4
     "
-options$models <- list(list(name = "Model1", syntax = list(model = model, columns = c("imag1", "imag2", "imag3",
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = model, columns = c("imag1", "imag2", "imag3",
                                                                                       "expe1", "expe2", "expe3",
                                                                                       "qual1", "qual2", "qual3", "qual4", "qual5",
                                                                                       "val1", "val2", "val3",
@@ -588,7 +588,7 @@ test_that("Endogenous indicator prediction works", {
     dem60 ~ ind60
     dem65 ~ ind60 + dem60
   "
-  options$models <- list(list(name = "Model1", syntax = list(model = model, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
+  options$models <- list(list(name = "Model1", syntax = list(modelOriginal = model, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
   options$group                          <- ""
   options$innerWeightingScheme           <- "path"
   options$convergenceCriterion           <- "absoluteDifference"

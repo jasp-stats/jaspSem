@@ -37,7 +37,7 @@ options$models <- list(
   list(
     name = "Model1",
     syntax = list(
-      model = mod1,
+      modelOriginal = mod1,
       columns = c(paste0("A", 1:5), paste0("E", 1:5))
     )
   )
@@ -55,7 +55,7 @@ options$latentInterceptFixedToZero <- TRUE
 options$additionalFitMeasures      <- TRUE
 
 ## Estimate the model is JASP:
-results <- jaspTools::runAnalysis("SEM", data = bfi_ae, options = options)
+results <- jaspTools::runAnalysis("SEM", dataset = bfi_ae, options = options)
 
 jaspPars    <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_params"]][["collection"]]
 jaspLambda  <- jaspPars[["modelContainer_params_ind"]][["data"]]
@@ -146,7 +146,7 @@ options$models <- list(
   list(
     name = "Model1",
     syntax = list(
-      model = mod2,
+      modelOriginal = mod2,
       columns = c(paste0("A", 1:5), paste0("E", 1:5), "age")
     )
   )
@@ -154,7 +154,7 @@ options$models <- list(
 options$exogenousCovariateConditional <- TRUE
 
 ## Estimate the model is JASP:
-results <- jaspTools::runAnalysis("SEM", data = bfi_ae, options = options)
+results <- jaspTools::runAnalysis("SEM", dataset = bfi_ae, options = options)
 
 jaspPars    <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_params"]][["collection"]]
 jaspLambda  <- jaspPars[["modelContainer_params_ind"]][["data"]]
@@ -238,7 +238,7 @@ options$exogenousCovariateConditional <- FALSE
 options$exogenousCovariateFixed       <- FALSE
 
 ## Estimate the model is JASP:
-results <- jaspTools::runAnalysis("SEM", data = bfi_ae, options = options)
+results <- jaspTools::runAnalysis("SEM", dataset = bfi_ae, options = options)
 
 jaspPars    <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_params"]][["collection"]]
 jaspLambda  <- jaspPars[["modelContainer_params_ind"]][["data"]]
@@ -327,11 +327,11 @@ options$exogenousCovariateConditional <- FALSE
 ## Estimate model is JASP:
 set.seed(1)
 results1 <- suppressWarnings(
-  jaspTools::runAnalysis("SEM", data = bfi_ae, options = options)
+  jaspTools::runAnalysis("SEM", dataset = bfi_ae, options = options)
 )
 set.seed(1)
 results2 <- suppressWarnings(
-  jaspTools::runAnalysis("SEM", data = bfi_ae, options = options)
+  jaspTools::runAnalysis("SEM", dataset = bfi_ae, options = options)
 )
 
 ## Check reproducability:
@@ -344,10 +344,10 @@ options$userGaveSeed <- FALSE
 
 ## Estimate model is JASP:
 results1 <- suppressWarnings(
-  jaspTools::runAnalysis("SEM", data = bfi_ae, options = options)
+  jaspTools::runAnalysis("SEM", dataset = bfi_ae, options = options)
 )
 results2 <- suppressWarnings(
-  jaspTools::runAnalysis("SEM", data = bfi_ae, options = options)
+  jaspTools::runAnalysis("SEM", dataset = bfi_ae, options = options)
 )
 
 ## Check non-reproducability:
@@ -367,7 +367,7 @@ options$models <- list(
   list(
     name = "Model1",
     syntax = list(
-      model = mod1,
+      modelOriginal = mod1,
       columns = c(paste0("A", 1:5), paste0("E", 1:5))
     )
   )
@@ -427,7 +427,7 @@ resTestData <- lavaan::simulateData('
 resTestRef <- suppressWarnings(lavaan::sem(resTestMod, data = resTestData, estimator = "dwls", meanstructure = TRUE))
 
 options <- jaspTools::analysisOptions("SEM")
-options$models <- list(list(name = "Model1", syntax = list(model = resTestMod, columns = paste0("y", 1:9))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = resTestMod, columns = paste0("y", 1:9))))
 options$emulation                  <- "lavaan"
 options$estimator                  <- "dwls"
 options$group                      <- ""
@@ -440,7 +440,7 @@ options$meanStructure              <- TRUE
 options$latentInterceptFixedToZero <- TRUE
 options$additionalFitMeasures      <- TRUE
 
-results     <- jaspTools::runAnalysis("SEM", data = resTestData, options = options)
+results     <- jaspTools::runAnalysis("SEM", dataset = resTestData, options = options)
 resTestAddfit <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_addfit"]][["collection"]]
 
 testthat::test_that("DWLS additional fit measures fall back to the unscaled columns (no blank cells)", {
