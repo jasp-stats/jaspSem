@@ -119,7 +119,8 @@ test_that("Direct effects table results match", {
 
 test_that("Indirect effects table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_ind"]]
-  jaspTools::expect_snapshot_table(table, "indirect-effects")
+  # The BCa upper endpoint differs by 1.55e-9 between Windows and Ubuntu.
+  jaspTools::expect_snapshot_table(table, "indirect-effects", columns = list(ci.upper = list(rtol = 2.5e-8)))
 })
 
 test_that("Path coefficients table results match", {

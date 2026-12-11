@@ -52,17 +52,26 @@ test_that("Predictor coefficients table results match", {
 
 test_that("Indicator coefficients table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_lam"]]
-  jaspTools::expect_snapshot_table(table, "indicator-coefficients")
+  # The standardized SEs and z values vary slightly across platforms with lavaan 0.6-21.
+  jaspTools::expect_snapshot_table(table, "indicator-coefficients", columns = list(
+    se = list(rtol = 4e-8), z = list(rtol = 4e-8)
+  ))
 })
 
 test_that("Residual variances table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_var"]]
-  jaspTools::expect_snapshot_table(table, "residual-variances")
+  # Keep the p-value comparison relative so zero and small tail values remain distinct.
+  jaspTools::expect_snapshot_table(table, "residual-variances", columns = list(
+    ci.lower = list(rtol = 1.5e-8), se = list(rtol = 1.5e-8), z = list(rtol = 1.5e-8),
+    pvalue = list(rtol = 2.5e-7, atol = 0)
+  ))
 })
 
 test_that("Predictor covariances table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_cov"]]
-  jaspTools::expect_snapshot_table(table, "predictor-covariances")
+  jaspTools::expect_snapshot_table(table, "predictor-covariances", columns = list(
+    se = list(rtol = 5e-8), z = list(rtol = 5e-8)
+  ))
 })
 
 # fixPredictorVariancesAndCovariances = FALSE: freely estimate predictor variances and covariances
