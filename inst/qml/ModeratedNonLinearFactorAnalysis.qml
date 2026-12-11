@@ -621,13 +621,13 @@ Form
 			CheckBox { label: qsTr("Show warnings") ; name: "warnings"  ; info: qsTr("List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.") }
 		}
 
-		// EAP scores of the selected model are saved as columns owned by the analysis.
+		// EAP or WLE scores of the selected model are saved as columns owned by the analysis.
 		CheckBox
 		{
 			name: "factorScoreSavedToData"
 			label: qsTr("Save factor scores to data")
 			checked: false
-			info: qsTr("Save expected a posteriori factor scores from the selected model. Scores include moderated factor means and variances; posterior standard deviations do not include parameter uncertainty.")
+			info: qsTr("Save factor scores (EAP or WLE) of the selected model, one column per factor.")
 
 			DropDown
 			{
@@ -636,6 +636,15 @@ Form
 				// Register the source dependency before restoring a saved model choice.
 				source: modFirstLayer
 				info: qsTr("Model whose factor scores are saved (only if it converged).")
+			}
+
+			DropDown
+			{
+				name: "factorScoreMethod"
+				label: qsTr("Method")
+				values: [{value: "eap", label: qsTr("EAP")}, {value: "wle", label: qsTr("WLE")}]
+				startValue: "eap"
+				info: qsTr("EAP: expected a posteriori scores, which use the moderated factor means and variances as a prior and are shrunk towards them. WLE: Warm's weighted likelihood estimates, which use only the responses and the moderated indicator parameters and are not shrunk; with only continuous indicators they are maximum-likelihood (Bartlett) scores. WLE needs each indicator to load on one factor.")
 			}
 
 			TextField
@@ -653,7 +662,7 @@ Form
 				name: "factorScoreStandardErrorSavedToData"
 				label: qsTr("Also save standard errors")
 				checked: false
-				info: qsTr("Also save the posterior standard deviation of each score, one column per factor named like the score column with \"_SE\" appended. It does not include the uncertainty of the parameter estimates.")
+				info: qsTr("Also save the standard error of each score, one column per factor named like the score column with \"_SE\" appended: for EAP the posterior standard deviation, for WLE 1/√I with I the test information at the score. Neither includes the uncertainty of the parameter estimates.")
 			}
 		}
 

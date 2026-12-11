@@ -52,10 +52,12 @@
 #' `outcome` is one of "error", "converged", "notConverged", "saddle", "singular", "failed" (factor correlation
 #' matrix not positive definite) or "unknown". `estimates`: estimates and -2LL can be shown; `inference`: standard
 #' errors, intervals, p-values and tests can be shown. `footnotes` are always shown: the status, the correlation-matrix
-#' check, the quadrature footnote and MoFIA's quadrature warnings. `statusFootnotes` are only the status and the
-#' correlation-matrix notes, i.e. why inference is withheld (the parameter tables carry these).
+#' check, the notes on separation and Heywood cases, the quadrature footnote and MoFIA's quadrature warnings.
+#' `statusFootnotes` are only the status and the correlation-matrix notes, i.e. why inference is withheld (the
+#' parameter tables carry these). A singular fit is explained by a Heywood case (MoFIA's `fit$heywood`), else by
+#' separation (`fit$separation`), else as not identified; a moderator far from 0 is named. `decoded`: display names.
 #' @noRd
-.mnlfaFitOutcome <- function(fitResult, label) {
+.mnlfaFitOutcome <- function(fitResult, label, decoded) {
   out <- list(outcome = "error", estimates = FALSE, inference = FALSE, footnotes = character(0), error = NULL,
               statusFootnotes = character(0))
 
@@ -79,8 +81,11 @@
     return(out)
   }
 
-  fit    <- fitResult[["fit"]]
-  status <- if (is.null(fit[["status"]])) NA_character_ else as.character(fit[["status"]])[1]
+  fit        <- fitResult[["fit"]]
+  status     <- if (is.null(fit[["status"]])) NA_character_ else as.character(fit[["status"]])[1]
+  columnLabel <- .mnlfaColumnLabeller(fit, decoded)
+  heywood    <- .mnlfaHeywoodLabels(fit, decoded, columnLabel)
+  separation <- .mnlfaSeparationLabels(fit, decoded, columnLabel)
   out[["estimates"]] <- TRUE
   if (isTRUE(fit[["converged"]]) && identical(status, "ok")) {
     out[["outcome"]]   <- "converged"
@@ -94,7 +99,19 @@
     out[["footnotes"]] <- gettext("The solution is a saddle point, not a maximum. Standard errors and tests are not available.")
   } else if (identical(status, "singular")) {
     out[["outcome"]]   <- "singular"
-    out[["footnotes"]] <- gettext("The information matrix is singular: the model is not identified by these data. Standard errors and tests are not available. Check the anchor indicators.")
+    out[["footnotes"]] <- if (length(heywood) > 0)
+      sprintf(ngettext(length(heywood),
+        "The residual variance of %s is practically 0 (a Heywood case, at the boundary of the parameter space), so the information matrix is singular and standard errors and tests are not available. The data may support no residual variance for this indicator, or the model may be misspecified.",
+        "The residual variances of %s are practically 0 (Heywood cases, at the boundary of the parameter space), so the information matrix is singular and standard errors and tests are not available. The data may support no residual variance for these indicators, or the model may be misspecified."),
+        paste(heywood, collapse = ", "))
+    else if (length(separation) > 0)
+      gettext("The information matrix is singular, so standard errors and tests are not available. Separation can make it singular, e.g. when the group with the extreme responses is the reference level or the moderator is not coded 0/1.")
+    else
+      gettext("The information matrix is singular: the model is not identified by these data. Standard errors and tests are not available. Check the anchor indicators.")
+    far <- .mnlfaFarModerators(fit, columnLabel)
+    if (length(heywood) == 0 && length(far) > 0)
+      out[["footnotes"]] <- c(out[["footnotes"]], gettextf("A moderator is far from 0 relative to its spread (%s); this can make an identified model look singular. Recoding it, e.g. to 0/1, helps.",
+                                                           paste(far, collapse = ", ")))
   } else {
     # Never silent: a status this version does not know withholds inference with a footnote.
     out[["outcome"]]   <- "unknown"
@@ -113,8 +130,106 @@
   }
 
   out[["statusFootnotes"]] <- out[["footnotes"]]
+  # Shown for the model at any status (the parameter tables mark the parameters concerned).
+  if (length(separation) > 0)
+    out[["footnotes"]] <- c(out[["footnotes"]], gettextf("Separation: some threshold shifts have no finite estimate (%s): in a group of the moderator, all responses to the indicator are in its lowest or in its highest category. Tests that involve them are not valid; remove that moderation, or combine groups or categories.",
+                                                         paste(separation, collapse = ", ")))
+  if (length(heywood) > 0 && !identical(out[["outcome"]], "singular"))
+    out[["footnotes"]] <- c(out[["footnotes"]], sprintf(ngettext(length(heywood),
+      "Heywood case: the residual variance of %s is practically 0 (at the boundary of the parameter space). The data may support no residual variance for it, or the model may be misspecified.",
+      "Heywood cases: the residual variances of %s are practically 0 (at the boundary of the parameter space). The data may support no residual variance for these indicators, or the model may be misspecified."),
+      paste(heywood, collapse = ", ")))
   out[["footnotes"]] <- c(out[["footnotes"]], .mnlfaQuadratureFootnote(fit), quadratureNotes)
   return(out)
+}
+
+#' The display label of a model-matrix column of a fit
+#'
+#' Returns a function of MoFIA's column name: the term label (`.mnlfaTermLabels`), else the decoded name, else the
+#' name itself.
+#' @noRd
+.mnlfaColumnLabeller <- function(fit, decoded) {
+  columns <- colnames(fit[["model"]][["X"]])
+  labels  <- .mnlfaTermLabels(fit[["model"]][["design"]], columns, decoded)
+  function(column) {
+    if (!is.null(labels) && column %in% names(labels))
+      return(labels[[column]])
+    if (column %in% names(decoded))
+      return(decoded[[column]])
+    return(column)
+  }
+}
+
+#' Where the residual variance of a Heywood item is at the boundary
+#'
+#' From `attr(fit$heywood_parameters, "where")` (one row per item and group: `item`, `moderator` (a model-matrix
+#' column, NA = all cases), `value`). NULL if not known, character(0) for all cases, else the groups as
+#' "moderator = value" with the moderators' display labels (`columnLabel`).
+#' @noRd
+.mnlfaHeywoodGroups <- function(where, item, columnLabel) {
+  rows <- if (is.data.frame(where)) where[as.character(where[["item"]]) == item, , drop = FALSE]
+  if (is.null(rows) || nrow(rows) == 0)
+    return(NULL)
+  if (any(is.na(rows[["moderator"]])))
+    return(character(0))
+  return(vapply(seq_len(nrow(rows)), function(r)
+    sprintf("%s = %s", columnLabel(as.character(rows[["moderator"]][r])), format(rows[["value"]][r])), ""))
+}
+
+# The Heywood items of a fit (MoFIA's fit$heywood) by display name, with their groups when MoFIA gives them.
+.mnlfaHeywoodLabels <- function(fit, decoded, columnLabel) {
+  items <- as.character(fit[["heywood"]])
+  where <- attr(fit[["heywood_parameters"]], "where")
+  vapply(items, function(item) {
+    name   <- if (item %in% names(decoded)) decoded[[item]] else item
+    groups <- .mnlfaHeywoodGroups(where, item, columnLabel)
+    if (length(groups) == 0) name else gettextf("%1$s (%2$s)", name, paste(groups, collapse = "; "))
+  }, "", USE.NAMES = FALSE)
+}
+
+# The separated threshold shifts of a fit (MoFIA's fit$separation) as "item by moderator term".
+.mnlfaSeparationLabels <- function(fit, decoded, columnLabel) {
+  separation <- fit[["separation"]]
+  if (!is.data.frame(separation) || nrow(separation) == 0)
+    return(character(0))
+  unique(vapply(seq_len(nrow(separation)), function(r) {
+    item <- as.character(separation[["item"]][r])
+    gettextf("%1$s by %2$s", if (item %in% names(decoded)) decoded[[item]] else item,
+             columnLabel(as.character(separation[["moderator"]][r])))
+  }, ""))
+}
+
+# The large threshold shifts of a fit (MoFIA's fit$large_shift) as "item by moderator term".
+.mnlfaLargeShiftLabels <- function(fit, decoded, columnLabel) {
+  shift <- fit[["large_shift"]]
+  if (!is.data.frame(shift) || nrow(shift) == 0)
+    return(character(0))
+  par     <- fit[["model"]][["par"]]
+  columns <- colnames(fit[["model"]][["X"]])
+  unique(vapply(seq_len(nrow(shift)), function(r) {
+    item <- as.character(shift[["item"]][r])
+    name <- if (item %in% names(decoded)) decoded[[item]] else item
+    i    <- match(as.character(shift[["parameters"]][r]), par[["name"]])
+    if (is.na(i) || is.na(par[["mod"]][i]))
+      return(name)
+    gettextf("%1$s by %2$s", name, columnLabel(columns[par[["mod"]][i]]))
+  }, ""))
+}
+
+#' Moderator columns far from 0 relative to their spread
+#'
+#' MoFIA's rule (mofia_model(): |mean| > 10 SD over the model's moderator matrix), by display label. With standardized
+#' continuous moderators and 0/1 dummies only a binary numeric moderator coded far from 0 (e.g. two years) qualifies.
+#' @noRd
+.mnlfaFarModerators <- function(fit, columnLabel) {
+  X <- fit[["model"]][["X"]]
+  if (is.null(X) || NCOL(X) == 0)
+    return(character(0))
+  far <- colnames(X)[apply(X, 2, function(x) {
+    s <- stats::sd(x)
+    is.finite(s) && s > 0 && abs(mean(x)) > 10 * s
+  })]
+  return(vapply(far, columnLabel, "", USE.NAMES = FALSE))
 }
 
 #' The factor correlation matrix from the baseline Fisher-z correlations

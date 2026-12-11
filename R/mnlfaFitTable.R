@@ -89,7 +89,7 @@
     } else if (is.null(fits[[key]])) {
       note <- gettext("Not fitted: check 'Start/Sync Analysis' to fit this model.")
     } else {
-      outcome <- .mnlfaFitOutcome(fits[[key]], label)
+      outcome <- .mnlfaFitOutcome(fits[[key]], label, spec[["decoded"]])
       if (!is.null(outcome[["error"]])) {
         note <- c(outcome[["error"]], outcome[["footnotes"]])        # quadrature notes are kept
       } else {
@@ -127,8 +127,10 @@
     rows[[key]][["scalingFactor"]] <- result[["scalingFactor"]]
     rows[[key]][["statistic"]]     <- result[["statistic"]]
     rows[[key]][["p"]]             <- result[["p"]]
-    testNotes[[key]] <- .mnlfaTestFootnotes(result, .mnlfaModelLabel(key), .mnlfaModelLabel(larger),
-                                            options[["warnings"]])
+    testNotes[[key]] <- c(.mnlfaTestFootnotes(result, .mnlfaModelLabel(key), .mnlfaModelLabel(larger),
+                                              options[["warnings"]]),
+                          .mnlfaComparisonNotes(list(fit0, fit1), c(.mnlfaModelLabel(key), .mnlfaModelLabel(larger)),
+                                                spec[["decoded"]]))
   }
 
   for (key in names(rows)) {
@@ -189,11 +191,13 @@
 #' ("none"). Never the unscaled test with a sandwich choice. Any `mofia_lrt` error gives no test and its
 #' message (`error`); MoFIA's warnings are kept (`warnings`). `lrt` is a seam for tests only.
 #' Returns `branch` ("LR", "SB2001", "SB2010", "none" or "error"), `statistic`, `scalingFactor`,
-#' `df`, `p`, `error` and `warnings`.
+#' `df`, `p`, `error`, `warnings` and, for the 2010 version, `scaling2010`: the scaling factor of `fit1` at the
+#' estimates of `fit0` (`restricted`) and at its own (`own`).
 #' @noRd
 .mnlfaSelectTest <- function(fit0, fit1, seChoice, lrt = MoFIA::mofia_lrt) {
   out <- list(branch = "error", statistic = NA_real_, scalingFactor = NA_real_,
-              df = as.integer(fit1[["npar"]] - fit0[["npar"]]), p = NA_real_, error = NULL, warnings = character(0))
+              df = as.integer(fit1[["npar"]] - fit0[["npar"]]), p = NA_real_, error = NULL, warnings = character(0),
+              scaling2010 = NULL)
   run <- function(...) {
     value <- tryCatch(
       withCallingHandlers(lrt(fit0, fit1, ...), warning = function(w) {
@@ -237,6 +241,9 @@
     out[["statistic"]]     <- row[["statistic"]]
     out[["scalingFactor"]] <- row[["cd"]]
     out[["p"]]             <- row[["p_value"]]
+    own                    <- r10[["c1"]][r10[["test"]] == "Satorra-Bentler (2001)"]
+    if (length(own) == 1)
+      out[["scaling2010"]] <- c(restricted = row[["c1"]], own = own)
     return(out)
   }
   out[["branch"]] <- "none"
@@ -246,11 +253,18 @@
 #' Footnotes of one comparison
 #'
 #' The SB2010 and "none" branches and a `mofia_lrt` error (translated frame with MoFIA's message); MoFIA's
-#' quadrature warnings always, its other warnings with "Show warnings".
+#' quadrature warnings always, its other warnings with "Show warnings". The SB2010 note gives the larger model's two
+#' scaling factors (no threshold: MoFIA's warning uses a heuristic factor of 1.5).
 #' @noRd
 .mnlfaTestFootnotes <- function(result, label, largerLabel, showWarnings) {
+  scaling <- result[["scaling2010"]]
   notes <- switch(result[["branch"]],
-    SB2010 = gettext("The 2001 scaling factor was not positive; the strictly positive 2010 version is used."),
+    SB2010 = paste(c(gettext("The 2001 scaling factor was not positive; the strictly positive 2010 version is used."),
+                     if (length(scaling) == 2 && all(is.finite(scaling)))
+                       gettextf("Its scaling factor for %1$s is %2$s at the estimates of %3$s and %4$s at its own; a large difference means that %3$s fits much worse, and the 2010 test can then be very conservative.",
+                                largerLabel, format(scaling[["restricted"]], digits = 3), label,
+                                format(scaling[["own"]], digits = 3))),
+                   collapse = " "),
     none   = gettext("No scaled test is available: neither the 2001 nor the 2010 scaling factor is positive."),
     error  = gettextf("The test against %1$s is not available. MoFIA reported: %2$s", largerLabel, result[["error"]]),
     character(0))
@@ -262,6 +276,35 @@
   if (isTRUE(showWarnings) && any(!quadrature))
     notes <- c(notes, gettextf("Test of %1$s (fit0) against %2$s (fit1): MoFIA warning: %3$s",
                                label, largerLabel, warnings[!quadrature]))
+  return(notes)
+}
+
+#' Notes on one comparison from its two fits
+#'
+#' For each model with separation, a Heywood case or a large threshold shift (MoFIA's `fit$separation`, `fit$heywood`,
+#' `fit$large_shift`; the same facts as MoFIA's warnings of `mofia_lrt()`, which are listed only under "Show
+#' warnings"). `labels`: the models' display labels.
+#' @noRd
+.mnlfaComparisonNotes <- function(fits, labels, decoded) {
+  notes <- character(0)
+  for (k in seq_along(fits)) {
+    fit         <- fits[[k]]
+    columnLabel <- .mnlfaColumnLabeller(fit, decoded)
+    separation  <- .mnlfaSeparationLabels(fit, decoded, columnLabel)
+    heywood     <- .mnlfaHeywoodLabels(fit, decoded, columnLabel)
+    shift       <- .mnlfaLargeShiftLabels(fit, decoded, columnLabel)
+    if (length(separation) > 0)
+      notes <- c(notes, gettextf("%1$s has separation (%2$s): estimates that diverge, so the chi-square distribution of this test is not valid.",
+                                 labels[k], paste(separation, collapse = ", ")))
+    if (length(heywood) > 0)
+      notes <- c(notes, sprintf(ngettext(length(heywood),
+        "%1$s has a Heywood case (the residual variance of %2$s is practically 0): a test that constrains this residual variance is not valid.",
+        "%1$s has Heywood cases (the residual variances of %2$s are practically 0): a test that constrains these residual variances is not valid."),
+        labels[k], paste(heywood, collapse = ", ")))
+    if (length(shift) > 0)
+      notes <- c(notes, gettextf("%1$s has a large threshold shift that may diverge (%2$s): if its responses are separated, this test is not valid.",
+                                 labels[k], paste(shift, collapse = ", ")))
+  }
   return(notes)
 }
 

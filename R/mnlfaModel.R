@@ -206,7 +206,9 @@
     title     <- if (!is.na(factor) && factor %in% names(titles)) titles[[factor]] else NA_character_
     known     <- !is.na(title) && !is.na(parameter) && !is.na(status) && (
       (parameter == "mean"     && status %in% c("not_identified", "identified_by_loading_moderation")) ||
-      (parameter == "variance" && status %in% c("not_identified", "identified_by_functional_form")))
+      (parameter == "variance" && status %in% c("not_identified", "identified_by_functional_form")) ||
+      (parameter == "loadings" && status %in% c("not_identified", "identified_by_moderation",
+                                                "identified_by_functional_form")))
 
     if (!known) {
       message <- field("message", i)
@@ -215,6 +217,20 @@
       isError <- identical(status, "not_identified") ||
         (fromError && !(status %in% c("identified_by_loading_moderation", "identified_by_functional_form")))
       if (isError) errors <- c(errors, text) else warnings <- c(warnings, text)
+      next
+    }
+
+    # A lone factor with fewer than three indicators (MoFIA's check of a single factor; JASP refuses fewer than two).
+    if (parameter == "loadings") {
+      if (status == "not_identified")
+        errors <- c(errors, gettextf("Model %1$s is not identified: factor '%2$s' has only two indicators, all continuous, and neither its mean, its variance, its loadings nor its indicators' residual variances depend on the moderators, so its loadings and residual variances cannot be told apart. Use at least three indicators.",
+                                     label, title))
+      else if (status == "identified_by_moderation")
+        warnings <- c(warnings, gettextf("Model %1$s: factor '%2$s' has only two indicators. Its loadings are identified only through the moderation of its mean, variance or loadings, or of its indicators' residual variances; estimates can be unstable. Check the fit status and the standard errors.",
+                                         label, title))
+      else
+        warnings <- c(warnings, gettextf("Model %1$s: factor '%2$s' has only two indicators and nothing about it depends on the moderators. Its loadings are identified only through the shape of the logistic link: not with the probit link, nor with two binary indicators. Estimates can be unstable; check the fit status and the standard errors.",
+                                         label, title))
       next
     }
 

@@ -15,15 +15,15 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
 
-# MNLFA with MoFIA: factor scores saved to the data. EAP scores of the selected model, mapped back to the data rows by
-# JASP's own row mask. The columns are owned by the
+# MNLFA with MoFIA: factor scores saved to the data. EAP or WLE scores of the selected model, mapped back to the data
+# rows by JASP's own row mask. The columns are owned by the
 # analysis: rewritten when the model or data change, removed when the option is switched off or no longer applies.
 
-# The score output depends on the model definitions and link (through the display dependencies) and the four score
+# The score output depends on the model definitions and link (through the display dependencies) and the five score
 # options; never on anything that refits.
 .mnlfaScoreDeps <- function() {
-  c(.mnlfaMofiaDisplayDeps, "factorScoreSavedToData", "factorScoreModel", "factorScoreColumnPrefix",
-    "factorScoreStandardErrorSavedToData")
+  c(.mnlfaMofiaDisplayDeps, "factorScoreSavedToData", "factorScoreModel", "factorScoreMethod",
+    "factorScoreColumnPrefix", "factorScoreStandardErrorSavedToData")
 }
 
 # Column name = prefix + factor title (the default prefix "FS_" is the form's default); its standard error column
@@ -47,14 +47,17 @@
 
 #' The factor scores of one fit as data columns
 #'
-#' EAP scores and their posterior standard deviations from `MoFIA::mofia_scores()` (one row per fitted case, in the
-#' order of the data JASP passed), mapped to the rows of the dataset by JASP's original row indices `rowIndices`; rows
-#' JASP excluded stay NA. MoFIA's `row_index` is used only as a consistency check: it must be `seq_len(N)` of the
-#' masked data. Returns a list of two matrices, `scores` and `standardErrors`, each with `nInput` rows and one column
-#' per factor (MoFIA factor names).
+#' Scores and their standard errors from `MoFIA::mofia_scores()` with `method` "EAP" (posterior standard deviations)
+#' or "WLE" (1/sqrt(I)); one row per fitted case, in the order of the data JASP passed. They are mapped to the rows of
+#' the dataset by JASP's original row indices `rowIndices`; rows JASP excluded stay NA. MoFIA's `row_index` is used only
+#' as a consistency check: it must be `seq_len(N)` of the masked data. Returns a list of two matrices, `scores` and
+#' `standardErrors`, each with `nInput` rows and one column per factor (MoFIA factor names), and `multipleRoots`, the
+#' number of cases whose WLE equation has several maxima. MoFIA's warning that no WLE was found for some cases is not
+#' passed on: those cases have NA, which the caller reports.
 #' @noRd
-.mnlfaScoreValues <- function(fit, rowIndices, nInput) {
-  scores    <- MoFIA::mofia_scores(fit)
+.mnlfaScoreValues <- function(fit, rowIndices, nInput, method = "EAP") {
+  scores    <- withCallingHandlers(MoFIA::mofia_scores(fit, method = method), warning = function(w)
+    if (method == "WLE" && startsWith(conditionMessage(w), "No WLE was found")) invokeRestart("muffleWarning"))
   factors   <- fit[["model"]][["factors"]]
   sdColumns <- paste0(factors, "_sd")
   index     <- attr(scores, "row_index")
@@ -67,7 +70,26 @@
     out[rowIndices, ] <- as.matrix(scores[, positions, drop = FALSE])
     return(out)
   }
-  return(list(scores = toRows(seq_along(factors)), standardErrors = toRows(length(factors) + seq_along(factors))))
+  return(list(scores = toRows(seq_along(factors)), standardErrors = toRows(length(factors) + seq_along(factors)),
+              multipleRoots = length(attr(scores, "multiple_roots"))))
+}
+
+#' Why WLE scores are not available for a fit, or NULL
+#'
+#' MoFIA's conditions of `mofia_scores(method = "WLE")`: no residual correlation, and each item loads on one factor.
+#' @noRd
+.mnlfaWleUnavailable <- function(fit, decoded) {
+  model <- fit[["model"]]
+  if (!is.null(model[["rescor"]]))
+    return(gettext("No factor scores were saved: WLE scores are not available for a model with a residual correlation. Use EAP scores."))
+  multi <- as.character(model[["items"]][rowSums(as.matrix(model[["loadings"]])) > 1])
+  if (length(multi) == 0)
+    return(NULL)
+  names <- vapply(multi, function(item) if (item %in% names(decoded)) decoded[[item]] else item, "", USE.NAMES = FALSE)
+  return(sprintf(ngettext(length(multi),
+    "No factor scores were saved: WLE scores need each indicator to load on one factor, and %s loads on several. Use EAP scores.",
+    "No factor scores were saved: WLE scores need each indicator to load on one factor, and %s load on several. Use EAP scores."),
+    paste(names, collapse = ", ")))
 }
 
 # Score output that can no longer be valid (option off, nothing fitted, invalid settings): remove the columns written
@@ -131,6 +153,8 @@
 
   key    <- .mnlfaPlotValue(options[["factorScoreModel"]])
   label  <- .mnlfaModelLabel(key)
+  # absent in files saved before this option (jaspTools runs of such files; JASP Desktop fills in the default)
+  method <- if (identical(options[["factorScoreMethod"]], "wle")) "WLE" else "EAP"
   reason <- NULL
   if (!nzchar(key) || !key %in% names(models)) {
     reason <- gettext("No factor scores were saved: select an enabled model for the factor scores.")
@@ -139,10 +163,12 @@
   } else if (is.null(fits[[key]])) {
     reason <- gettextf("No factor scores were saved: model %s has not been fitted.", label)
   } else {
-    outcome <- .mnlfaFitOutcome(fits[[key]], label)
+    outcome <- .mnlfaFitOutcome(fits[[key]], label, spec[["decoded"]])
     if (!identical(outcome[["outcome"]], "converged"))
       reason <- c(gettextf("No factor scores were saved: model %s did not converge to a usable solution.", label),
                   outcome[["error"]], outcome[["statusFootnotes"]])
+    else if (method == "WLE")
+      reason <- .mnlfaWleUnavailable(fits[[key]][["fit"]], spec[["decoded"]])
   }
   if (!is.null(reason)) {
     for (note in reason)
@@ -172,7 +198,8 @@
   }
 
   fit    <- fits[[key]][["fit"]]
-  values <- tryCatch(.mnlfaScoreValues(fit, prepared[["rowIndices"]], prepared[["nInput"]]), error = function(e) e)
+  values <- tryCatch(.mnlfaScoreValues(fit, prepared[["rowIndices"]], prepared[["nInput"]], method),
+                     error = function(e) e)
   if (inherits(values, "error")) {
     table$addFootnote(gettextf("No factor scores were saved: MoFIA could not compute them (%s).", conditionMessage(values)))
     finish(character(0))
@@ -196,10 +223,24 @@
     }
   }
   table$setData(do.call(rbind, lapply(rows, as.data.frame, stringsAsFactors = FALSE)))
-  table$addFootnote(gettextf("Expected a posteriori (EAP) factor scores of model %s, saved to the data. The scores include the moderated factor means and variances; their posterior standard deviations do not include parameter uncertainty.",
-                             label))
-  if (saveSe)
-    table$addFootnote(gettext("The standard error of a score is its posterior standard deviation."))
+  if (method == "EAP") {
+    table$addFootnote(gettextf("Expected a posteriori (EAP) factor scores of model %s, saved to the data. The scores include the moderated factor means and variances; their posterior standard deviations do not include parameter uncertainty.",
+                               label))
+    if (saveSe)
+      table$addFootnote(gettext("The standard error of a score is its posterior standard deviation."))
+  } else {
+    table$addFootnote(gettextf("Weighted likelihood estimates (WLE) of the factors of model %s, saved to the data. They use each case's moderated indicator parameters but not the moderated factor means and variances, and are on the scale of the factors at moderator value 0 (the mean of standardized moderators, the reference level of nominal ones).",
+                               label))
+    if (saveSe)
+      table$addFootnote(gettext("The standard error of a WLE score is 1/\u221AI, with I the test information at the score; this large-sample approximation is poor with few indicators or extreme response patterns."))
+    if (anyNA(values[["scores"]][prepared[["rowIndices"]], , drop = FALSE]))
+      table$addFootnote(gettext("Analysed cases without a score on a factor have no observed indicator of that factor, or no WLE was found for them."))
+    if (values[["multipleRoots"]] > 0)
+      table$addFootnote(sprintf(ngettext(values[["multipleRoots"]],
+        "For %d case the WLE equation has several maxima; the one with the largest weighted likelihood is used.",
+        "For %d cases the WLE equation has several maxima; the one with the largest weighted likelihood is used."),
+        values[["multipleRoots"]]))
+  }
   if (prepared[["nInput"]] > length(prepared[["rowIndices"]]))
     table$addFootnote(gettext("Cases excluded from the analysis (a missing moderator value or no observed indicator) have no score."))
   finish(columns)

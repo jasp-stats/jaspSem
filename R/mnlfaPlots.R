@@ -422,7 +422,9 @@
 #' the selected SE choice (NULL: no band), and the displayed estimate f(eta) with the pointwise band
 #' f(eta -/+ q SE), q = qnorm(1 - alpha/2), f the curve's transform (identity, exp, tanh). Returns the data frame
 #' (`curveId` (the curve's index, its identity), `curve` (its unique label), `line`, `x` (numeric x value or the level),
-#' `xValue`, `lineValue`, `eta`, `seEta`, `estimate`, `lower`, `upper`) and the plot's descriptions.
+#' `xValue`, `lineValue`, `eta`, `seEta`, `estimate`, `lower`, `upper`) and the plot's descriptions. Where a parameter
+#' without valid inference (separation or Heywood, `.mnlfaParameterNotes`) enters a curve (its row of G is not 0),
+#' that point has no band; `notes` says which kinds of note concern the plotted points (only with a band).
 #' @noRd
 .mnlfaPlotData <- function(fit, target, moderators, V, alpha, titles, decoded, categoryLevels) {
   model  <- fit[["model"]]
@@ -436,8 +438,10 @@
   q      <- stats::qnorm(1 - alpha / 2)
   f      <- function(transform, x) switch(transform, identity = x, exp = exp(x), tanh = tanh(x))
 
-  rows <- list()
+  notes <- .mnlfaParameterNotes(fit)
+  rows  <- list()
   badVariance <- FALSE
+  noted       <- character(0)
   for (id in seq_along(curves)) {
     cv    <- curves[[id]]
     index <- c(if (!is.na(cv[["base"]])) cv[["base"]], cv[["moderation"]])
@@ -449,12 +453,16 @@
       G[, offset + k] <- cv[["sign"]] * X[, par[["mod"]][cv[["moderation"]][k]]]
     eta <- if (length(index) > 0) as.vector(G %*% theta[index]) else rep(0, nrow(X))
     se  <- rep(NA_real_, nrow(X))
+    # the points at which a parameter with a note enters the curve
+    uses <- function(kinds) rowSums(G[, notes[["kind"]][index] %in% kinds, drop = FALSE] != 0) > 0
     if (!is.null(V) && length(index) > 0) {
+      withheld <- uses(c("separation", "heywood"))
       Vs       <- V[index, index, drop = FALSE]
       variance <- rowSums((G %*% Vs) * G)
-      ok       <- is.finite(variance) & variance >= 0
+      ok       <- is.finite(variance) & variance >= 0 & !withheld
       se[ok]   <- sqrt(variance[ok])
-      badVariance <- badVariance || any(!ok)
+      badVariance <- badVariance || any(!ok & !withheld)
+      noted    <- union(noted, Filter(function(k) any(uses(k)), c("separation", "heywood", "largeShift")))
     } else if (!is.null(V)) {
       se <- rep(0, nrow(X))
     }
@@ -484,7 +492,7 @@
   list(data = data, curves = vapply(curves, `[[`, "", "label"), transform = curves[[1]][["transform"]],
        xDiscrete = grid[["xDiscrete"]], xLevels = grid[["xLevels"]], lineLevels = grid[["lineLevels"]],
        fixedNote = grid[["fixedNote"]], moderated = length(moderation) > 0,
-       terms = vapply(sort(varying), termLabel, ""), badVariance = badVariance)
+       terms = vapply(sort(varying), termLabel, ""), badVariance = badVariance, notes = noted)
 }
 
 # ---- building the plots ----
@@ -575,7 +583,7 @@
                          label)))
   if (is.null(fits[[key]]))
     return(fail(gettextf("Model %s has not been fitted. Check 'Sync Analysis'.", label)))
-  outcome <- .mnlfaFitOutcome(fits[[key]], label)
+  outcome <- .mnlfaFitOutcome(fits[[key]], label, spec[["decoded"]])
   if (!is.null(outcome[["error"]]))
     return(fail(outcome[["error"]]))
   if (!isTRUE(outcome[["estimates"]]))
@@ -605,6 +613,12 @@
       notes <- c(notes, gettext("The band is computed on the Fisher-z scale and transformed to the correlation scale."))
     if (data[["badVariance"]])
       notes <- c(notes, gettext("Where the estimated sampling variance of the curve is negative or not finite, no band is shown."))
+    if ("separation" %in% data[["notes"]])
+      notes <- c(notes, gettext("Separation: where the curve involves an effect without a finite estimate (it diverges), no band is shown."))
+    if ("heywood" %in% data[["notes"]])
+      notes <- c(notes, gettext("Heywood case: where the curve involves a residual variance at the boundary (practically 0), no band is shown."))
+    if ("largeShift" %in% data[["notes"]])
+      notes <- c(notes, gettext("Large threshold shift: the curve involves an effect that may diverge (see the parameter tables); its band may not be valid."))
   } else {
     # Without inference: the curve without a band, with the model's reason (the same texts as the tables)
     notes <- c(notes, gettext("The curve is shown without a confidence band."), outcome[["statusFootnotes"]],

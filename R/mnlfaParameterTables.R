@@ -67,7 +67,7 @@
     modelContainer$position <- k
     container[[key]] <- modelContainer
 
-    outcome <- .mnlfaFitOutcome(fits[[key]], label)
+    outcome <- .mnlfaFitOutcome(fits[[key]], label, spec[["decoded"]])
     if (!is.null(outcome[["error"]])) {
       # A container's own error is not shown; the error goes on a table (create, attach, then set the error).
       errorTable <- createJaspTable(gettext("Parameter Estimates"))
@@ -136,6 +136,8 @@
     if (rows[["seMissing"]][i])
       table$addFootnote(gettext("The estimated sampling variance of this parameter is negative or not finite; its standard error, test and interval are not shown."),
                         colNames = "se", rowNames = rowName)
+    if (nzchar(rows[["noteText"]][i]))
+      table$addFootnote(rows[["noteText"]][i], colNames = "effect", rowNames = rowName)
   }
 
   for (note in .mnlfaParameterTableNotes(type, rows, built, coding))
@@ -162,7 +164,7 @@
     notes <- c(notes, built[["categoryNotes"]])
   }
   if (type == "residualVariances") {
-    notes <- c(notes, gettext("Baseline rows show the residual variance; their z and p test a residual variance of 1 (log variance 0)."))
+    notes <- c(notes, gettext("Baseline rows show the residual variance with its standard error and interval; no z or p is shown, because a test of a residual variance of 1 depends on the scale of the indicator."))
     if (moderation)
       notes <- c(notes, gettext("Moderation rows show multiplicative ratios: the residual variance is multiplied by the ratio per unit of the moderator term (per standard deviation for continuous moderators); z and p test a ratio of 1."))
   }
@@ -189,13 +191,16 @@
 #' A data frame with one row per displayed row: `table` (loadings, intercepts, residualVariances, factorVariances,
 #' factorMeans, factorCorrelations), `factor`, `indicator`, `effect`, `estimate`, `se`, `z`, `p`, `lower`, `upper`
 #' (unrounded; NA = empty cell), `kind` (baseline, moderation, threshold, shift, ratio, fixed, correlation),
-#' `parameter` (the row index in `fit$model$par`, NA for fixed rows) and `seMissing` (standard errors available
-#' for the model but not for this parameter). Linear rows: estimate, SE, z = est/SE, two-sided p, Wald CI. Variance
-#' rows (residual variances, factor-variance moderation): exp(theta), SE exp(theta)*SE(theta), z and p for theta,
-#' CI exp(theta -/+ q SE(theta)). Correlation baselines: the Fisher-z row and the row r = tanh(z) with the CI
-#' tanh(z -/+ q SE). `labels`: display labels of the model-matrix columns (`.mnlfaTermLabels`), `titles`: factor
-#' titles by MoFIA factor name, `decoded`: display names of the items, `categoryLevels`: the JASP level labels of the
-#' categorical items. Also returns the footnotes on unobserved and sparse categories.
+#' `parameter` (the row index in `fit$model$par`, NA for fixed rows), `seMissing` (standard errors available
+#' for the model but not for this parameter), `note` (the kind of `.mnlfaParameterNotes`, "" if none) and `noteText`
+#' (its row footnote, "" if none). Separation and Heywood rows keep the estimate and have no SE, z, p or interval; a
+#' large threshold shift keeps its inference with the note. Linear rows: estimate, SE, z = est/SE, two-sided p, Wald
+#' CI. Variance rows (residual variances, factor-variance moderation): exp(theta), SE exp(theta)*SE(theta), z and p
+#' for theta (none for the baseline residual variance), CI exp(theta -/+ q SE(theta)). Correlation baselines: the
+#' Fisher-z row and the row r = tanh(z) with the CI tanh(z -/+ q SE). `labels`: display labels of the model-matrix
+#' columns (`.mnlfaTermLabels`), `titles`: factor titles by MoFIA factor name, `decoded`: display names of the items,
+#' `categoryLevels`: the JASP level labels of the categorical items. Also returns the footnotes on unobserved and
+#' sparse categories.
 #' @noRd
 .mnlfaParameterRows <- function(fit, standardErrors, alpha, labels, titles, decoded, categoryLevels) {
   model <- fit[["model"]]
@@ -216,17 +221,22 @@
     if (!is.null(labels) && cn %in% names(labels)) labels[[cn]] else name(cn)
   }
 
+  notes     <- .mnlfaParameterNotes(fit)
+  noteTexts <- .mnlfaParameterNoteTexts(fit, notes, .mnlfaColumnLabeller(fit, decoded))
+
   out <- list()
   add <- function(table, kind, effect, i = NA_integer_, factorLabel = "", indicatorLabel = "", fixed = NA_real_) {
     row <- list(table = table, factor = factorLabel, indicator = indicatorLabel, effect = effect, estimate = NA_real_,
                 se = NA_real_, z = NA_real_, p = NA_real_, lower = NA_real_, upper = NA_real_, kind = kind,
-                parameter = i, seMissing = FALSE)
+                parameter = i, seMissing = FALSE, note = "", noteText = "")
     if (kind == "fixed") {
       row[["estimate"]] <- fixed
     } else {
       t <- theta[i]
-      s <- se[i]
-      row[["seMissing"]] <- inference && !is.finite(s)
+      s <- if (notes[["withheld"]][i]) NA_real_ else se[i]     # no inference for a diverging or boundary estimate
+      row[["note"]]      <- notes[["kind"]][i]
+      row[["noteText"]]  <- noteTexts[i]
+      row[["seMissing"]] <- inference && !notes[["withheld"]][i] && !is.finite(s)
       ratio <- kind == "ratio" || (kind == "baseline" && table == "residualVariances")
       if (kind == "correlation") {
         row[["estimate"]] <- tanh(t)
@@ -235,6 +245,8 @@
         row[["estimate"]] <- exp(t)
         row[c("se", "z", "p", "lower", "upper")] <- list(exp(t) * s, t / s, 2 * stats::pnorm(-abs(t / s)),
                                                          exp(t - q * s), exp(t + q * s))
+        if (kind == "baseline")                    # a test of a residual variance of 1 depends on the item's scale
+          row[c("z", "p")] <- list(NA_real_, NA_real_)
       } else {
         row[["estimate"]] <- t
         row[c("se", "z", "p", "lower", "upper")] <- list(s, t / s, 2 * stats::pnorm(-abs(t / s)), t - q * s, t + q * s)
@@ -349,13 +361,16 @@
 #' indicators has intercepts or thresholds that are not moderated by this term (the anchor), the anchor is eligible and
 #' so is at least one other indicator. Otherwise `reasons` says why not: one row per factor and reason, `mods` the terms
 #' concerned (none: the whole factor). Never refits. Relies on JASP's variance identification. `V`: the covariance
-#' matrix of the selected standard errors, NULL without inference.
+#' matrix of the selected standard errors, NULL without inference. A row that uses a parameter without a finite
+#' estimate (separation, `.mnlfaParameterNotes`) keeps its estimate without an interval; `note` is the kind of note of
+#' the row's parameters ("separation", "largeShift" or ""; Heywood parameters are residual variances, never used here).
 #' @noRd
 .mnlfaAnchorSensitivityRows <- function(fit, V, alpha) {
   model <- fit[["model"]]
   par   <- model[["par"]]
   theta <- unname(fit[["coefficients"]])
   q     <- stats::qnorm(1 - alpha / 2)
+  notes <- .mnlfaParameterNotes(fit)
   at    <- function(block, column, value, mod = NULL) {
     sel <- par[["block"]] == block & par[[column]] %in% value
     if (!is.null(mod))
@@ -375,6 +390,8 @@
     }
     if (!all(is.finite(c(theta[active], estimate))))
       return(rep(NA_real_, 3))
+    if (any(notes[["withheld"]][active]))
+      return(c(estimate, NA_real_, NA_real_))
     S        <- if (!is.null(V)) V[active, active, drop = FALSE]
     usable   <- !is.null(S) && all(is.finite(S)) && all(diag(S) >= 0)
     variance <- if (usable) drop(gradient %*% S %*% gradient) else NA_real_
@@ -413,10 +430,15 @@
         g      <- means[k]
         anchor <- j == anchors[[k]]
         l      <- intersect(at("lambda0", "factor", d), at("lambda0", "item", j))
-        values <- implied(g, if (anchor) integer(0) else at("beta", "item", j, par[["mod"]][g]), l)
+        b      <- if (anchor) integer(0) else at("beta", "item", j, par[["mod"]][g])
+        values <- implied(g, b, l)
+        kinds  <- notes[["kind"]][c(g, b, l)]
         rows[[length(rows) + 1]] <- data.frame(factor = d, mod = par[["mod"]][g], item = j, fitted = anchor,
                                                estimate = values[1], lower = values[2], upper = values[3],
-                                               weak = !is.null(V) && isTRUE(theta[l]^2 < q^2 * V[l, l]))
+                                               weak = !is.null(V) && isTRUE(theta[l]^2 < q^2 * V[l, l]),
+                                               note = if ("separation" %in% kinds) "separation"
+                                                      else if ("largeShift" %in% kinds) "largeShift" else "",
+                                               stringsAsFactors = FALSE)
       }
   }
   list(rows = do.call(rbind, rows), reasons = reasons,
@@ -474,11 +496,17 @@
     if (is.na(row[["estimate"]]))
       table$addFootnote(gettext("Not defined, because the loading of this indicator is zero or a parameter has no finite estimate."),
                         colNames = "anchor", rowNames = rowName)
+    else if (row[["note"]] == "separation")
+      table$addFootnote(gettext("This row uses a threshold shift without a finite estimate (separation); its interval is not shown."),
+                        colNames = "anchor", rowNames = rowName)
     else if (isTRUE(standardErrors[["available"]]) && is.na(row[["lower"]]))
       table$addFootnote(gettext("The estimated sampling variance of this row or of one of its parameters is negative or not finite; its interval is not shown."),
                         colNames = "anchor", rowNames = rowName)
     else if (row[["weak"]])
       table$addFootnote(gettext("The loading of this indicator is not distinguishable from zero; this row is unreliable."),
+                        colNames = "anchor", rowNames = rowName)
+    if (row[["note"]] == "largeShift" && !is.na(row[["estimate"]]))
+      table$addFootnote(gettext("This row uses a large threshold shift that may diverge; its interval may not be valid."),
                         colNames = "anchor", rowNames = rowName)
   }
 
@@ -505,7 +533,67 @@
   data.frame(table = character(0), factor = character(0), indicator = character(0), effect = character(0),
              estimate = numeric(0), se = numeric(0), z = numeric(0), p = numeric(0), lower = numeric(0),
              upper = numeric(0), kind = character(0), parameter = integer(0), seMissing = logical(0),
-             stringsAsFactors = FALSE)
+             note = character(0), noteText = character(0), stringsAsFactors = FALSE)
+}
+
+#' Parameters whose inference the fit knows to be invalid or doubtful
+#'
+#' Per coefficient (row of `fit$model$par`) the kind of note: "separation" (`fit$separation$parameters`: the effect has
+#' no finite estimate), "heywood" (`fit$heywood_parameters`: a residual-variance parameter at the boundary, the
+#' variance practically 0), "largeShift" (`fit$large_shift$parameters`: a threshold shift that may diverge) or "".
+#' Separation and Heywood parameters are `withheld` (no SE, test or interval anywhere); a large shift keeps its
+#' inference with a note. MoFIA's parameter names are matched exactly to `fit$model$par$name`, never parsed. A fit
+#' without `heywood_parameters` (MoFIA before it stored them) has no Heywood parameters. `heywoodWhere`: where the
+#' residual variances are at the boundary (`attr(fit$heywood_parameters, "where")`, one row per item and group: `item`,
+#' `moderator` (a model-matrix column, NA = all cases), `value`), NULL if not given. `unmatched`: names of MoFIA's lists
+#' that are not parameters of the fit.
+#' @noRd
+.mnlfaParameterNotes <- function(fit) {
+  par   <- fit[["model"]][["par"]]
+  kind  <- rep("", nrow(par))
+  named <- list(largeShift = as.character(fit[["large_shift"]][["parameters"]]),
+                heywood    = as.character(fit[["heywood_parameters"]]),
+                separation = as.character(fit[["separation"]][["parameters"]]))
+  for (k in names(named))                              # a later kind takes precedence
+    kind[par[["name"]] %in% named[[k]]] <- k
+  where <- attr(fit[["heywood_parameters"]], "where")
+  list(kind = kind, withheld = kind %in% c("separation", "heywood"),
+       heywoodWhere = if (is.data.frame(where)) where,
+       unmatched = setdiff(unlist(named, use.names = FALSE), par[["name"]]))
+}
+
+#' The row footnote of each parameter with a note
+#'
+#' `notes` from `.mnlfaParameterNotes`, `columnLabel` from `.mnlfaColumnLabeller`. Returns one text per parameter (""
+#' if none). The Heywood text names where the residual variance is at the boundary (all cases, or the groups as
+#' "moderator = value", `.mnlfaHeywoodGroups`); the large shift text gives the span MoFIA computed over the cases that
+#' answered the item.
+#' @noRd
+.mnlfaParameterNoteTexts <- function(fit, notes, columnLabel) {
+  model <- fit[["model"]]
+  par   <- model[["par"]]
+  texts <- rep("", nrow(par))
+  texts[notes[["kind"]] == "separation"] <- gettext("Separation: in a group of this moderator, all responses to this indicator are in its lowest or in its highest category, so this effect has no finite estimate (it diverges). The value shown is where the estimation stopped; its standard error, test and interval are not shown.")
+
+  for (i in which(notes[["kind"]] == "heywood")) {
+    groups   <- .mnlfaHeywoodGroups(notes[["heywoodWhere"]], model[["items"]][par[["item"]][i]], columnLabel)
+    texts[i] <- if (is.null(groups)) {
+      gettext("Heywood case: the residual variance of this indicator is practically 0 (a maximum at the boundary of the parameter space). The data may support no residual variance for it, or the model may be misspecified. The standard error, test and interval of this parameter are not shown.")
+    } else if (length(groups) == 0) {
+      gettext("Heywood case: the residual variance of this indicator is practically 0 for all cases (a maximum at the boundary of the parameter space). The data may support no residual variance for it, or the model may be misspecified. The standard error, test and interval of this parameter are not shown.")
+    } else {
+      gettextf("Heywood case: the residual variance of this indicator is practically 0 for the cases with %s (a maximum at the boundary of the parameter space). The data may support no residual variance for it, or the model may be misspecified. The standard error, test and interval of this parameter are not shown.",
+               paste(groups, collapse = "; "))
+    }
+  }
+
+  shift <- fit[["large_shift"]]
+  for (i in which(notes[["kind"]] == "largeShift")) {
+    span <- shift[["span"]][match(par[["name"]][i], shift[["parameters"]])]
+    texts[i] <- gettextf("Large threshold shift: the thresholds of this indicator shift by %1$s %2$s units across the cases that answered it, so its response probabilities are practically 0 or 1 for some cases. If its responses are separated there, this effect diverges and its test and interval are not valid; check the indicator's responses across the moderator.",
+                         format(round(span, 1), nsmall = 1), fit[["link"]])
+  }
+  return(texts)
 }
 
 #' MoFIA's names of model-matrix columns
