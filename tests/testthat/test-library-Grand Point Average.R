@@ -19,16 +19,13 @@ test_that("LatentGrowthCurve results match", {
   testPlot <- results[["state"]][["figures"]][[plotName]][["obj"]]
   jaspTools::expect_equal_plots(testPlot, "analysis-1_figure-1_curve-plot")
 
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_maintab"]][["collection"]][["modelContainer_maintab_chisqtab"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list(843.984199552664, 27, "Baseline model", "", 47.9688276620294,
-     24, "Growth curve model", 0.00254665518276542))
+  snapshotTableNode <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_maintab"]][["collection"]][["modelContainer_maintab_chisqtab"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "maintab-chisqtab")
 
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_partabs"]][["collection"]][["modelContainer_partabs_latcov"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list(-0.000858460865898382, 0.00488916013891401, 0.00201534963650781,
-     "Intercept", 0.169290810274011, "Linear slope", 0.00146625679097904,
-     "<unicode><unicode>", 1.37448613974509))
+  snapshotTableNode <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_partabs"]][["collection"]][["modelContainer_partabs_latcov"]]
+  table <- snapshotTableNode[["data"]]
+  jaspTools::expect_snapshot_table(snapshotTableNode, "partabs-latcov")
 
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_partabs"]][["collection"]][["modelContainer_partabs_latcur"]][["data"]]
   jaspTools::expect_equal_tables(table,

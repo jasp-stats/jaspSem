@@ -1,0 +1,93 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "cilo": -0.04458512296023864,
+      "ciup": 0.5246557384347598,
+      "est": 0.24003530773726056,
+      "pval": 0.09834302992861654,
+      "se": 0.145217173857555,
+      "var": "y1",
+      "zval": 1.6529402229843257
+    },
+    {
+      "cilo": 0.44906328551180513,
+      "ciup": 0.6976520721083261,
+      "est": 0.5733576788100656,
+      "pval": 0,
+      "se": 0.06341667208105804,
+      "var": "y2",
+      "zval": 9.041118999073465
+    },
+    {
+      "cilo": 0.41201804905585593,
+      "ciup": 0.6622631012186869,
+      "est": 0.5371405751372714,
+      "pval": 0,
+      "se": 0.0638391965711442,
+      "var": "y3",
+      "zval": 8.41396201687261
+    },
+    {
+      "cilo": -0.03997938257769418,
+      "ciup": 0.3938220252078152,
+      "est": 0.1769213213150605,
+      "pval": 0.10988700852473965,
+      "se": 0.11066565794251314,
+      "var": "y4",
+      "zval": 1.5987012105143297
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_partabs_resvar",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "var",
+        "title": "Variable",
+        "type": "string"
+      },
+      {
+        "format": "dp:3",
+        "name": "est",
+        "title": "Std. estimate",
+        "type": "number"
+      },
+      {
+        "format": "dp:3",
+        "name": "se",
+        "title": "Std. Error",
+        "type": "number"
+      },
+      {
+        "format": "dp:3",
+        "name": "zval",
+        "title": "z-value",
+        "type": "number"
+      },
+      {
+        "format": "dp:3;p:.001",
+        "name": "pval",
+        "title": "p",
+        "type": "number"
+      },
+      {
+        "format": "dp:3",
+        "name": "cilo",
+        "overTitle": "95% Confidence Interval",
+        "title": "Lower",
+        "type": "number"
+      },
+      {
+        "format": "dp:3",
+        "name": "ciup",
+        "overTitle": "95% Confidence Interval",
+        "title": "Upper",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Residual Variances"
+}
