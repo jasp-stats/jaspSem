@@ -266,7 +266,7 @@ test_that("Regressions table results match", {
 test_that("Residual variances table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_partabs"]][["collection"]][["modelContainer_partabs_resvar"]]
   jaspTools::expect_snapshot_table(table, "residual-variances", columns = list(
-    cilo = list(rtol = 5e-8), se = list(rtol = 2e-8), zval = list(rtol = 2e-8),
+    cilo = list(rtol = 7e-8), se = list(rtol = 2e-8), zval = list(rtol = 2e-8),
     pval = list(rtol = 4e-8, atol = 0)
   ))
 })

@@ -56,7 +56,7 @@ test_that("Indicator coefficients table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_lam"]]
   # The standardized SEs and z values vary slightly across platforms with lavaan 0.6-21.
   jaspTools::expect_snapshot_table(table, "indicator-coefficients", columns = list(
-    se = list(rtol = 8e-8), z = list(rtol = 4e-8)
+    se = list(rtol = 8e-8), z = list(rtol = 8e-8)
   ))
 })
 
