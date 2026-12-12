@@ -41,6 +41,12 @@ Form
 	property var	excludedMemory:	({})	// the same for the excluded moderators of a row
 	// The number of factors as an int: a rename does not change it, so the parameter lists are not rebuilt on a rename.
 	property int	factorCount:	factors.factorsTitles.length
+	// Residual variances exist only for continuous (scale) indicators: without one, the "Residual variances" tabs are left
+	// out (an empty tab made JASP's TabView lose the content of the other tabs until they were clicked twice). The types
+	// are read from the per-factor lists, as for the link below.
+	property bool	hasScaleIndicators:	factors.countVariables > 0 && factors.factorsItems.some(function(item) {
+		return item && item.columnsTypes && item.columnsTypes.indexOf("scale") !== -1;
+	})
 
 	function rememberRow(key, value, preset)
 	{
@@ -149,9 +155,12 @@ Form
 	}
 
 	// function for getting the values for the plots
-	function getValuesModOptions(rwValue, factorCount) {
+	function getValuesModOptions(rwValue, factorCount, hasScale) {
 		if (rwValue == "indicators") {
-			return [{value: "loadings", label: qsTr("Loadings")}, {value: "intercepts", label: qsTr("Intercepts")}, {value: "residualVariances", label: qsTr("Residual variances")}];
+			var values = [{value: "loadings", label: qsTr("Loadings")}, {value: "intercepts", label: qsTr("Intercepts")}];
+			if (hasScale)
+				values.push({value: "residualVariances", label: qsTr("Residual variances")});
+			return values;
 		}
 		if (factorCount == 2) {
 			return [{value: "variances", label: qsTr("Variances")}, {value: "means", label: qsTr("Means")}, {value: "covariances", label: qsTr("Correlations")}];
@@ -385,7 +394,7 @@ Form
 					addItemManually: false
 					optionKey: "keyValue"
 					optionKeyLabel: "keyLabel"
-					values: getValuesModOptions(rowValue, factorCount)
+					values: getValuesModOptions(rowValue, factorCount, hasScaleIndicators)
 					rowComponent: ComponentsList
 					{
 						id: modFourthLayer
@@ -743,7 +752,7 @@ Form
 					name: "plotParameterList"
 					addItemManually: false
 
-					values: getValuesModOptions(rowValue, factorCount)
+					values: getValuesModOptions(rowValue, factorCount, hasScaleIndicators)
 
 					rowComponent: ComponentsList
 					{

@@ -315,7 +315,10 @@
   model    <- .mnlfaEmptyModelSpec(key)
   label    <- model[["label"]]
   nFactors <- length(spec[["factors"]])
-  expected <- list(indicators = c("loadings", "intercepts", "residualVariances"),
+  # The form shows the residual-variance settings only when a continuous indicator is assigned (and older files may
+  # still have them): they are required only then.
+  hasContinuous <- length(spec[["continuous"]]) > 0
+  expected <- list(indicators = c("loadings", "intercepts", if (hasContinuous) "residualVariances"),
                    factors    = c("variances", "means", if (nFactors == 2) "covariances"))
   addError <- function(message) model[["errors"]] <<- c(model[["errors"]], message)
 
@@ -339,6 +342,8 @@
       if (parameter %in% expected[[typeKey]])
         next
       rows <- parameterEntries[[k]][["moderationItemList"]]
+      if (typeKey == "indicators" && identical(parameter, "residualVariances"))
+        next                                         # no continuous indicator: nothing to moderate
       if (typeKey == "factors" && identical(parameter, "covariances")) {
         # The form sends no correlation rows unless there are exactly two factors.
         if (length(rows) > 0)
