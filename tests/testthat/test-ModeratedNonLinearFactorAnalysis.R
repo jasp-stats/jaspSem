@@ -291,11 +291,28 @@ options <- list(
   )
 )
 
-results <- runAnalysis(
-  "ModeratedNonLinearFactorAnalysis",
-  dataset = testthat::test_path("AttractDat.csv"),
-  options = options, makeTests = FALSE
-)
+runMnlfaWithPlots <- function(options) {
+  # Desktop populates these rows from plotOptionsForQml after the first fit.
+  # The headless form has no rows yet, so supply the selections at plot time.
+  selections <- options$plotModelList
+  options$plotModelList <- NULL
+  drawPlots <- jaspSem:::.mnlfaPlot
+  testthat::with_mocked_bindings({
+    runAnalysis("ModeratedNonLinearFactorAnalysis", testthat::test_path("AttractDat.csv"),
+                options = options, makeTests = FALSE)
+  }, .mnlfaPlot = function(jaspResults, dataset, options, ready) {
+    stopifnot(!is.null(jaspResults[["plotOptionsForQml"]]))
+    options$plotModelList <- selections
+    drawPlots(jaspResults, dataset, options, ready)
+  }, .package = "jaspSem")
+}
+
+results <- runMnlfaWithPlots(options)
+
+test_that("The scalar model produces both requested moderator plots", {
+  expect_identical(results$status, "complete")
+  expect_length(results$results$plotContainer$collection, 2L)
+})
 
 # Only do full numeric/plot comparison on macOS; other platforms just check for no errors
 isMacOS <- Sys.info()[["sysname"]] == "Darwin"
@@ -509,11 +526,12 @@ options2$plotModelList <- list(
   )
 )
 
-results2 <- runAnalysis(
-  "ModeratedNonLinearFactorAnalysis",
-  dataset = testthat::test_path("AttractDat.csv"),
-  options = options2, makeTests = FALSE
-)
+results2 <- runMnlfaWithPlots(options2)
+
+test_that("The configural model produces the requested correlation plot", {
+  expect_identical(results2$status, "complete")
+  expect_length(results2$results$plotContainer$collection, 1L)
+})
 
 test_that("Configural invariance fit table results match", {
   table <- results2[["results"]][["fitContainer"]][["collection"]][["fitContainer_invFitTable"]][["data"]]
