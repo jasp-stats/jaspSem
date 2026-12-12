@@ -151,8 +151,9 @@
         "Continuous indicators were z-standardized on the analysed sample."))
   }
 
-  # ---- moderator classification, levels and the formula: a two-valued scale moderator stays as coded, a nominal
-  # moderator is dummy coded against its first level ----
+  # ---- moderator classification, levels and the formula: a two-valued scale moderator is coded 0 (its lower value,
+  # the reference group) and 1 (its higher value), so that its baselines are those of a group of cases (MoFIA decides
+  # separation and boundaries exactly for that coding); a nominal moderator is dummy coded against its first level ----
   moderatorInfo <- list()
   baseTerms <- squareTerms <- cubeTerms <- character(0)
   for (moderator in spec[["moderators"]]) {
@@ -167,6 +168,10 @@
         next
       }
       info[["class"]] <- if (nDistinct == 2) "binary" else "continuous"
+      if (nDistinct == 2) {
+        info[["binaryValues"]] <- sort(unique(x))
+        data[[variable]]       <- as.numeric(x == info[["binaryValues"]][2])
+      }
     } else {
       info[["class"]]       <- "nominal"
       info[["inputLevels"]] <- levels(x)

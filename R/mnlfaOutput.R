@@ -94,6 +94,12 @@
   models <- lapply(stats::setNames(names(spec[["models"]]), names(spec[["models"]])),
                    function(key) .mnlfaMofiaModelState(jaspResults, spec, prepared, key))
   fits   <- .mnlfaMofiaFitStates(jaspResults, spec, models, fitModels)
+  # the original values of the two-valued moderators (they enter the model coded 0/1), for the labels of groups
+  binary <- lapply(Filter(function(info) identical(info[["class"]], "binary"), prepared[["moderatorInfo"]]),
+                   `[[`, "binaryValues")
+  for (key in names(fits))
+    if (!is.null(fits[[key]][["fit"]]))
+      attr(fits[[key]][["fit"]], "jaspBinaryValues") <- binary
 
   for (k in seq_along(models))
     .mnlfaMofiaModelMessages(container, models[[k]], fits[[names(models)[k]]], names(models)[k], k, options)

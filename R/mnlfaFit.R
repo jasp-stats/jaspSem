@@ -81,11 +81,12 @@
     return(out)
   }
 
-  fit        <- fitResult[["fit"]]
-  status     <- if (is.null(fit[["status"]])) NA_character_ else as.character(fit[["status"]])[1]
+  fit         <- fitResult[["fit"]]
+  status      <- if (is.null(fit[["status"]])) NA_character_ else as.character(fit[["status"]])[1]
   columnLabel <- .mnlfaColumnLabeller(fit, decoded)
-  heywood    <- .mnlfaHeywoodLabels(fit, decoded, columnLabel)
-  separation <- .mnlfaSeparationLabels(fit, decoded, columnLabel)
+  heywood     <- .mnlfaHeywoodLabels(fit, decoded, columnLabel)
+  heywoodInfo <- .mnlfaHeywoodInfo(fit)
+  separation  <- .mnlfaSeparationLabels(fit, decoded, columnLabel)
   out[["estimates"]] <- TRUE
   if (isTRUE(fit[["converged"]]) && identical(status, "ok")) {
     out[["outcome"]]   <- "converged"
@@ -101,8 +102,8 @@
     out[["outcome"]]   <- "singular"
     out[["footnotes"]] <- if (length(heywood) > 0)
       sprintf(ngettext(length(heywood),
-        "The residual variance of %s is practically 0 (a Heywood case, at the boundary of the parameter space), so the information matrix is singular and standard errors and tests are not available. The data may support no residual variance for this indicator, or the model may be misspecified.",
-        "The residual variances of %s are practically 0 (Heywood cases, at the boundary of the parameter space), so the information matrix is singular and standard errors and tests are not available. The data may support no residual variance for these indicators, or the model may be misspecified."),
+        "The residual variance of %s is practically 0 (possibly a maximum at the boundary of the parameter space, a Heywood case, not verified for this model), and the information matrix is singular or unstable in that direction, so standard errors and tests are not available. The data may support no residual variance for this indicator, or the model may be misspecified.",
+        "The residual variances of %s are practically 0 (possibly maxima at the boundary of the parameter space, Heywood cases, not verified for this model), and the information matrix is singular or unstable in those directions, so standard errors and tests are not available. The data may support no residual variance for these indicators, or the model may be misspecified."),
         paste(heywood, collapse = ", "))
     else if (length(separation) > 0)
       gettext("The information matrix is singular, so standard errors and tests are not available. Separation can make it singular, e.g. when the group with the extreme responses is the reference level or the moderator is not coded 0/1.")
@@ -132,13 +133,9 @@
   out[["statusFootnotes"]] <- out[["footnotes"]]
   # Shown for the model at any status (the parameter tables mark the parameters concerned).
   if (length(separation) > 0)
-    out[["footnotes"]] <- c(out[["footnotes"]], gettextf("Separation: some threshold shifts have no finite estimate (%s): in a group of the moderator, all responses to the indicator are in its lowest or in its highest category. Tests that involve them are not valid; remove that moderation, or combine groups or categories.",
-                                                         paste(separation, collapse = ", ")))
+    out[["footnotes"]] <- c(out[["footnotes"]], .mnlfaSeparationFootnote(fit, separation, decoded, columnLabel))
   if (length(heywood) > 0 && !identical(out[["outcome"]], "singular"))
-    out[["footnotes"]] <- c(out[["footnotes"]], sprintf(ngettext(length(heywood),
-      "Heywood case: the residual variance of %s is practically 0 (at the boundary of the parameter space). The data may support no residual variance for it, or the model may be misspecified.",
-      "Heywood cases: the residual variances of %s are practically 0 (at the boundary of the parameter space). The data may support no residual variance for these indicators, or the model may be misspecified."),
-      paste(heywood, collapse = ", ")))
+    out[["footnotes"]] <- c(out[["footnotes"]], .mnlfaHeywoodFootnote(heywoodInfo, heywood))
   out[["footnotes"]] <- c(out[["footnotes"]], .mnlfaQuadratureFootnote(fit), quadratureNotes)
   return(out)
 }
@@ -160,43 +157,130 @@
   }
 }
 
+#' The Heywood cases of a fit
+#'
+#' From MoFIA's `fit$heywood_parameters` (MoFIA 6e67339 and later: a data frame with one row per residual-variance
+#' parameter at the boundary, `parameter`, `item`, `moderator` (a model-matrix column, NA = all cases), `value` (of the
+#' group) and `verified`) and `fit$se_conditional` (parameters held at their values because their information was
+#' numerically unstable). Returns `parameters`, `verified` (TRUE: the variance is 0 at the maximum, decided by MoFIA with
+#' the likelihood at 0, so these parameters have no standard error, test or interval; FALSE: practically 0, not
+#' verified, so inference is kept with a note unless `held`), `held` and `where` (one row per item and group: `item`,
+#' `moderator`, `value`; NULL if there is none).
+#' @noRd
+.mnlfaHeywoodInfo <- function(fit) {
+  hp <- fit[["heywood_parameters"]]
+  if (!is.data.frame(hp) || nrow(hp) == 0)
+    return(list(parameters = character(0), verified = FALSE, held = character(0), where = NULL))
+  where <- unique(hp[, c("item", "moderator", "value"), drop = FALSE])
+  return(list(parameters = as.character(hp[["parameter"]]), verified = isTRUE(any(hp[["verified"]])),
+              held = as.character(fit[["se_conditional"]]), where = where))
+}
+
+#' The label of a group of cases of a moderator column
+#'
+#' Returns a function of a model-matrix column and its value: "moderator = value" with the column's display label
+#' (`columnLabel`). A two-valued moderator enters the model coded 0/1; its original value is shown, from
+#' `attr(fit, "jaspBinaryValues")` (its lower and higher value by variable, set by `.mnlfaOutput` from
+#' `prepared$moderatorInfo`); without that attribute the coded value is shown.
+#' @noRd
+.mnlfaGroupLabeller <- function(fit, columnLabel) {
+  binary <- attr(fit, "jaspBinaryValues")
+  function(column, value) {
+    original <- binary[[column]]
+    shown    <- if (length(original) == 2 && isTRUE(value %in% c(0, 1))) original[value + 1] else value
+    sprintf("%s = %s", columnLabel(column), .mnlfaFormatValue(shown))
+  }
+}
+
 #' Where the residual variance of a Heywood item is at the boundary
 #'
-#' From `attr(fit$heywood_parameters, "where")` (one row per item and group: `item`, `moderator` (a model-matrix
-#' column, NA = all cases), `value`). NULL if not known, character(0) for all cases, else the groups as
-#' "moderator = value" with the moderators' display labels (`columnLabel`).
+#' From `where` of `.mnlfaHeywoodInfo` (one row per item and group: `item`, `moderator` (a model-matrix column, NA = all
+#' cases), `value`). NULL if not known, character(0) for all cases, else the groups as "moderator = value"
+#' (`groupLabel`, from `.mnlfaGroupLabeller`).
 #' @noRd
-.mnlfaHeywoodGroups <- function(where, item, columnLabel) {
+.mnlfaHeywoodGroups <- function(where, item, groupLabel) {
   rows <- if (is.data.frame(where)) where[as.character(where[["item"]]) == item, , drop = FALSE]
   if (is.null(rows) || nrow(rows) == 0)
     return(NULL)
   if (any(is.na(rows[["moderator"]])))
     return(character(0))
   return(vapply(seq_len(nrow(rows)), function(r)
-    sprintf("%s = %s", columnLabel(as.character(rows[["moderator"]][r])), format(rows[["value"]][r])), ""))
+    groupLabel(as.character(rows[["moderator"]][r]), rows[["value"]][r]), ""))
 }
 
 # The Heywood items of a fit (MoFIA's fit$heywood) by display name, with their groups when MoFIA gives them.
 .mnlfaHeywoodLabels <- function(fit, decoded, columnLabel) {
   items <- as.character(fit[["heywood"]])
-  where <- attr(fit[["heywood_parameters"]], "where")
+  where <- .mnlfaHeywoodInfo(fit)[["where"]]
   vapply(items, function(item) {
     name   <- if (item %in% names(decoded)) decoded[[item]] else item
-    groups <- .mnlfaHeywoodGroups(where, item, columnLabel)
+    groups <- .mnlfaHeywoodGroups(where, item, .mnlfaGroupLabeller(fit, columnLabel))
     if (length(groups) == 0) name else gettextf("%1$s (%2$s)", name, paste(groups, collapse = "; "))
   }, "", USE.NAMES = FALSE)
 }
 
-# The separated threshold shifts of a fit (MoFIA's fit$separation) as "item by moderator term".
-.mnlfaSeparationLabels <- function(fit, decoded, columnLabel) {
+#' The Heywood footnote of a fit whose information is not singular
+#'
+#' `info` from `.mnlfaHeywoodInfo`, `labels` from `.mnlfaHeywoodLabels`. Verified (MoFIA decided the boundary with the
+#' likelihood at 0): the variance is 0, its parameters have no inference, the other standard errors are conditional on
+#' the boundary. Not verified: possibly at the boundary; inference is kept with a note, unless MoFIA held the
+#' parameters at their values (unstable information): then they have no standard error and the others are conditional.
+#' @noRd
+.mnlfaHeywoodFootnote <- function(info, labels) {
+  n     <- length(labels)
+  where <- paste(labels, collapse = ", ")
+  if (isTRUE(info[["verified"]]))
+    return(sprintf(ngettext(n,
+      "Heywood case: the residual variance of %s is 0 at the maximum (at the boundary of the parameter space; verified with the likelihood at 0). Its parameters have no standard error, test or interval, and the other standard errors are conditional on this boundary. The data may support no residual variance for this indicator, or the model may be misspecified.",
+      "Heywood cases: the residual variances of %s are 0 at the maximum (at the boundary of the parameter space; verified with the likelihood at 0). Their parameters have no standard error, test or interval, and the other standard errors are conditional on this boundary. The data may support no residual variance for these indicators, or the model may be misspecified."),
+      where))
+  if (length(info[["held"]]) > 0)
+    return(sprintf(ngettext(n,
+      "Heywood case: the residual variance of %s is practically 0 (possibly at the boundary of the parameter space; not verified for this model). Its information is numerically unstable, so its parameters have no standard error, test or interval, and the other standard errors are conditional on these parameters held at their values. The data may support no residual variance for this indicator, or the model may be misspecified.",
+      "Heywood cases: the residual variances of %s are practically 0 (possibly at the boundary of the parameter space; not verified for this model). Their information is numerically unstable, so their parameters have no standard error, test or interval, and the other standard errors are conditional on these parameters held at their values. The data may support no residual variance for these indicators, or the model may be misspecified."),
+      where))
+  return(sprintf(ngettext(n,
+    "Heywood case: the residual variance of %s is practically 0 (possibly at the boundary of the parameter space; not verified for this model). The standard errors and tests of its parameters may not be valid. The data may support no residual variance for this indicator, or the model may be misspecified.",
+    "Heywood cases: the residual variances of %s are practically 0 (possibly at the boundary of the parameter space; not verified for this model). The standard errors and tests of their parameters may not be valid. The data may support no residual variance for these indicators, or the model may be misspecified."),
+    where))
+}
+
+#' The separated parameters of a fit (MoFIA's fit$separation) as "item by moderator term"
+#'
+#' MoFIA gives one row per parameter with its `role`: "diverges" (no finite estimate: thresholds and threshold shifts)
+#' or "not_informed" (loadings that only the separated cases informed). `role` keeps the rows of one role (NULL: all).
+#' `moderator` is a model-matrix column, or several joined by ", " for a group across columns (e.g. a level of a nominal
+#' moderator); MoFIA writes a comma inside a column name as "; " (`.mnlfaMofiaColumnNames`), so ", " separates columns.
+#' @noRd
+.mnlfaSeparationLabels <- function(fit, decoded, columnLabel, role = NULL) {
   separation <- fit[["separation"]]
   if (!is.data.frame(separation) || nrow(separation) == 0)
     return(character(0))
+  if (!is.null(role) && "role" %in% names(separation))
+    separation <- separation[as.character(separation[["role"]]) %in% role, , drop = FALSE]
+  if (nrow(separation) == 0)
+    return(character(0))
   unique(vapply(seq_len(nrow(separation)), function(r) {
-    item <- as.character(separation[["item"]][r])
+    item    <- as.character(separation[["item"]][r])
+    columns <- strsplit(as.character(separation[["moderator"]][r]), ", ", fixed = TRUE)[[1]]
     gettextf("%1$s by %2$s", if (item %in% names(decoded)) decoded[[item]] else item,
-             columnLabel(as.character(separation[["moderator"]][r])))
+             paste(vapply(columns, columnLabel, ""), collapse = ", "))
   }, ""))
+}
+
+#' The separation footnote of a fit
+#'
+#' `labels` from `.mnlfaSeparationLabels` (all roles). Names the items and moderator terms concerned, says what has no
+#' finite estimate (role "diverges") and, if any, which loadings the data do not inform (role "not_informed").
+#' @noRd
+.mnlfaSeparationFootnote <- function(fit, labels, decoded, columnLabel) {
+  uninformed <- .mnlfaSeparationLabels(fit, decoded, columnLabel, "not_informed")
+  note <- gettextf("Separation (%s): in a group of cases, or along a moderator, all responses to the indicator are in its lowest or in its highest category, so its thresholds or threshold shifts concerned have no finite estimate (they diverge).",
+                   paste(labels, collapse = ", "))
+  if (length(uninformed) > 0)
+    note <- paste(note, gettextf("Loadings that only these cases informed are not informed by the data (%s).",
+                                 paste(uninformed, collapse = ", ")))
+  return(paste(note, gettext("Their standard errors, tests and intervals are not shown, and likelihood-ratio tests that involve this model are not available. Remove that moderation, or combine groups or categories.")))
 }
 
 # The large threshold shifts of a fit (MoFIA's fit$large_shift) as "item by moderator term".
@@ -292,7 +376,8 @@
 #' another SE type: when the selected matrix is unavailable there are no standard errors.
 #' @noRd
 .mnlfaStandardErrors <- function(fitResult, outcome, seChoice) {
-  out <- list(available = FALSE, vcov = NULL, se = NULL, footnotes = character(0), varianceFootnotes = character(0))
+  out <- list(available = FALSE, vcov = NULL, se = NULL, footnotes = character(0), varianceFootnotes = character(0),
+              type = NULL)
   if (!isTRUE(outcome[["inference"]]))
     return(out)        # the status footnote of the outcome explains why
 
@@ -300,7 +385,9 @@
   source <- .mnlfaSeSource(seChoice)
   block  <- fit[["vcov"]][[source[["information"]]]]
   if (is.null(block)) {
-    out[["footnotes"]] <- if (source[["information"]] == "reduced")
+    out[["footnotes"]] <- if (source[["information"]] == "reduced" && !is.null(fit[["boundary"]]))
+      gettext("Standard errors with reduced information are not computed for a model with a residual variance at the boundary of the parameter space (see the Heywood note). The default (exact information) standard errors are available.")
+    else if (source[["information"]] == "reduced")
       gettext("Standard errors with reduced information are not available for this model, because the reduced information matrix is not positive definite. The default (exact information) standard errors are available.")
     else
       gettext("Standard errors are not available for this model.")
@@ -313,18 +400,24 @@
     return(out)
   }
 
+  # MoFIA pads the rows and columns of parameters without a standard error with zeros (a residual variance at a verified
+  # boundary, or held at its value; see .mnlfaHeywoodInfo): a sampling variance of 0 is an unavailable standard error.
+  # Those parameters have their own note; only other variances that are not positive get the footnote here.
   variances <- diag(V)
   se        <- rep(NA_real_, k)
-  ok        <- is.finite(variances) & variances >= 0
+  ok        <- is.finite(variances) & variances > 0
   se[ok]    <- sqrt(variances[ok])
   names(se) <- names(fit[["coefficients"]])
-  if (any(!ok))
-    out[["varianceFootnotes"]] <- sprintf(ngettext(sum(!ok),
-      "The estimated sampling variance of %s is negative or not finite; its standard error is not shown.",
-      "The estimated sampling variances of %s are negative or not finite; their standard errors are not shown."),
-      paste(names(fit[["coefficients"]])[!ok], collapse = ", "))
+  heywood   <- .mnlfaHeywoodInfo(fit)
+  explained <- names(se) %in% c(if (heywood[["verified"]]) heywood[["parameters"]], heywood[["held"]])
+  if (any(!ok & !explained))
+    out[["varianceFootnotes"]] <- sprintf(ngettext(sum(!ok & !explained),
+      "The estimated sampling variance of %s is not positive or not finite; its standard error is not shown.",
+      "The estimated sampling variances of %s are not positive or not finite; their standard errors are not shown."),
+      paste(names(fit[["coefficients"]])[!ok & !explained], collapse = ", "))
   out[["available"]] <- TRUE
   out[["vcov"]]      <- V
   out[["se"]]        <- se
+  out[["type"]]      <- source[["type"]]
   return(out)
 }

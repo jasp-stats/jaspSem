@@ -233,6 +233,8 @@
       row[["estimate"]] <- fixed
     } else {
       t <- theta[i]
+      if (par[["name"]][i] %in% names(notes[["limits"]]))     # a verified boundary: its limit, not MoFIA's convention
+        t <- notes[["limits"]][[par[["name"]][i]]]
       s <- if (notes[["withheld"]][i]) NA_real_ else se[i]     # no inference for a diverging or boundary estimate
       row[["note"]]      <- notes[["kind"]][i]
       row[["noteText"]]  <- noteTexts[i]
@@ -242,7 +244,7 @@
         row[["estimate"]] <- tanh(t)
         row[c("lower", "upper")] <- list(tanh(t - q * s), tanh(t + q * s))
       } else if (ratio) {
-        row[["estimate"]] <- exp(t)
+        row[["estimate"]] <- if (is.finite(exp(t))) exp(t) else NA_real_   # an infinite ratio: empty, see its note
         row[c("se", "z", "p", "lower", "upper")] <- list(exp(t) * s, t / s, 2 * stats::pnorm(-abs(t / s)),
                                                          exp(t - q * s), exp(t + q * s))
         if (kind == "baseline")                    # a test of a residual variance of 1 depends on the item's scale
@@ -313,12 +315,24 @@
           if (shift) gettextf("Shift: %s", term(par[["mod"]][m])) else term(par[["mod"]][m]), m, indicatorLabel = item(j))
   }
 
-  # Residual variances (continuous items): baseline exp(omega0), moderation rows as ratios exp(omega).
+  # Residual variances (continuous items): baseline exp(omega0), moderation rows as ratios exp(omega); at a verified
+  # boundary in one group whose other group is not the reference, that group's variance (no parameter of the model).
+  groupRows  <- .mnlfaBoundaryGroupRows(fit, standardErrors)
+  groupLabel <- .mnlfaGroupLabeller(fit, function(column) term(match(column, columns)))
   for (j in seq_along(model[["items"]]))
     for (i in rowsOf("omega0", item = j)) {
       add("residualVariances", "baseline", gettext("Baseline"), i, indicatorLabel = item(j))
       for (m in byMod(rowsOf("omega", item = j)))
         add("residualVariances", "ratio", gettextf("%s (ratio)", term(par[["mod"]][m])), m, indicatorLabel = item(j))
+      for (r in which(groupRows[["item"]] == model[["items"]][j])) {
+        lv <- groupRows[["estimate"]][r]; s <- if (inference) groupRows[["se"]][r] else NA_real_
+        out[[length(out) + 1]] <- list(table = "residualVariances", factor = "", indicator = item(j),
+          effect = gettextf("Group %s", groupLabel(groupRows[["moderator"]][r], groupRows[["value"]][r])),
+          estimate = exp(lv), se = exp(lv) * s, z = NA_real_,
+          p = NA_real_, lower = exp(lv - q * s), upper = exp(lv + q * s), kind = "groupVariance", parameter = NA_integer_,
+          seMissing = inference && !is.finite(s), note = "",
+          noteText = gettext("The residual variance in this group is not a parameter of the model: in the other group it is 0 (at the boundary of the parameter space), so the baseline and the ratio cannot express it. Its estimate, standard error and interval come from the model with that variance at 0."))
+      }
     }
 
   # Factor variances (baseline 1, fixed) and means (baseline 0, fixed).
@@ -363,7 +377,8 @@
 #' concerned (none: the whole factor). Never refits. Relies on JASP's variance identification. `V`: the covariance
 #' matrix of the selected standard errors, NULL without inference. A row that uses a parameter without a finite
 #' estimate (separation, `.mnlfaParameterNotes`) keeps its estimate without an interval; `note` is the kind of note of
-#' the row's parameters ("separation", "largeShift" or ""; Heywood parameters are residual variances, never used here).
+#' the row's parameters ("separation", "notInformed", "largeShift" or ""; Heywood parameters are residual variances,
+#' never used here).
 #' @noRd
 .mnlfaAnchorSensitivityRows <- function(fit, V, alpha) {
   model <- fit[["model"]]
@@ -437,6 +452,7 @@
                                                estimate = values[1], lower = values[2], upper = values[3],
                                                weak = !is.null(V) && isTRUE(theta[l]^2 < q^2 * V[l, l]),
                                                note = if ("separation" %in% kinds) "separation"
+                                                      else if ("notInformed" %in% kinds) "notInformed"
                                                       else if ("largeShift" %in% kinds) "largeShift" else "",
                                                stringsAsFactors = FALSE)
       }
@@ -499,6 +515,9 @@
     else if (row[["note"]] == "separation")
       table$addFootnote(gettext("This row uses a threshold shift without a finite estimate (separation); its interval is not shown."),
                         colNames = "anchor", rowNames = rowName)
+    else if (row[["note"]] == "notInformed")
+      table$addFootnote(gettext("This row uses a loading that the data do not inform (separation); its interval is not shown."),
+                        colNames = "anchor", rowNames = rowName)
     else if (isTRUE(standardErrors[["available"]]) && is.na(row[["lower"]]))
       table$addFootnote(gettext("The estimated sampling variance of this row or of one of its parameters is negative or not finite; its interval is not shown."),
                         colNames = "anchor", rowNames = rowName)
@@ -529,6 +548,29 @@
   return()
 }
 
+#' A group's residual variance at a verified boundary in the other group
+#'
+#' When the residual variance of an item is 0 in one group of a two-valued moderator and the other group is not coded
+#' 0, the other group's variance is no parameter of the model; MoFIA's `summary()` gives it as a row of type
+#' "lv_group" (its log variance and standard error for the SE type `standardErrors$type`, exact information). Returns
+#' a data frame (`item`, `moderator` (a model-matrix column), `value`, `estimate`, `se`), with no rows if there is
+#' none.
+#' @noRd
+.mnlfaBoundaryGroupRows <- function(fit, standardErrors) {
+  none <- data.frame(item = character(0), moderator = character(0), value = numeric(0), estimate = numeric(0),
+                     se = numeric(0))
+  if (is.null(fit[["boundary"]]))
+    return(none)
+  type <- standardErrors[["type"]]
+  s    <- tryCatch(summary(fit, se = if (is.null(type)) "MLR" else type), error = function(e) NULL)
+  rows <- s[["boundary_rows"]]
+  if (!is.data.frame(rows) || nrow(rows) == 0)
+    return(none)
+  coef <- s[["coefficients"]]
+  data.frame(item = as.character(rows[["item"]]), moderator = as.character(rows[["moderator"]]), value = rows[["value"]],
+             estimate = coef[rows[["name"]], "estimate"], se = coef[rows[["name"]], "se"], stringsAsFactors = FALSE)
+}
+
 .mnlfaEmptyParameterRows <- function() {
   data.frame(table = character(0), factor = character(0), indicator = character(0), effect = character(0),
              estimate = numeric(0), se = numeric(0), z = numeric(0), p = numeric(0), lower = numeric(0),
@@ -538,34 +580,50 @@
 
 #' Parameters whose inference the fit knows to be invalid or doubtful
 #'
-#' Per coefficient (row of `fit$model$par`) the kind of note: "separation" (`fit$separation$parameters`: the effect has
-#' no finite estimate), "heywood" (`fit$heywood_parameters`: a residual-variance parameter at the boundary, the
-#' variance practically 0), "largeShift" (`fit$large_shift$parameters`: a threshold shift that may diverge) or "".
-#' Separation and Heywood parameters are `withheld` (no SE, test or interval anywhere); a large shift keeps its
-#' inference with a note. MoFIA's parameter names are matched exactly to `fit$model$par$name`, never parsed. A fit
-#' without `heywood_parameters` (MoFIA before it stored them) has no Heywood parameters. `heywoodWhere`: where the
-#' residual variances are at the boundary (`attr(fit$heywood_parameters, "where")`, one row per item and group: `item`,
-#' `moderator` (a model-matrix column, NA = all cases), `value`), NULL if not given. `unmatched`: names of MoFIA's lists
-#' that are not parameters of the fit.
+#' Per coefficient (row of `fit$model$par`) the kind of note: "separation" (`fit$separation`, role "diverges": no
+#' finite estimate), "notInformed" (role "not_informed": a loading that only the separated cases informed), "heywood"
+#' (a residual-variance parameter at a verified boundary, the variance 0, or held at its value by MoFIA; see
+#' `.mnlfaHeywoodInfo`), "heywoodUnverified" (practically 0, not verified: inference kept with a note), "largeShift"
+#' (`fit$large_shift$parameters`: a threshold shift that may diverge) or "". Separation, not-informed and "heywood"
+#' parameters are `withheld` (no SE, test or interval anywhere); "heywoodUnverified" and "largeShift" keep their
+#' inference with a note. MoFIA's parameter names are matched exactly to `fit$model$par$name`, never parsed. Also
+#' returns `heywoodWhere` (where the residual variances are at the boundary, see `.mnlfaHeywoodInfo`), `limits` (the
+#' estimates of verified boundary parameters as MoFIA's `summary()` gives them: -Inf, Inf or NA on the log scale, by
+#' parameter name; `coef()` holds a computational convention for them) and `unmatched` (names of MoFIA's lists that
+#' are not parameters of the fit).
 #' @noRd
 .mnlfaParameterNotes <- function(fit) {
-  par   <- fit[["model"]][["par"]]
-  kind  <- rep("", nrow(par))
-  named <- list(largeShift = as.character(fit[["large_shift"]][["parameters"]]),
-                heywood    = as.character(fit[["heywood_parameters"]]),
-                separation = as.character(fit[["separation"]][["parameters"]]))
+  par        <- fit[["model"]][["par"]]
+  kind       <- rep("", nrow(par))
+  heywood    <- .mnlfaHeywoodInfo(fit)
+  separation <- fit[["separation"]]
+  sepPars    <- as.character(separation[["parameters"]])
+  sepRole    <- if ("role" %in% names(separation)) as.character(separation[["role"]]) else rep("diverges", length(sepPars))
+  withheldHw <- if (heywood[["verified"]]) heywood[["parameters"]] else intersect(heywood[["parameters"]], heywood[["held"]])
+  named <- list(largeShift        = as.character(fit[["large_shift"]][["parameters"]]),
+                heywoodUnverified = setdiff(heywood[["parameters"]], withheldHw),
+                heywood           = withheldHw,
+                notInformed       = sepPars[sepRole == "not_informed"],
+                separation        = sepPars[sepRole != "not_informed"])
   for (k in names(named))                              # a later kind takes precedence
     kind[par[["name"]] %in% named[[k]]] <- k
-  where <- attr(fit[["heywood_parameters"]], "where")
-  list(kind = kind, withheld = kind %in% c("separation", "heywood"),
-       heywoodWhere = if (is.data.frame(where)) where,
+  limits <- numeric(0)
+  if (heywood[["verified"]]) {
+    estimates <- tryCatch(summary(fit)[["coefficients"]], error = function(e) NULL)
+    if (!is.null(estimates)) {
+      k      <- intersect(heywood[["parameters"]], rownames(estimates))
+      limits <- stats::setNames(estimates[k, "estimate"], k)
+    }
+  }
+  list(kind = kind, withheld = kind %in% c("separation", "notInformed", "heywood"),
+       heywoodWhere = heywood[["where"]], heywoodVerified = heywood[["verified"]], limits = limits,
        unmatched = setdiff(unlist(named, use.names = FALSE), par[["name"]]))
 }
 
 #' The row footnote of each parameter with a note
 #'
 #' `notes` from `.mnlfaParameterNotes`, `columnLabel` from `.mnlfaColumnLabeller`. Returns one text per parameter (""
-#' if none). The Heywood text names where the residual variance is at the boundary (all cases, or the groups as
+#' if none). The Heywood texts name where the residual variance is at the boundary (all cases, or the groups as
 #' "moderator = value", `.mnlfaHeywoodGroups`); the large shift text gives the span MoFIA computed over the cases that
 #' answered the item.
 #' @noRd
@@ -573,18 +631,23 @@
   model <- fit[["model"]]
   par   <- model[["par"]]
   texts <- rep("", nrow(par))
-  texts[notes[["kind"]] == "separation"] <- gettext("Separation: in a group of this moderator, all responses to this indicator are in its lowest or in its highest category, so this effect has no finite estimate (it diverges). The value shown is where the estimation stopped; its standard error, test and interval are not shown.")
+  texts[notes[["kind"]] == "separation"] <- gettext("Separation: in a group of cases, or along a moderator, all responses to this indicator are in its lowest or in its highest category, so this parameter has no finite estimate (it diverges). The value shown is where the estimation stopped; its standard error, test and interval are not shown.")
+  texts[notes[["kind"]] == "notInformed"] <- gettext("Separation: only the cases whose responses to this indicator are all in one category informed this loading parameter, so the data do not determine it. The value shown is arbitrary; its standard error, test and interval are not shown.")
 
-  for (i in which(notes[["kind"]] == "heywood")) {
-    groups   <- .mnlfaHeywoodGroups(notes[["heywoodWhere"]], model[["items"]][par[["item"]][i]], columnLabel)
-    texts[i] <- if (is.null(groups)) {
-      gettext("Heywood case: the residual variance of this indicator is practically 0 (a maximum at the boundary of the parameter space). The data may support no residual variance for it, or the model may be misspecified. The standard error, test and interval of this parameter are not shown.")
-    } else if (length(groups) == 0) {
-      gettext("Heywood case: the residual variance of this indicator is practically 0 for all cases (a maximum at the boundary of the parameter space). The data may support no residual variance for it, or the model may be misspecified. The standard error, test and interval of this parameter are not shown.")
-    } else {
-      gettextf("Heywood case: the residual variance of this indicator is practically 0 for the cases with %s (a maximum at the boundary of the parameter space). The data may support no residual variance for it, or the model may be misspecified. The standard error, test and interval of this parameter are not shown.",
-               paste(groups, collapse = "; "))
-    }
+  held <- as.character(fit[["se_conditional"]])
+  for (i in which(notes[["kind"]] %in% c("heywood", "heywoodUnverified"))) {
+    groups <- .mnlfaHeywoodGroups(notes[["heywoodWhere"]], model[["items"]][par[["item"]][i]],
+                                  .mnlfaGroupLabeller(fit, columnLabel))
+    where  <- if (length(groups) == 0) gettext("all cases") else paste(groups, collapse = "; ")
+    texts[i] <- if (notes[["kind"]][i] == "heywood" && isTRUE(notes[["heywoodVerified"]]))
+      gettextf("Heywood case: the residual variance of this indicator is 0 at the maximum for %s (at the boundary of the parameter space; verified with the likelihood at 0). The value shown is its limit; this parameter has no standard error, test or interval. The data may support no residual variance for this indicator, or the model may be misspecified.",
+               where)
+    else if (par[["name"]][i] %in% held)
+      gettextf("Heywood case: the residual variance of this indicator is practically 0 for %s (possibly at the boundary of the parameter space; not verified for this model), and its information is numerically unstable, so this parameter has no standard error, test or interval. The data may support no residual variance for this indicator, or the model may be misspecified.",
+               where)
+    else
+      gettextf("Heywood case: the residual variance of this indicator is practically 0 for %s (possibly at the boundary of the parameter space; not verified for this model). The standard error, test and interval of this parameter may not be valid. The data may support no residual variance for this indicator, or the model may be misspecified.",
+               where)
   }
 
   shift <- fit[["large_shift"]]

@@ -240,35 +240,35 @@ test_that("Ordinal items with the probit link: fit table, thresholds and a thres
         8, 4.5281178990881, 2692.90980406183, "Scalar", 21, 0.805264603418458,
         2737.35424850627, 2752.09616748552, 0.997048270968194, 4.54152324509928))
   jaspTools::expect_equal_tables(parameterTable(results, "invarianceTestScalar", "intercepts"),
-    list("Threshold 1 (1 | 2)", -4.11514077251821, "o1", -5.30755779150589,
-        1.34218321453221e-11, 0.608387209353497, -2.92272375353053,
-        -6.76401592481072, "Threshold 2 (2 | 3)", 0.452341144997533,
-        "o1", -0.16043763981212, 0.147951114806923, 0.312647982127822,
-        1.06511992980719, 1.44680653915943, "Threshold 3 (3 | 4)", 4.78250263509245,
-        "o1", 3.34406603582102, 7.19798722479776e-11, 0.733909709881217,
-        6.22093923436387, 6.51647276320475, "Threshold 1 (1 | 2)", -4.14522930935415,
-        "o2", -5.199218741357, 1.2747307673703e-14, 0.537759591664228,
-        -3.0912398773513, -7.70833170362565, "Threshold 2 (2 | 3)",
-        0.366683524242342, "o2", -0.224061203327606, 0.223765164015392,
-        0.301405909613476, 0.957428251812291, 1.21657708938945, "Threshold 3 (3 | 4)",
-        5.00269839052741, "o2", 3.85358183687716, 1.42926069148716e-17,
-        0.586294729247237, 6.15181494417765, 8.53273642243132, "Threshold 1 (1 | 2)",
-        -3.01713409662835, "o3", -3.69521046096074, 2.75862528440145e-18,
-        0.345963685904928, -2.33905773229596, -8.72095604119984, "Threshold 2 (2 | 4)",
-        0.339460590365228, "o3", -0.089445197727545, 0.120847130577718,
-        0.218833504837807, 0.768366378458, 1.55122768159668, "Threshold 1 (1 | 2)",
-        -3.27044248254795, "o4", -4.05802134619794, 3.99203816831937e-16,
-        0.401833334623652, -2.48286361889796, -8.13880333151298, "Threshold 2 (2 | 3)",
-        0.633144479252604, "o4", 0.133888150591431, 0.0129341363492837,
-        0.254727297337728, 1.13240080791378, 2.48557765842094, "Threshold 3 (3 | 4)",
-        3.72851312243672, "o4", 2.91677136517773, 2.20520647578817e-19,
-        0.414161568101205, 4.54025487969572, 9.00255699612769, "Threshold 1 (1 | 2)",
-        -3.81713820190554, "o5", -4.67917416151389, 3.99902234358179e-18,
-        0.439822346945137, -2.95510224229719, -8.67881822835546, "Threshold 2 (2 | 3)",
-        0.507561631480617, "o5", 0.00733333405263903, 0.046734656619718,
-        0.255223208882263, 1.00778992890859, 1.9886970064496, "Threshold 3 (3 | 4)",
-        3.97732528393077, "o5", 3.09323398192685, 1.171154166804e-18,
-        0.451075279432434, 4.86141658593468, 8.81743129203453))
+    list("Threshold 1 (1 | 2)", -4.1150871898388, "o1", -5.3074645487549,
+        1.3409148216237e-11, 0.608366974251271, -2.9227098309227, -6.76415282881409,
+        "Threshold 2 (2 | 3)", 0.452355971390693, "o1", -0.160417698131931,
+        0.147934446365912, 0.312645372239543, 1.06512964091332, 1.44686603914964,
+        "Threshold 3 (3 | 4)", 4.782481330233, "o1", 3.34408592220843,
+        7.1904329636462e-11, 0.733888693552763, 6.22087673825757, 6.51663034496547,
+        "Threshold 1 (1 | 2)", -4.14515805168092, "o2", -5.19909872597158,
+        1.27249487037086e-14, 0.537734714823337, -3.09121737739026,
+        -7.70855579417583, "Threshold 2 (2 | 3)", 0.366696775527957,
+        "o2", -0.224041455439156, 0.223743335374132, 0.301402594959285,
+        0.95743500649507, 1.21663443401173, "Threshold 3 (3 | 4)", 5.00265876382381,
+        "o2", 3.85358188190246, 1.42645797194023e-17, 0.586274488197295,
+        6.15173564574516, 8.53296342333816, "Threshold 1 (1 | 2)", -3.01711919744457,
+        "o3", -3.6951916462807, 2.75844759253943e-18, 0.345961688166046,
+        -2.33904674860845, -8.72096333394145, "Threshold 2 (2 | 4)",
+        0.339472977966687, "o3", -0.0894326442202489, 0.120833426474386,
+        0.218833420190416, 0.768378600153623, 1.55128488907817, "Threshold 1 (1 | 2)",
+        -3.27042545253033, "o4", -4.05799948049684, 3.9917879235283e-16,
+        0.401830867392865, -2.48285142456383, -8.13881092248912, "Threshold 2 (2 | 3)",
+        0.633159065548613, "o4", 0.133902314322305, 0.0129321320302582,
+        0.254727512936147, 1.13241581677492, 2.48563281700681, "Threshold 3 (3 | 4)",
+        3.72852613004435, "o4", 2.91678395906837, 2.2046677047364e-19,
+        0.414161779185178, 4.54026830102033, 9.00258381490405, "Threshold 1 (1 | 2)",
+        -3.81711351758975, "o5", -4.67913755449333, 3.99677603342652e-18,
+        0.439816263820721, -2.95508948068617, -8.6788821414428, "Threshold 2 (2 | 3)",
+        0.507575285262227, "o5", 0.00734716901619614, 0.0467286689342316,
+        0.255223116440795, 1.00780340150826, 1.98875122418612, "Threshold 3 (3 | 4)",
+        3.9773344976005, "o5", 3.09324393619398, 1.17086339167188e-18,
+        0.451074901569679, 4.86142505900702, 8.81745910437473))
   plot <- firstPlot(results, "invarianceTestConfigural")
   expect_identical(plot[["status"]], "complete")
   expect_identical(plot[["title"]], "Intercepts: o2")
@@ -559,4 +559,54 @@ test_that("Moderated factor scores depend on the case's own responses and modera
   permuted <- scoresOf(data[order, ])
   expect_equal(permuted$scores,         saved$scores[order, , drop = FALSE],         tolerance = 1e-4)
   expect_equal(permuted$standardErrors, saved$standardErrors[order, , drop = FALSE], tolerance = 1e-4)
+})
+
+test_that("A two-valued moderator coded 1/2 gives the results of 0/1; the note names the reference group", {
+  data01  <- mnlfaData("continuous.csv")
+  data12  <- data01
+  data12$Male <- data12$Male + 1                      # the same groups, coded 1/2
+  options <- continuousOptions(c("invarianceTestConfigural", "invarianceTestMetric"), parameterEstimatesLoadings = TRUE,
+                               parameterEstimatesResidualVariances = TRUE)
+  r01 <- runMnlfa(data01, options)
+  r12 <- runMnlfa(data12, options)
+  expect_identical(r12[["status"]], "complete")
+  # MNLFA codes a two-valued moderator 0 (lower value, the reference group) and 1, so both codings give one model
+  expect_equal(fitTable(r12), fitTable(r01), tolerance = 1e-8)
+  for (type in c("loadings", "residualVariances"))
+    expect_equal(parameterTable(r12, "invarianceTestMetric", type), parameterTable(r01, "invarianceTestMetric", type),
+                 tolerance = 1e-8)
+  expect_true(any(grepl("Male: 1 = 0 (reference group), 2 = 1", fitTableNotes(r12), fixed = TRUE)))
+  expect_true(any(grepl("Male: 0 = 0 (reference group), 1 = 1", fitTableNotes(r01), fixed = TRUE)))
+})
+
+test_that("A residual variance at 0 in the reference group: verified boundary, limits, the other group's variance", {
+  # two groups of 80, three continuous items; c1 has little error in group g = 1 (coded 1/2 here: the lower value is
+  # the reference group). By the closed-form solution of each group, c1's residual variance is 0 at the maximum in
+  # that group and positive in the other (sample 9002 of MoFIA's tests/testthat/test-heywood-boundary.R).
+  n  <- 80
+  mk <- function(lambda, resvar) { e <- stats::rnorm(n); sapply(1:3, function(j) lambda[j] * e + stats::rnorm(n, sd = sqrt(resvar[j]))) }
+  set.seed(9002)
+  data   <- as.data.frame(rbind(mk(c(.8, .7, .6), c(.36, .51, .64)), mk(c(.97, .6, .5), c(.06, .64, .75))))
+  names(data) <- paste0("c", 1:3)
+  data$g <- rep(2:1, each = n)                         # the group with c1 at 0 has the lower value
+  options <- mnlfaOptions(factors = list(mnlfaFactor(1, paste0("c", 1:3))), moderators = list(mnlfaModerator("g")),
+                          moderatorTypes = "scale", models = "invarianceTestConfigural",
+                          parameterEstimatesResidualVariances = TRUE)
+  results <- runMnlfa(data, options)
+  expect_identical(results[["status"]], "complete")
+  rows <- parameterTable(results, "invarianceTestConfigural", "residualVariances")
+  c1   <- Filter(function(r) identical(r[["indicator"]], "c1"), rows)
+  effects <- vapply(c1, `[[`, "", "effect")
+  # the baseline (the reference group) is 0 without inference; the ratio is infinite (empty); the other group's variance
+  # is its own row with a standard error and interval
+  expect_identical(effects, c("Baseline", "g (ratio)", "Group g = 2"))   # the other group, by its original value
+  expect_equal(c1[[1]][["estimate"]], 0)
+  expect_identical(c1[[1]][["se"]], "")
+  expect_identical(c1[[2]][["estimate"]], "")
+  # the other group's residual variance with its MLR standard error and interval (MoFIA's summary(): lv[c1|g=1])
+  expect_equal(c1[[3]][c("estimate", "se", "lower", "upper")],
+               list(estimate = 0.1947287, se = 0.3125776, lower = 0.00837694, upper = 4.526627), tolerance = 1e-6)
+  notes <- fitTableNotes(results)
+  expect_true(any(grepl("is 0 at the maximum", notes, fixed = TRUE)))
+  expect_true(any(grepl("g: 1 = 0 (reference group), 2 = 1", notes, fixed = TRUE)))
 })

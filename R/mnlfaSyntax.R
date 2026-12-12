@@ -99,6 +99,13 @@
                 sprintf("%s <- droplevels(%s)", column, column),
                 sprintf("contrasts(%s) <- contr.treatment(levels(%s))   # reference = first level", column, column))
   }
+  for (info in Filter(function(info) info[["class"]] == "binary", prepared[["moderatorInfo"]])) {
+    column <- .mnlfaColumn(dec(info[["variable"]]))
+    lines  <- c(lines, sprintf("%s <- as.numeric(%s == %s)   # two-valued moderator: %s = 0 (reference), %s = 1",
+                               column, column, format(info[["binaryValues"]][2], digits = 15),
+                               format(info[["binaryValues"]][1], digits = 15),
+                               format(info[["binaryValues"]][2], digits = 15)))
+  }
   if (spec[["preprocessing"]] != "none") {
     for (item in spec[["continuous"]]) {
       column <- .mnlfaColumn(dec(item))

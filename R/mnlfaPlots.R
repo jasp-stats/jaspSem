@@ -257,10 +257,12 @@
 #' analysed sample, a binary one at its two values, a nominal one at its levels. The line moderator (optional) at its
 #' two values, its levels, or the mean - 1 SD, mean and mean + 1 SD (continuous). Every other moderator at its mean
 #' (continuous), at 0 (binary) or at its reference level (nominal). Values and statistics come from the design MoFIA
-#' recorded on the analysed sample (`design$info`, `design$xlevels`). Returns `newdata` (original scale), the
-#' displayed x and line values, whether x is discrete, and the note on the fixed moderators.
+#' recorded on the analysed sample (`design$info`, `design$xlevels`). A two-valued moderator enters the model coded 0/1
+#' (`binaryValues`: its original lower and higher value, by variable, see `.mnlfaPrepareData`); it is labelled with its
+#' original values. Returns `newdata` (the model's coding), the displayed x and line values and labels, whether x is
+#' discrete, and the note on the fixed moderators.
 #' @noRd
-.mnlfaPlotGrid <- function(design, xVar, lineVar, decoded) {
+.mnlfaPlotGrid <- function(design, xVar, lineVar, decoded, binaryValues = list()) {
   info <- design[["info"]]
   name <- function(v) if (v %in% names(decoded)) decoded[[v]] else v
   format3 <- function(x) format(signif(x, 4))
@@ -284,7 +286,15 @@
            factor     = design[["xlevels"]][[v]],
            stop(gettextf("The moderator '%s' has a type that cannot be plotted.", name(v))))
   }
+  binaryLabels <- function(v, values) {               # the original values of a moderator coded 0/1
+    original <- binaryValues[[v]]
+    if (length(original) != 2 || !all(values %in% c(0, 1)))
+      return(as.character(values))
+    format3(original[values + 1])
+  }
   lineLabels <- function(v, values) {
+    if (info[[v]][["type"]] == "binary")
+      return(binaryLabels(v, values))
     if (info[[v]][["type"]] == "continuous")
       return(c(gettextf("Mean \u2212 1 SD (%s)", format3(values[1])), gettextf("Mean (%s)", format3(values[2])),
                gettextf("Mean + 1 SD (%s)", format3(values[3]))))
@@ -307,7 +317,7 @@
       fixed <- c(fixed, gettextf("%1$s at its mean (%2$s)", name(v), format3(i[["mean"]])))
     } else if (i[["type"]] == "binary") {
       newdata[[v]] <- rep(0, n)
-      fixed <- c(fixed, gettextf("%s = 0", name(v)))
+      fixed <- c(fixed, gettextf("%1$s = %2$s (reference group)", name(v), binaryLabels(v, 0)))
     } else {
       newdata[[v]] <- rep(design[["xlevels"]][[v]][1], n)
       fixed <- c(fixed, gettextf("%1$s at its reference level (%2$s)", name(v), design[["xlevels"]][[v]][1]))
@@ -317,7 +327,9 @@
   list(newdata    = newdata,
        xValue     = rep(xValues, times = length(lValues)),
        xDiscrete  = info[[xVar]][["type"]] != "continuous",
-       xLevels    = as.character(xValues),
+       xLabel     = rep(if (info[[xVar]][["type"]] == "binary") binaryLabels(xVar, xValues) else as.character(xValues),
+                        times = length(lValues)),
+       xLevels    = if (info[[xVar]][["type"]] == "binary") binaryLabels(xVar, xValues) else as.character(xValues),
        line       = if (is.null(lineVar)) rep("", n) else rep(lineLabels(lineVar, lValues), each = length(xValues)),
        lineValue  = if (is.null(lineVar)) rep(NA, n) else rep(lValues, each = length(xValues)),
        lineLevels = if (is.null(lineVar)) character(0) else lineLabels(lineVar, lValues),
@@ -423,7 +435,8 @@
 #' f(eta -/+ q SE), q = qnorm(1 - alpha/2), f the curve's transform (identity, exp, tanh). Returns the data frame
 #' (`curveId` (the curve's index, its identity), `curve` (its unique label), `line`, `x` (numeric x value or the level),
 #' `xValue`, `lineValue`, `eta`, `seEta`, `estimate`, `lower`, `upper`) and the plot's descriptions. Where a parameter
-#' without valid inference (separation or Heywood, `.mnlfaParameterNotes`) enters a curve (its row of G is not 0),
+#' without valid inference (`withheld` of `.mnlfaParameterNotes`: separation, or a Heywood case at a verified boundary
+#' or held) enters a curve (its row of G is not 0),
 #' that point has no band; `notes` says which kinds of note concern the plotted points (only with a band).
 #' @noRd
 .mnlfaPlotData <- function(fit, target, moderators, V, alpha, titles, decoded, categoryLevels) {
@@ -433,7 +446,8 @@
   if (length(theta) != nrow(par))
     stop(gettext("The coefficients of the MoFIA fit do not match its parameter table."))
   curves <- .mnlfaPlotCurves(fit, target, titles, categoryLevels)
-  grid   <- .mnlfaPlotGrid(model[["design"]], moderators[["x"]], moderators[["lines"]], decoded)
+  grid   <- .mnlfaPlotGrid(model[["design"]], moderators[["x"]], moderators[["lines"]], decoded,
+                           moderators[["binaryValues"]])
   X      <- .mnlfaDesignMatrix(model[["design"]], colnames(model[["X"]]), grid[["newdata"]])
   q      <- stats::qnorm(1 - alpha / 2)
   f      <- function(transform, x) switch(transform, identity = x, exp = exp(x), tanh = tanh(x))
@@ -454,15 +468,17 @@
     eta <- if (length(index) > 0) as.vector(G %*% theta[index]) else rep(0, nrow(X))
     se  <- rep(NA_real_, nrow(X))
     # the points at which a parameter with a note enters the curve
-    uses <- function(kinds) rowSums(G[, notes[["kind"]][index] %in% kinds, drop = FALSE] != 0) > 0
+    usesAny <- function(sel) rowSums(G[, sel, drop = FALSE] != 0) > 0
+    uses    <- function(kinds) usesAny(notes[["kind"]][index] %in% kinds)
     if (!is.null(V) && length(index) > 0) {
-      withheld <- uses(c("separation", "heywood"))
+      withheld <- usesAny(notes[["withheld"]][index])
       Vs       <- V[index, index, drop = FALSE]
       variance <- rowSums((G %*% Vs) * G)
       ok       <- is.finite(variance) & variance >= 0 & !withheld
       se[ok]   <- sqrt(variance[ok])
       badVariance <- badVariance || any(!ok & !withheld)
-      noted    <- union(noted, Filter(function(k) any(uses(k)), c("separation", "heywood", "largeShift")))
+      noted    <- union(noted, Filter(function(k) any(uses(k)),
+                                      c("separation", "notInformed", "heywood", "heywoodUnverified", "largeShift")))
     } else if (!is.null(V)) {
       se <- rep(0, nrow(X))
     }
@@ -470,7 +486,7 @@
       curveId   = id,
       curve     = cv[["label"]],
       line      = grid[["line"]],
-      x         = if (grid[["xDiscrete"]]) as.character(grid[["xValue"]]) else grid[["xValue"]],
+      x         = if (grid[["xDiscrete"]]) grid[["xLabel"]] else grid[["xValue"]],
       xValue    = grid[["xValue"]],
       lineValue = grid[["lineValue"]],
       eta       = eta,
@@ -592,6 +608,8 @@
   moderators <- .mnlfaPlotModerators(request[["moderator1"]], request[["moderator2"]], spec)
   if (!is.null(moderators[["error"]]))
     return(fail(moderators[["error"]]))
+  moderators[["binaryValues"]] <- lapply(Filter(function(i) identical(i[["class"]], "binary"),
+                                                prepared[["moderatorInfo"]]), `[[`, "binaryValues")
 
   fit            <- fits[[key]][["fit"]]
   alpha          <- options[["parameterEstimatesAlphaLevel"]]
@@ -614,9 +632,13 @@
     if (data[["badVariance"]])
       notes <- c(notes, gettext("Where the estimated sampling variance of the curve is negative or not finite, no band is shown."))
     if ("separation" %in% data[["notes"]])
-      notes <- c(notes, gettext("Separation: where the curve involves an effect without a finite estimate (it diverges), no band is shown."))
+      notes <- c(notes, gettext("Separation: where the curve involves a parameter without a finite estimate (it diverges), no band is shown."))
+    if ("notInformed" %in% data[["notes"]])
+      notes <- c(notes, gettext("Separation: where the curve involves a loading parameter that the data do not inform, no band is shown."))
     if ("heywood" %in% data[["notes"]])
-      notes <- c(notes, gettext("Heywood case: where the curve involves a residual variance at the boundary (practically 0), no band is shown."))
+      notes <- c(notes, gettext("Heywood case: where the curve involves a residual-variance parameter at the boundary of the parameter space, which has no standard error, no band is shown."))
+    if ("heywoodUnverified" %in% data[["notes"]])
+      notes <- c(notes, gettext("Heywood case: the curve involves a residual variance that is practically 0 (possibly at the boundary of the parameter space, not verified); its band may not be valid."))
     if ("largeShift" %in% data[["notes"]])
       notes <- c(notes, gettext("Large threshold shift: the curve involves an effect that may diverge (see the parameter tables); its band may not be valid."))
   } else {

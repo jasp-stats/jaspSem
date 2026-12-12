@@ -123,7 +123,7 @@
     result <- .mnlfaSelectTest(fit0, fit1, seChoice)
     rows[[key]][["comparedWith"]]  <- .mnlfaModelLabel(larger)
     rows[[key]][["deltaMinus2LL"]] <- -2 * fit0[["loglik"]] - (-2 * fit1[["loglik"]])
-    rows[[key]][["deltaDf"]]       <- as.integer(fit1[["npar"]] - fit0[["npar"]])
+    rows[[key]][["deltaDf"]]       <- result[["df"]]
     rows[[key]][["scalingFactor"]] <- result[["scalingFactor"]]
     rows[[key]][["statistic"]]     <- result[["statistic"]]
     rows[[key]][["p"]]             <- result[["p"]]
@@ -187,17 +187,21 @@
 #' The test of one nested pair
 #'
 #' `fit0` the smaller, `fit1` the larger model. Standard: the unscaled LR test. Sandwich choices: the
-#' Satorra-Bentler (2001) scaled test; if its p-value is not finite, the 2010 version; if neither, no test
-#' ("none"). Never the unscaled test with a sandwich choice. Any `mofia_lrt` error gives no test and its
-#' message (`error`); MoFIA's warnings are kept (`warnings`). `lrt` is a seam for tests only.
-#' Returns `branch` ("LR", "SB2001", "SB2010", "none" or "error"), `statistic`, `scalingFactor`,
-#' `df`, `p`, `error`, `warnings` and, for the 2010 version, `scaling2010`: the scaling factor of `fit1` at the
-#' estimates of `fit0` (`restricted`) and at its own (`own`).
+#' Satorra-Bentler (2001) scaled test; if its scaling factor cd is not positive, the 2010 version; if neither, no test
+#' ("none"). Never the unscaled test with a sandwich choice. A comparison that MoFIA shows without a p-value because of
+#' residual variances at the boundary (its column `reason`: "boundary_differs", "boundary_tested") gives the
+#' statistic without p ("boundary"; never the 2010 version, which MoFIA does not compute at a boundary). A comparison
+#' MoFIA refuses (error of class `mofia_lrt_unavailable`, field `reason`: "not_converged", "not_verified",
+#' "boundary_unverified", "separation") gives no test and that reason ("unavailable"); any other `mofia_lrt` error gives
+#' no test and its message ("error"). MoFIA's warnings are kept (`warnings`). `lrt` is a seam for tests only.
+#' Returns `branch` ("LR", "SB2001", "SB2010", "boundary", "none", "unavailable" or "error"), `statistic`,
+#' `scalingFactor`, `df` (MoFIA's), `p`, `reason`, `error`, `warnings` and, for the 2010 version, `scaling2010`: the
+#' scaling factor of `fit1` at the estimates of `fit0` (`restricted`) and at its own (`own`).
 #' @noRd
 .mnlfaSelectTest <- function(fit0, fit1, seChoice, lrt = MoFIA::mofia_lrt) {
   out <- list(branch = "error", statistic = NA_real_, scalingFactor = NA_real_,
-              df = as.integer(fit1[["npar"]] - fit0[["npar"]]), p = NA_real_, error = NULL, warnings = character(0),
-              scaling2010 = NULL)
+              df = as.integer(fit1[["npar"]] - fit0[["npar"]]), p = NA_real_, reason = NA_character_, error = NULL,
+              warnings = character(0), scaling2010 = NULL)
   run <- function(...) {
     value <- tryCatch(
       withCallingHandlers(lrt(fit0, fit1, ...), warning = function(w) {
@@ -205,15 +209,32 @@
         invokeRestart("muffleWarning")
       }),
       error = function(e) e)
+    if (inherits(value, "mofia_lrt_unavailable")) {
+      out[["branch"]] <<- "unavailable"
+      out[["reason"]] <<- if (is.null(value[["reason"]])) NA_character_ else as.character(value[["reason"]])
+    }
     if (inherits(value, "error"))
       out[["error"]] <<- conditionMessage(value)
+    else if (!is.null(value[["df"]]))
+      out[["df"]] <<- as.integer(value[["df"]][1])
     return(value)
+  }
+  boundary <- function(r) {                           # MoFIA withheld the p-value because of a boundary
+    reason <- if ("reason" %in% names(r)) as.character(r[["reason"]][1]) else NA_character_
+    if (is.na(reason) || !startsWith(reason, "boundary"))
+      return(FALSE)
+    out[["branch"]]    <<- "boundary"
+    out[["reason"]]    <<- reason
+    out[["statistic"]] <<- if (is.finite(r[["statistic"]][1])) r[["statistic"]][1] else NA_real_
+    if ("cd" %in% names(r) && is.finite(r[["cd"]][1]))
+      out[["scalingFactor"]] <<- r[["cd"]][1]
+    return(TRUE)
   }
 
   source <- .mnlfaSeSource(seChoice)
   if (seChoice == "standard") {
     r <- run(scaled = FALSE)
-    if (inherits(r, "error"))
+    if (inherits(r, "error") || boundary(r))
       return(out)
     out[["branch"]]    <- "LR"
     out[["statistic"]] <- r[["statistic"]][1]
@@ -222,13 +243,17 @@
   }
 
   r01 <- run(scaled = TRUE, information = source[["information"]], sb2010 = FALSE)
-  if (inherits(r01, "error"))
+  if (inherits(r01, "error") || boundary(r01))
     return(out)
   if (is.finite(r01[["p_value"]][1])) {
     out[["branch"]]        <- "SB2001"
     out[["statistic"]]     <- r01[["statistic"]][1]
     out[["scalingFactor"]] <- r01[["cd"]][1]
     out[["p"]]             <- r01[["p_value"]][1]
+    return(out)
+  }
+  if (!(is.finite(r01[["cd"]][1]) && r01[["cd"]][1] <= 0)) {   # the 2010 version only for a 2001 scaling cd <= 0
+    out[["branch"]] <- "none"
     return(out)
   }
 
@@ -252,12 +277,14 @@
 
 #' Footnotes of one comparison
 #'
-#' The SB2010 and "none" branches and a `mofia_lrt` error (translated frame with MoFIA's message); MoFIA's
-#' quadrature warnings always, its other warnings with "Show warnings". The SB2010 note gives the larger model's two
-#' scaling factors (no threshold: MoFIA's warning uses a heuristic factor of 1.5).
+#' The SB2010, "boundary", "none" and "unavailable" branches (by MoFIA's reason) and any other `mofia_lrt` error
+#' (translated frame with MoFIA's message); MoFIA's quadrature warnings always, its other warnings with "Show
+#' warnings". The SB2010 note gives the larger model's two scaling factors (no threshold: MoFIA's warning uses a
+#' heuristic factor of 1.5).
 #' @noRd
 .mnlfaTestFootnotes <- function(result, label, largerLabel, showWarnings) {
   scaling <- result[["scaling2010"]]
+  reason  <- result[["reason"]]
   notes <- switch(result[["branch"]],
     SB2010 = paste(c(gettext("The 2001 scaling factor was not positive; the strictly positive 2010 version is used."),
                      if (length(scaling) == 2 && all(is.finite(scaling)))
@@ -265,7 +292,23 @@
                                 largerLabel, format(scaling[["restricted"]], digits = 3), label,
                                 format(scaling[["own"]], digits = 3))),
                    collapse = " "),
+    boundary = if (identical(reason, "boundary_tested"))
+      gettextf("No p-value for the test against %s: both models have the same residual variances at 0 (at the boundary of the parameter space), and the parameters tested include parameters at that boundary, so the test is about the boundary itself, whose reference distribution is not established.",
+               largerLabel)
+    else
+      gettextf("No p-value for the test against %s: the models differ in which residual variances are 0 (at the boundary of the parameter space). Both maxima are verified, so the statistic is shown, but its reference distribution is not established when the boundary differs between the models.",
+               largerLabel),
     none   = gettext("No scaled test is available: neither the 2001 nor the 2010 scaling factor is positive."),
+    unavailable = switch(if (is.na(reason)) "" else reason,
+      not_converged       = gettextf("The test against %s is not available: a likelihood-ratio test needs the maximum of both models, and one of them has not converged.",
+                                     largerLabel),
+      not_verified        = gettextf("The test against %s is not available: one of the models was fitted without standard errors, so its maximum is not verified.",
+                                     largerLabel),
+      boundary_unverified = gettextf("The test against %s is not available: one of the models has a parameter at its bound whose maximum is not verified.",
+                                     largerLabel),
+      separation          = gettextf("The test against %s is not available: one of the models has separation (some estimates diverge), so its likelihood has no finite maximum, and the supremum the fit approaches is not verified.",
+                                     largerLabel),
+      gettextf("The test against %1$s is not available. MoFIA reported: %2$s", largerLabel, result[["error"]])),
     error  = gettextf("The test against %1$s is not available. MoFIA reported: %2$s", largerLabel, result[["error"]]),
     character(0))
   warnings   <- result[["warnings"]]
@@ -294,12 +337,17 @@
     heywood     <- .mnlfaHeywoodLabels(fit, decoded, columnLabel)
     shift       <- .mnlfaLargeShiftLabels(fit, decoded, columnLabel)
     if (length(separation) > 0)
-      notes <- c(notes, gettextf("%1$s has separation (%2$s): estimates that diverge, so the chi-square distribution of this test is not valid.",
-                                 labels[k], paste(separation, collapse = ", ")))
-    if (length(heywood) > 0)
+      notes <- c(notes, gettextf("%1$s has separation (%2$s): some estimates diverge.", labels[k],
+                                 paste(separation, collapse = ", ")))
+    if (length(heywood) > 0 && .mnlfaHeywoodInfo(fit)[["verified"]])
       notes <- c(notes, sprintf(ngettext(length(heywood),
-        "%1$s has a Heywood case (the residual variance of %2$s is practically 0): a test that constrains this residual variance is not valid.",
-        "%1$s has Heywood cases (the residual variances of %2$s are practically 0): a test that constrains these residual variances is not valid."),
+        "%1$s has a Heywood case: the residual variance of %2$s is 0 at the maximum (at the boundary of the parameter space; verified). The test compares the models with this variance at 0, a data-selected event.",
+        "%1$s has Heywood cases: the residual variances of %2$s are 0 at the maximum (at the boundary of the parameter space; verified). The test compares the models with these variances at 0, a data-selected event."),
+        labels[k], paste(heywood, collapse = ", ")))
+    else if (length(heywood) > 0)
+      notes <- c(notes, sprintf(ngettext(length(heywood),
+        "%1$s has a Heywood case: the residual variance of %2$s is practically 0 (possibly at the boundary of the parameter space; not verified for this model). A test that involves this residual variance may not be valid.",
+        "%1$s has Heywood cases: the residual variances of %2$s are practically 0 (possibly at the boundary of the parameter space; not verified for this model). A test that involves these residual variances may not be valid."),
         labels[k], paste(heywood, collapse = ", ")))
     if (length(shift) > 0)
       notes <- c(notes, gettextf("%1$s has a large threshold shift that may diverge (%2$s): if its responses are separated, this test is not valid.",
@@ -342,6 +390,9 @@
   return(notes)
 }
 
+# A moderator value for a note: up to 6 significant digits, without trailing zeros.
+.mnlfaFormatValue <- function(x) format(signif(x, 6), trim = TRUE)
+
 # How the moderators enter the model, for the classes present.
 .mnlfaModeratorCodingNote <- function(spec, prepared) {
   info    <- prepared[["moderatorInfo"]]
@@ -349,8 +400,13 @@
   parts   <- character(0)
   if (any(classes == "continuous"))
     parts <- c(parts, gettext("Continuous moderators were standardized on the analysed sample; their effects are per standard deviation."))
-  if (any(classes == "binary"))
-    parts <- c(parts, gettext("Binary moderators are used as coded (effects per unit)."))
+  if (any(classes == "binary")) {
+    codes <- vapply(info[classes == "binary"], function(x)
+      gettextf("%1$s: %2$s = 0 (reference group), %3$s = 1", spec[["decoded"]][[x[["variable"]]]],
+               .mnlfaFormatValue(x[["binaryValues"]][1]), .mnlfaFormatValue(x[["binaryValues"]][2])), "")
+    parts <- c(parts, gettextf("Two-valued moderators are coded 0 for the lower value (the reference group: the baselines refer to it) and 1 for the higher value (%s).",
+                               paste(codes, collapse = "; ")))
+  }
   if (any(classes == "nominal")) {
     references <- vapply(info[classes == "nominal"], function(x)
       gettextf("%1$s: %2$s", spec[["decoded"]][[x[["variable"]]]], x[["levels"]][1]), "")
