@@ -216,7 +216,7 @@ Form
 				allowedColumns:		["scale", "nominal"]
 				title: qsTr("Moderators")
 				name: "moderators"
-				info: qsTr("Variables that can moderate the measurement model. Scale moderators with more than two distinct values are standardized on the analysed cases (effects per standard deviation); with two values they are used as coded. Nominal moderators are dummy coded against their first level. Cases with a missing moderator value are excluded.")
+				info: qsTr("Variables that can moderate the measurement model. Scale moderators with more than two distinct values are standardized on the analysed cases (effects per standard deviation); with two values they are coded 0 for the lower value (the reference group) and 1 for the higher value. Nominal moderators are dummy coded against their first level. Cases with a missing moderator value are excluded.")
 				rowComponentTitle: qsTr("Square   Cubic")
 				rowComponent: RowLayout
 				{

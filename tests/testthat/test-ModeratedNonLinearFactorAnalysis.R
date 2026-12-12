@@ -146,12 +146,12 @@ test_that("Continuous items, Configural and Metric, default SEs: fit table, load
                               moderators     = ~ Age + Male + I(Age^2) + I(Age^3) + Age:Male,
                               standardize    = TRUE,
                               continuous     = items,
-                              loading_mod    = free,
-                              threshold_mod  = free,
-                              resvar_mod     = items,
-                              mean_mod       = list(Factor1 = TRUE, Factor2 = TRUE),
-                              var_mod        = list(Factor1 = TRUE, Factor2 = TRUE),
-                              cor_mod        = TRUE,
+                              loading_moderation   = free,
+                              threshold_moderation = free,
+                              resvar_moderation    = items,
+                              mean_moderation      = list(Factor1 = TRUE, Factor2 = TRUE),
+                              var_moderation       = list(Factor1 = TRUE, Factor2 = TRUE),
+                              cor_moderation       = TRUE,
                               identification = "variance",
                               cov_param      = "fisherz",
                               sparse         = 5)
@@ -516,7 +516,7 @@ test_that("Saved factor scores of an unmoderated model equal lavaan's regression
   items <- paste0("y", 1:4)
   keep  <- setdiff(seq_len(nrow(data)), c(3, 17))
   model <- MoFIA::mofia_model(data[keep, c(items, "Age")], items = items, moderators = "Age", continuous = items,
-                              mean_mod = FALSE, var_mod = FALSE)
+                              mean_moderation = FALSE, var_moderation = FALSE)
   fit   <- MoFIA::mofia(model)
   saved <- jaspSem:::.mnlfaScoreValues(fit, keep, nrow(data))
   expect_true(all(is.na(saved$scores[c(3, 17), ])))
