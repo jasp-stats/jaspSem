@@ -47,8 +47,17 @@ test_that("Chi Square test table results match", {
 
 test_that("Predictor coefficients table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_bet"]]
+  # Propagate the estimate and SE precision through the Wald statistics.
+  for (row in table[["data"]]) {
+    z <- row$est / row$se
+    expect_equal(row$z, z, tolerance = 1e-12)
+    expect_equal(row$pvalue, 2 * pnorm(-abs(z)), tolerance = 1e-12)
+    expect_equal(c(row$ci.lower, row$ci.upper), row$est + qnorm(c(.025, .975)) * row$se,
+                 tolerance = 1e-12)
+  }
   jaspTools::expect_snapshot_table(table, "predictor-coefficients", columns = list(
-    se = list(rtol = 2e-8), ci.lower = list(rtol = 8e-8), pvalue = list(rtol = 4e-8, atol = 0)
+    se = list(rtol = 2e-8), z = list(rtol = 3.1e-8), pvalue = list(rtol = 1.2e-7, atol = 0),
+    ci.lower = list(rtol = 2.4e-7), ci.upper = list(rtol = 2.8e-8)
   ))
 })
 
