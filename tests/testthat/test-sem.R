@@ -1,7 +1,7 @@
 context("Structural Equation Modeling")
 
 options <- jaspTools::analysisOptions("SEM")
-options$models <- list(list(name = "Model1", syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
 options$emulation         <- "lavaan"
 options$estimator         <- "default"
 options$group             <- ""
@@ -57,7 +57,7 @@ test_that("Basic SEM covariance parameter table works", {
 
 # Reliability, AVE, HTMT works
 options <- jaspTools::analysisOptions("SEM")
-options$models <- list(list(name = "Model1", syntax = list(model = "
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "
 # latent variable definitions
   ind60 =~ x1 + x2 + x3
   dem60 =~ y1 + y2 + y3 + y4
@@ -122,7 +122,7 @@ test_that("Average variance extracted table results match", {
 # Latent-only stats (HTMT / AVE / reliability) must not crash on a factor-less regression model
 optionsNoLatent <- jaspTools::analysisOptions("SEM")
 optionsNoLatent$models <- list(list(name = "Model1",
-  syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+  syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
 optionsNoLatent$emulation         <- "lavaan"
 optionsNoLatent$estimator         <- "default"
 optionsNoLatent$group             <- ""
@@ -165,7 +165,7 @@ test_that("Standardization supports nominal multigroup labels", {
   options <- jaspTools::analysisOptions("SEM")
   options$models <- list(list(
     name = "Model 1",
-    syntax = list(model = "f =~ x1 + x2 + x3 + x4", columns = c("x1", "x2", "x3", "x4"))
+    syntax = list(modelOriginal = "f =~ x1 + x2 + x3 + x4", columns = c("x1", "x2", "x3", "x4"))
   ))
   options$emulation <- "lavaan"
   options$estimator <- "default"
@@ -213,7 +213,7 @@ test_that("Standardization includes fixed exogenous covariates", {
   options <- jaspTools::analysisOptions("SEM")
   options$models <- list(list(
     name = "Model 1",
-    syntax = list(model = "y ~ x", columns = c("y", "x"))
+    syntax = list(modelOriginal = "y ~ x", columns = c("y", "x"))
   ))
   options$emulation <- "lavaan"
   options$estimator <- "default"
@@ -244,7 +244,7 @@ options$group                       = "group"
 options$informationMatrix           = "expected"
 options$meanStructure               = TRUE
 options$latentInterceptFixedToZero  = TRUE
-options$modificationIndexLowHidden  = TRUE
+options$modificationIndexHiddenLow  = TRUE
 options$naAction                    = "listwise"
 options$impliedCovariance           = TRUE
 options$mardiasCoefficient          = TRUE
@@ -258,7 +258,7 @@ options$standardizedEstimate        = TRUE
 options$modelTest                   = "satorraBentler"
 options$samplingWeights             = ""
 
-modelDefault <- list(model = "
+modelDefault <- list(modelOriginal = "
 # latent variable definitions
   ind60 =~ x1 + x2 + x3
   dem60 =~ y1 + y2 + y3 + y4
@@ -273,7 +273,7 @@ modelDefault <- list(model = "
   y4 ~~ y8
   y6 ~~ y8
 ", columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))
-modelConstrained <- list(model = "
+modelConstrained <- list(modelOriginal = "
 # latent variable definitions
   ind60 =~ x1 + x2 + x3
   dem60 =~ c(a1,a2)*y1 + c(b1,b2)*y2 + c(c1,c2)*y3 + c(d1,d2)*y4
@@ -288,7 +288,7 @@ modelConstrained <- list(model = "
   y4 ~~ y8
   y6 ~~ y8
 ", columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))
-modelMoreConstrained <- list(model = "
+modelMoreConstrained <- list(modelOriginal = "
 # latent variable definitions
   ind60 =~ x1 + x2 + x3
   dem60 =~ c(a1, a2)*y1 + c(b1, b2)*y2 + c(c1, c2)*y3 + c(d1, d2)*y4
@@ -725,7 +725,7 @@ test_that("1 table results match", {
 
 # bootstrapping works
 options <- jaspTools::analysisOptions("SEM")
-options$models <- list(list(name = "Model1", syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
 options$emulation         <- "lavaan"
 options$estimator         <- "default"
 options$group             <- ""
@@ -804,7 +804,7 @@ options$naAction <- "fiml"
 options$emulation <- "mplus"
 options$group <- ""
 options$dataType <- "varianceCovariance"
-options$models <- list(list(name = "Model1", syntax = list(model = "factor1 =~ V1 + V2 + V3 + V4 + V5 + V6 + V7\n factor2 =~ V8 + V9 + V10 + V11 + V12",
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "factor1 =~ V1 + V2 + V3 + V4 + V5 + V6 + V7\n factor2 =~ V8 + V9 + V10 + V11 + V12",
                                                            columns = c("V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"))))
 set.seed(1)
 dataset <- structure(list(V1 = c(1.321, 0.443, 0.283, 0.379, 0.462, 0.316, 0.392, 0.404, 0.398, 0.313, 0.374, 0.381),
@@ -820,6 +820,9 @@ dataset <- structure(list(V1 = c(1.321, 0.443, 0.283, 0.379, 0.462, 0.316, 0.392
                           V11 = c(0.374, 0.448, 0.359, 0.368, 0.348, 0.404, 0.335, 0.591, 0.608, 0.659, 1.63, 0.64),
                           V12 = c(0.381, 0.486, 0.387, 0.359, 0.37, 0.438, 0.371, 0.556, 0.69, 0.529, 0.64, 1.673)),
                      class = "data.frame", row.names = c("V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"))
+# Keep the covariance rows aligned with the bridge's alphabetical column order.
+columnOrder <- order(names(dataset), method = "radix")
+dataset <- dataset[columnOrder, columnOrder]
 results <- jaspTools::runAnalysis("SEM", dataset, options)
 
 
@@ -862,11 +865,10 @@ options$estimator         <- "default"
 options$group             <- ""
 options$samplingWeights   <- ""
 options$informationMatrix <- "expected"
-options$naAction          <- "default"
 options$modelTest         <- "standard"
 options$models <- list(
-  list(name = "Model1", syntax = list(model = "F =~ x1 + x3 + y1", columns = c("x1", "x3", "y1"))),
-  list(name = "Model2", syntax = list(model = "F =~ y1 + y2 + y3", columns = c("y1", "y2", "y3")))
+  list(name = "Model1", syntax = list(modelOriginal = "F =~ x1 + x3 + y1", columns = c("x1", "x3", "y1"))),
+  list(name = "Model2", syntax = list(modelOriginal = "F =~ y1 + y2 + y3", columns = c("y1", "y2", "y3")))
 )
 
 options <- jaspTools::analysisOptions("SEM")
@@ -877,11 +879,10 @@ options$estimator         <- "default"
 options$group             <- ""
 options$samplingWeights   <- ""
 options$informationMatrix <- "expected"
-options$naAction          <- "default"
 options$modelTest         <- "standard"
 options$models <- list(
-  list(name = "Model1", syntax = list(model = "F =~ x1 + x3 + y1", columns = c("x1", "x3", "y1"))),
-  list(name = "Model2", syntax = list(model = "F =~ y1 + y2 + y3", columns = c("y1", "y2", "y3")))
+  list(name = "Model1", syntax = list(modelOriginal = "F =~ x1 + x3 + y1", columns = c("x1", "x3", "y1"))),
+  list(name = "Model2", syntax = list(modelOriginal = "F =~ y1 + y2 + y3", columns = c("y1", "y2", "y3")))
 )
 
 data <- read.csv(testthat::test_path("poldem_grouped.csv"))
@@ -903,7 +904,7 @@ test_that("Model fit table results match", {
 
 test_that("Fixing mean manifest intercepts works", {
   options <- jaspTools::analysisOptions("SEM")
-  options$models <- list(list(name = "Model1", syntax = list(model = "factor =~ x2 + x3 + y1 + x1", columns = c("x1", "x2", "x3", "y1"))))
+  options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "factor =~ x2 + x3 + y1 + x1", columns = c("x1", "x2", "x3", "y1"))))
   options$emulation         <- "lavaan"
   options$estimator         <- "default"
   options$meanStructure     <- TRUE
@@ -955,7 +956,7 @@ options$equalThreshold <- TRUE
 options$equalResidualCovariance <- TRUE
 options$samplingWeights             = ""
 
-modelDefault <- list(model = "
+modelDefault <- list(modelOriginal = "
   # latent variable definitions
     ind60 =~ x1 + x2 + x3
     dem60 =~ y1 + y2 + y3 + y4
@@ -1138,7 +1139,7 @@ test_that("Residual variances table results match", {
 
 # R-squared is unaffected by bootstrapped standardized estimates
 options <- jaspTools::analysisOptions("SEM")
-options$models <- list(list(name = "Model1", syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
 options$emulation         <- "lavaan"
 options$estimator         <- "default"
 options$group             <- ""
@@ -1196,7 +1197,7 @@ y4 ~~ y8
 y6 ~~ y8
 "
 options$models <- list(list(name = "Model1",
-                            syntax = list(model=model,
+                            syntax = list(modelOriginal = model,
                                           columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
 set.seed(1)
 results <- runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), options)
@@ -1244,7 +1245,7 @@ options$equalIntercept         <- TRUE
 options$equalRegression        <- TRUE
 options$equalLatentCovariance  <- TRUE
 
-modelDefault <- list(model = "
+modelDefault <- list(modelOriginal = "
   ind60 =~ x1 + x2 + x3
   dem60 =~ y1 + y2 + y3 + y4
   dem65 =~ y5 + y6 + y7 + y8
@@ -1350,7 +1351,7 @@ test_that("Negative or missing sampling weights give a validation error", {
   dataset$wNA[c(3, 10)]  <- NA
 
   weightOptions <- jaspTools::analysisOptions("SEM")
-  weightOptions$models <- list(list(name = "Model1", syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+  weightOptions$models <- list(list(name = "Model1", syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
   weightOptions$emulation         <- "lavaan"
   weightOptions$estimator         <- "default"
   weightOptions$group             <- ""
@@ -1379,7 +1380,7 @@ test_that("Negative or missing sampling weights give a validation error", {
 # the Indirect/Total effects tables (lavaan rejected the enriched model, JASP fell back to the plain one)
 effectsOptions <- function(syntax, columns, group = "") {
   options <- jaspTools::analysisOptions("SEM")
-  options$models <- list(list(name = "Model1", syntax = list(model = syntax, columns = columns)))
+  options$models <- list(list(name = "Model1", syntax = list(modelOriginal = syntax, columns = columns)))
   options$emulation         <- "lavaan"
   options$estimator         <- "default"
   options$group             <- group
@@ -1423,6 +1424,18 @@ test_that("Effects work for variable names that are prefixes of each other, mult
   expect_equal(total[["1 x1 → y"]],  lavPath(ref, "m", "x1")  * lavPath(ref, "y", "m") + lavPath(ref, "y", "x1"))
   expect_equal(total[["1 x12 → y"]], lavPath(ref, "m", "x12") * lavPath(ref, "y", "m"))
   expect_equal(total[["1 x2 → y"]],  lavPath(ref, "y", "x2"))
+})
+
+test_that("Indirect effects retain underscores in observed variable names", {
+  data <- effectsData
+  names(data)[names(data) == "x1"] <- "school_score"
+  syntax <- "m ~ school_score + x12\ny ~ m + school_score + x2"
+  options <- effectsOptions(syntax, names(data))
+  results <- jaspTools::runAnalysis("SEM", data, options, makeTests = FALSE)
+  ref <- lavaan::sem(syntax, data)
+
+  indirect <- effectsTable(results, "modelContainer_params_indeff")
+  expect_equal(indirect[["1 school_score → m → y"]], lavPath(ref, "m", "school_score") * lavPath(ref, "y", "m"))
 })
 
 # more than 26 regression paths used to exhaust the letters[1:n] label scheme (NA labels)

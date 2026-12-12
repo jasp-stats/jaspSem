@@ -1459,16 +1459,18 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
         groupvec <- c(groupvec, rep(group, (nrow(pe_indeff) / length(groups))))
 
       path <- list()
+      columnPattern <- "(JaspColumn_[0-9]+|JASPColumn_D[0-9]+_F[0-9]+_[0-9]+)_Encoded"
       for (idx in 1:nrow(pe_indeff)) {
         pathStr <- pe_indeff[idx, "lhs"]
-        matches <- regmatches(pathStr, gregexpr("JaspColumn_[0-9]+_Encoded", pathStr))
-        if (length(matches[[1]]) > 0) {
-          decoded_matches <- sapply(matches[[1]], jaspBase::decodeColNames)
-          regmatches(pathStr, gregexpr("JaspColumn_[0-9]+_Encoded", pathStr)) <- list(decoded_matches)
-        }
-        path[[idx]] <- gsub("_", " \u2192 ", pathStr)
+        positions <- gregexpr(columnPattern, pathStr)
+        parts <- regmatches(pathStr, positions, invert = NA)[[1L]]
+        # regmatches alternates the gaps with encoded columns. Only the gaps contain separators.
+        isColumn <- seq_along(parts) %% 2L == 0L
+        parts[!isColumn] <- gsub("_", " \u2192 ", parts[!isColumn], fixed = TRUE)
         for (group in groups)
-          path[[idx]] <- gsub(paste0(" ", group, " \u2192"), "", path[[idx]])
+          parts[!isColumn] <- gsub(paste0(" ", group, " \u2192"), "", parts[!isColumn], fixed = TRUE)
+        parts[isColumn] <- vapply(parts[isColumn], jaspBase::decodeColNames, character(1L))
+        path[[idx]] <- paste0(parts, collapse = "")
       }
 
       if (options[["group"]] != "")

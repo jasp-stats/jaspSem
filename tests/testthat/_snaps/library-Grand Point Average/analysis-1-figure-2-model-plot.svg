@@ -170,14 +170,14 @@
 <polygon points='390.75,113.25 425.25,113.25 425.25,78.75 390.75,78.75 ' style='stroke-width: 0.75; stroke: none; fill: #EAEAEA;' />
 <polygon points='390.75,113.25 425.25,113.25 425.25,78.75 390.75,78.75 ' style='stroke-width: 0.75; stroke: none; fill: none;' />
 <rect x='390.75' y='78.75' width='34.50' height='34.50' style='stroke-width: 1.46;' />
-<text x='120.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='16.96px' lengthAdjust='spacingAndGlyphs'>jC3</text>
-<text x='216.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='16.96px' lengthAdjust='spacingAndGlyphs'>jC4</text>
-<text x='312.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='16.96px' lengthAdjust='spacingAndGlyphs'>jC5</text>
-<text x='408.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='16.96px' lengthAdjust='spacingAndGlyphs'>jC6</text>
-<text x='504.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='16.96px' lengthAdjust='spacingAndGlyphs'>jC7</text>
-<text x='600.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='16.96px' lengthAdjust='spacingAndGlyphs'>jC8</text>
-<text x='312.00' y='99.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='16.96px' lengthAdjust='spacingAndGlyphs'>jC2</text>
-<text x='408.00' y='99.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='16.96px' lengthAdjust='spacingAndGlyphs'>jC1</text>
+<text x='120.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='18.86px' lengthAdjust='spacingAndGlyphs'>gp1</text>
+<text x='216.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='18.86px' lengthAdjust='spacingAndGlyphs'>gp2</text>
+<text x='312.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='18.86px' lengthAdjust='spacingAndGlyphs'>gp3</text>
+<text x='408.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='18.86px' lengthAdjust='spacingAndGlyphs'>gp4</text>
+<text x='504.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='18.86px' lengthAdjust='spacingAndGlyphs'>gp5</text>
+<text x='600.00' y='483.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='18.86px' lengthAdjust='spacingAndGlyphs'>gp6</text>
+<text x='312.00' y='99.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='18.86px' lengthAdjust='spacingAndGlyphs'>hgh</text>
+<text x='408.00' y='99.89' text-anchor='middle' style='font-size: 11.30px; font-family: sans;' textLength='17.60px' lengthAdjust='spacingAndGlyphs'>sx1</text>
 <text x='312.00' y='294.22' text-anchor='middle' style='font-size: 18.09px; font-family: sans;' textLength='5.02px' lengthAdjust='spacingAndGlyphs'>I</text>
 <text x='408.00' y='294.22' text-anchor='middle' style='font-size: 18.09px; font-family: sans;' textLength='10.06px' lengthAdjust='spacingAndGlyphs'>L</text>
 </g>

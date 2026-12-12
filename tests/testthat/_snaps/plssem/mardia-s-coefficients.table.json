@@ -1,0 +1,64 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "Chisq": 330.8978096739004,
+      "Coefficient": 26.47182477391203,
+      "DF": 286,
+      "Type": "Skewness",
+      "pvalue": 0.03478603450676404,
+      "z": ""
+    },
+    {
+      "Chisq": "",
+      "Coefficient": 134.56719082206715,
+      "DF": "",
+      "Type": "Kurtosis",
+      "pvalue": 0.03083580266171307,
+      "z": -2.159185188794141
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_mardiasTable",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "Type",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "Coefficient",
+        "title": "Coefficient",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "z",
+        "title": "z",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "Chisq",
+        "title": "χ²",
+        "type": "number"
+      },
+      {
+        "name": "DF",
+        "title": "df",
+        "type": "integer"
+      },
+      {
+        "format": "dp:3;p:.001",
+        "name": "pvalue",
+        "title": "p",
+        "type": "pvalue"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Mardia's Coefficients"
+}

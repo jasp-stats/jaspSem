@@ -1,0 +1,73 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "est": 0.5216234848874083,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "ind60"
+    },
+    {
+      "est": 0.946324373734241,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "dem60"
+    },
+    {
+      "est": 0.493625017661149,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "ind60"
+    },
+    {
+      "est": 0.319599163621636,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "ind60"
+    },
+    {
+      "est": 0.9966504857972969,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "dem60"
+    },
+    {
+      "est": 0.31852866168391325,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "ind60"
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_params_total",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "combine": true,
+        "name": "group",
+        "title": "Group",
+        "type": "string"
+      },
+      {
+        "combine": true,
+        "name": "lhs",
+        "title": "Outcome",
+        "type": "string"
+      },
+      {
+        "name": "rhs",
+        "title": "Predictor",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "est",
+        "title": "Estimate",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Total Effects"
+}
