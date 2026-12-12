@@ -108,12 +108,18 @@
   }
 
   # Comparisons: converged fits only.
-  converged <- names(outcomes)[vapply(outcomes, identical, TRUE, "converged")]
-  partners  <- .mnlfaComparisonPartners(lapply(stats::setNames(converged, converged), function(key) {
+  converged  <- names(outcomes)[vapply(outcomes, identical, TRUE, "converged")]
+  candidates <- lapply(stats::setNames(converged, converged), function(key) {
     fit <- fits[[key]][["fit"]]
     list(npar = fit[["npar"]], names = names(fit[["coefficients"]]))
-  }))
+  })
+  partners  <- .mnlfaComparisonPartners(candidates)
   testNotes <- list()
+  nestNotes <- list()           # models that a larger model exists for but none they are nested in: why not compared
+  notNested <- .mnlfaNotNested(candidates, partners)
+  for (key in names(notNested))
+    nestNotes[[key]] <- .mnlfaNotNestedFootnote(.mnlfaModelLabel(key), .mnlfaModelLabel(notNested[[key]][["larger"]]),
+                                                notNested[[key]][["kinds"]])
   for (key in names(partners)) {
     larger <- partners[[key]]
     if (is.na(larger))
@@ -139,6 +145,8 @@
       table$addFootnote(note, colNames = "model", rowNames = key)
     for (note in unique(testNotes[[key]]))
       table$addFootnote(note, colNames = "statistic", rowNames = key)
+    for (note in nestNotes[[key]])
+      table$addFootnote(note, colNames = "comparedWith", rowNames = key)
   }
 
   for (note in .mnlfaFitTableNotes(spec, prepared, anyComparison = any(!is.na(partners)), seChoice))
@@ -182,6 +190,41 @@
     }
   }
   return(partners)
+}
+
+#' Models without a partner that a larger model exists for: why they are not compared
+#'
+#' `candidates` as in `.mnlfaComparisonPartners()`, `partners` its result. For each model without a partner and with a
+#' strictly larger candidate, the smallest such candidate (`larger`; the earliest on ties) and the kinds of parameters
+#' the model has and that candidate lacks (`kinds`, translated; empty when they are not moderation effects). Returns a
+#' named list (model key -> list(larger, kinds)).
+#' @noRd
+.mnlfaNotNested <- function(candidates, partners) {
+  kindOf <- c(lambda1 = gettext("loadings"), beta = gettext("intercepts or thresholds"),
+              omega = gettext("residual variances"), gamma = gettext("factor means"), delta = gettext("factor variances"),
+              zcor1 = gettext("factor correlations"), cov1 = gettext("factor correlations"))
+  out <- list()
+  for (m in names(partners)[is.na(partners)]) {
+    larger <- Filter(function(M) candidates[[M]][["npar"]] > candidates[[m]][["npar"]], names(candidates))
+    if (length(larger) == 0)
+      next
+    npar  <- vapply(larger, function(M) as.numeric(candidates[[M]][["npar"]]), 0)
+    other <- larger[which.min(npar)]
+    extra <- setdiff(candidates[[m]][["names"]], candidates[[other]][["names"]])
+    kinds <- unique(kindOf[sub("\\[.*$", "", extra)])
+    out[[m]] <- list(larger = other, kinds = if (anyNA(kinds)) character(0) else unname(kinds))
+  }
+  return(out)
+}
+
+#' The footnote of a model that is not compared (see `.mnlfaNotNested()`)
+#' @noRd
+.mnlfaNotNestedFootnote <- function(model, larger, kinds) {
+  if (length(kinds) == 0)
+    return(gettextf("%1$s is not compared with %2$s: the models are not nested (%1$s has parameters that %2$s does not have).",
+                    model, larger))
+  return(gettextf("%1$s is not compared with %2$s: the models are not nested, because %1$s moderates parameters that %2$s does not (%3$s).",
+                  model, larger, paste(kinds, collapse = ", ")))
 }
 
 #' The test of one nested pair

@@ -372,7 +372,7 @@ test_that("An analysis saved with jaspSem 0.97.1 (OpenMx) opens and is refitted 
   jaspTools::expect_equal_tables(fitTable(results),
     list(1, 3308.66373021817, 3596.04917760995, "", "", "", 3164.66373021817,
         "Configural", 72, "", 3340.810519209, 3367.58840481369, "",
-        "", 1, 3287.3230038381, 3514.83648302325, "", "", "", 3173.3230038381,
+        "", 2, 1, 3287.3230038381, 3514.83648302325, "", "", "", 3173.3230038381,
         "Metric", 57, "", 3306.65633717143, 3333.97170455955, "", ""))
   jaspTools::expect_equal_tables(parameterTable(results, "invarianceTestMetric", "loadings"),
     list("Baseline", 0.817627218680242, "Factor 1", "y1", 0.690817965810937,
