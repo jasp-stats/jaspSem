@@ -17,6 +17,11 @@ test_that("LatentGrowthCurve results match", {
 
   plotName <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_curveplot"]][["data"]]
   testPlot <- results[["state"]][["figures"]][[plotName]][["obj"]]
+  # The locked SVG used this jitter seed. Newer graphics builds consume
+  # extra draws before rendering. Keep the SVG and its structural check
+  # on the same point positions without changing the model or the data.
+  expect_s3_class(testPlot$layers[[1]]$position, "PositionJitter")
+  testPlot$layers[[1]]$position$seed <- 1753232290L
   jaspTools::expect_equal_plots(testPlot, "analysis-1_figure-1_curve-plot")
 
   snapshotTableNode <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_maintab"]][["collection"]][["modelContainer_maintab_chisqtab"]]
