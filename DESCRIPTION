@@ -1,7 +1,7 @@
 Package: jaspSem
 Type: Package
 Title: SEM Module for JASP
-Version: 0.97.1
+Version: 0.98.0
 Date: 2026-05-13
 Author: JASP Team
 Website: https://github.com/jasp-stats/jaspSem/
@@ -23,9 +23,10 @@ Imports:
   tibble,
   tidyr,
   SEMsens, 
-  mxsem,
-  OpenMx
+  jsonlite,
+  MoFIA
 Remotes:
   jasp-stats/jaspBase,
-  jasp-stats/jaspGraphs
+  jasp-stats/jaspGraphs,
+  hrgodmann/MoFIA@b24bc47e1803033bb3f44fe6e83c5b6f4e5d6402
 
