@@ -109,8 +109,7 @@ options$bootstrapSamples <- 200
 options$bootstrapCiType  <- "percentileBiasCorrected"
 options$naAction         <- "fiml"
 
-set.seed(1)
-results <- jaspTools::runAnalysis("MediationAnalysis", "test.csv", options, makeTests = F)
+results <- withSemBootstrapSeed(1, jaspTools::runAnalysis("MediationAnalysis", "test.csv", options, makeTests = F))
 
 test_that("Direct effects table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_dir"]]
@@ -149,8 +148,7 @@ options$bootstrapCiType  <- "percentile"
 options$ciLevel                <- 0.95
 options$naAction         <- "fiml"
 
-set.seed(1)
-results <- jaspTools::runAnalysis("MediationAnalysis", "test.csv", options, makeTests = F)
+results <- withSemBootstrapSeed(1, jaspTools::runAnalysis("MediationAnalysis", "test.csv", options, makeTests = F))
 
 test_that("Direct effects table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_dir"]]

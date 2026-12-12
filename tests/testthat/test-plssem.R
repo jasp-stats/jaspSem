@@ -15,7 +15,8 @@ options$convergenceCriterion      <- "absoluteDifference"
 options$overallModelFit <- TRUE
 options$setSeed <- TRUE
 options$seed <- 123
-results <- jaspTools::runAnalysis("PLSSEM", testthat::test_path("poldem_grouped.csv"), options, makeTests = F)
+results <- withSemBootstrapSeed(options$seed,
+                               jaspTools::runAnalysis("PLSSEM", testthat::test_path("poldem_grouped.csv"), options, makeTests = F))
 
 test_that("Model Fit table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_fittab"]]
@@ -171,7 +172,8 @@ options$handlingOfFlippedSigns    <- "none"
 options$setSeed <- TRUE
 options$seed <- 123
 
-results <- jaspTools::runAnalysis("PLSSEM", testthat::test_path("poldem_grouped.csv"), options, makeTests = F)
+results <- withSemBootstrapSeed(options$seed,
+                               jaspTools::runAnalysis("PLSSEM", testthat::test_path("poldem_grouped.csv"), options, makeTests = F))
 
 
 test_that("Loadings table results match", {
