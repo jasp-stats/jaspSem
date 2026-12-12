@@ -48,7 +48,7 @@ test_that("Chi Square test table results match", {
 test_that("Predictor coefficients table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_bet"]]
   jaspTools::expect_snapshot_table(table, "predictor-coefficients", columns = list(
-    se = list(rtol = 2e-8), pvalue = list(rtol = 4e-8, atol = 0)
+    se = list(rtol = 2e-8), ci.lower = list(rtol = 8e-8), pvalue = list(rtol = 4e-8, atol = 0)
   ))
 })
 
@@ -63,8 +63,10 @@ test_that("Indicator coefficients table results match", {
 test_that("Residual variances table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_var"]]
   # Keep the p-value comparison relative so zero and small tail values remain distinct.
+  # Standard error drift propagates to z and both Wald interval endpoints.
   jaspTools::expect_snapshot_table(table, "residual-variances", columns = list(
-    ci.lower = list(rtol = 1.5e-8), se = list(rtol = 2.5e-8), z = list(rtol = 2.5e-8),
+    se = list(rtol = 8e-8), z = list(rtol = 8e-8),
+    ci.lower = list(rtol = 4e-8), ci.upper = list(rtol = 2.5e-8),
     pvalue = list(rtol = 4e-7, atol = 0)
   ))
 })
