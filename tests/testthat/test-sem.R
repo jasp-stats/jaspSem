@@ -820,6 +820,9 @@ dataset <- structure(list(V1 = c(1.321, 0.443, 0.283, 0.379, 0.462, 0.316, 0.392
                           V11 = c(0.374, 0.448, 0.359, 0.368, 0.348, 0.404, 0.335, 0.591, 0.608, 0.659, 1.63, 0.64),
                           V12 = c(0.381, 0.486, 0.387, 0.359, 0.37, 0.438, 0.371, 0.556, 0.69, 0.529, 0.64, 1.673)),
                      class = "data.frame", row.names = c("V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"))
+# Keep the covariance rows aligned with the bridge's alphabetical column order.
+columnOrder <- order(names(dataset), method = "radix")
+dataset <- dataset[columnOrder, columnOrder]
 results <- jaspTools::runAnalysis("SEM", dataset, options)
 
 
