@@ -1423,6 +1423,18 @@ test_that("Effects work for variable names that are prefixes of each other, mult
   expect_equal(total[["1 x2 → y"]],  lavPath(ref, "y", "x2"))
 })
 
+test_that("Indirect effects retain underscores in observed variable names", {
+  data <- effectsData
+  names(data)[names(data) == "x1"] <- "school_score"
+  syntax <- "m ~ school_score + x12\ny ~ m + school_score + x2"
+  options <- effectsOptions(syntax, names(data))
+  results <- jaspTools::runAnalysis("SEM", data, options, makeTests = FALSE)
+  ref <- lavaan::sem(syntax, data)
+
+  indirect <- effectsTable(results, "modelContainer_params_indeff")
+  expect_equal(indirect[["1 school_score → m → y"]], lavPath(ref, "m", "school_score") * lavPath(ref, "y", "m"))
+})
+
 # more than 26 regression paths used to exhaust the letters[1:n] label scheme (NA labels)
 manyPredictors <- paste0("p", 1:30)
 manyData <- as.data.frame(matrix(rnorm(300 * 30), 300, 30, dimnames = list(NULL, manyPredictors)))
