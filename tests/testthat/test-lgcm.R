@@ -92,18 +92,35 @@ test_that("Latent covariances table results match", {
   jaspTools::expect_snapshot_table(table, "latent-covariances")
 })
 
+# Treatment coding puts group 1 at indicator zero for both latent intercepts.
+growthData <- read.csv(testthat::test_path("poldem_grouped.csv"))
+growthData$group2 <- as.numeric(growthData$group == 2)
+growthFit <- lavaan::growth("
+  I =~ 1*y1 + 1*y2 + 1*y3 + 1*y4
+  L =~ 0*y1 + 1*y2 + 2*y3 + 3*y4
+  I + L ~ x3 + group2", data = growthData)
+
+checkGrowthFactors <- function(table, standardized) {
+  parameters <- if (standardized) lavaan::standardizedSolution(growthFit) else lavaan::parameterEstimates(growthFit)
+  estimate <- if (standardized) parameters$est.std else parameters$est
+  expect_length(table, 4L)
+  for (i in seq_along(table)) {
+    factor <- c("I", "I", "L", "L")[i]
+    meanRow <- i %% 2L == 1L
+    parameter <- if (meanRow) parameters$op == "~1" else parameters$op == "~~" & parameters$rhs == factor
+    index <- which(parameters$lhs == factor & parameter)
+    expect_length(index, 1L)
+    row <- parameters[index, ]
+    jaspTools::expect_equal_tables(table[i], list(
+      row$ci.lower, row$ci.upper, if (factor == "I") "Intercept" else "Linear slope",
+      estimate[index], if (meanRow) "Mean" else "Variance", row$pvalue, row$se, row$z
+    ))
+  }
+}
+
 test_that("Latent curve table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_partabs"]][["collection"]][["modelContainer_partabs_latcur"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(1.91067166426575, 7.29253585271669, "Intercept", 4.60160375849122,
-                                      "Mean", 0.000803406635452308, 1.37294976614428, 3.35161844370616,
-                                      2.23084848964563, 7.43262609819151, "Intercept", 4.83173729391857,
-                                      "Variance", 0.000271502073965424, 1.32700846790472, 3.6410749522553,
-                                      -1.31843387751812, 0.254743186892948, "Linear slope", -0.531845345312584,
-                                      "Mean", 0.185100357300383, 0.401328054193874, -1.32521347499834,
-                                      -0.279812019736802, 0.58560544257759, "Linear slope", 0.152896711420394,
-                                      "Variance", 0.488592554701348, 0.220773817565194, 0.69254911251079
-                                 ))
+  checkGrowthFactors(table, standardized = FALSE)
 })
 
 test_that("Regressions table results match", {
@@ -238,15 +255,7 @@ test_that("Latent covariances table results match", {
 
 test_that("Latent curve table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_partabs"]][["collection"]][["modelContainer_partabs_latcur"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(0.689567552015991, 3.32433715024733, "Intercept", 2.00695235113166,
-                                      "Mean", 0.0028276259429858, 0.672147452456796, 2.98588106492996,
-                                      0.783158280188574, 1.05502577241312, "Intercept", 0.919092026300845,
-                                      "Variance", 0, 0.0693552265166601, 13.2519504651905, -3.31263568354905,
-                                      0.945322073452253, "Linear slope", -1.1836568050484, "Mean",
-                                      0.275850195795035, 1.08623367331939, -1.08968892616935, 0.168252475473949,
-                                      1.34638609981018, "Linear slope", 0.757319287642065, "Variance",
-                                      0.0117428340916275, 0.30054981459588, 2.51977958682276))
+  checkGrowthFactors(table, standardized = TRUE)
 })
 
 test_that("Regressions table results match", {

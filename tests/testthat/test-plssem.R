@@ -232,7 +232,10 @@ options$mardiasCoefficient            <- TRUE
 options$reliabilityMeasures           <- TRUE
 options$setSeed <- TRUE
 options$seed <- 123
-results <- jaspTools::runAnalysis("PLSSEM", cSEM::satisfaction, options, makeTests = F)
+# The cSEM example uses metric indicators. Integer-only responses are inferred
+# as ordinal by the bridge. A common shift preserves their centered values.
+satisfaction <- as.data.frame(cSEM::satisfaction) + 0.5
+results <- jaspTools::runAnalysis("PLSSEM", satisfaction, options, makeTests = FALSE)
 
 test_that("Additional Fit Measures table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_addfit"]][["data"]]

@@ -66,7 +66,8 @@ SEMInternal <- function(jaspResults, dataset, options, ...) {
 }
 
 .semReadData <- function(dataset, options) {
-  if (!is.null(dataset)) return(dataset)
+  # Native syntax can preload the row count before resolving the model columns.
+  if (!is.null(dataset) && ncol(dataset) > 0L) return(dataset)
 
   if (options[["dataType"]] == "raw") {
     variablesToRead <- if (options[["group"]] == "") character() else options[["group"]]
@@ -292,7 +293,8 @@ checkLavaanModel <- function(model, availableVars) {
     if (nrow(syntaxTable[syntaxTable$op == ":=",]) == 0) {
       regressions <- syntaxTable[syntaxTable$op == "~",]
       if (nrow(regressions) > 0) {
-        syntax <- .semEffectsSyntax(originalSyntax, syntaxTable, regressions, dataset, options)
+        syntax <- .semEffectsSyntax(originalSyntax, syntaxTable, regressions, dataset, options,
+                                    lavOptions[["group.partial"]])
       }
     }
 
@@ -551,7 +553,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   }
 }
 
-.semEffectsSyntax <- function(originalSyntax, syntaxTable, regressions, dataset, options) {
+.semEffectsSyntax <- function(originalSyntax, syntaxTable, regressions, dataset, options, groupPartial = character()) {
 
   # unlimited, always-unique base labels (a plain letters[1:n] scheme runs out at 26 paths and
   # yields NA labels beyond that); shared by the grouped and ungrouped case
@@ -562,15 +564,18 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
     groupLevels <- length(groups)
     regressions <- regressions[1:(nrow(regressions) / groupLevels),]
     baseLabels <- .semEffectLabels(nrow(regressions), syntaxTable[, "label"], groupLevels)
-    # one label per path and group (used in the := definitions) ...
+    # Distinct explicit labels override lavaan's group.equal. Share the label
+    # across groups except on paths explicitly released by group.partial.
+    paths <- paste0(regressions$lhs, "~", regressions$rhs)
+    shared <- isTRUE(options[["equalRegression"]]) & !paths %in% gsub("[[:space:]]", "", groupPartial)
     regressionsPerGroup <- lapply(seq_len(groupLevels), function(group) {
       regressionsGroup <- regressions
-      regressionsGroup[, "label"] <- paste(baseLabels, group, sep = "_")
+      regressionsGroup[, "label"] <- paste(baseLabels, ifelse(shared, 1L, group), sep = "_")
       regressionsGroup
     })
-    # ... and a c(label_1, label_2, ...) vector per path (used in the model syntax)
-    regressions[, "label"] <- vapply(baseLabels, .create_group_vector, character(1), n = groupLevels,
-                                     USE.NAMES = FALSE)
+    # Use the same labels in the regression syntax and the derived effects.
+    groupLabels <- do.call(cbind, lapply(regressionsPerGroup, `[[`, "label"))
+    regressions[, "label"] <- paste0("c(", apply(groupLabels, 1L, paste, collapse = ", "), ")")
   }
 
   # add labels to syntax
@@ -2966,14 +2971,6 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
       plt[[level_names[i]]]$plotObject <- pp[[i]]
     }
   }
-}
-
-
-.create_group_vector <- function(label, n) {
-  groups <- paste(label, 1:n, sep = "_")
-  groups <- paste0(groups, collapse = ", ")
-  groups <- paste0("c(", groups, ")")
-  return(groups)
 }
 
 
