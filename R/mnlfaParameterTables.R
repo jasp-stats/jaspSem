@@ -362,7 +362,8 @@
 
   rows <- if (length(out) == 0) .mnlfaEmptyParameterRows() else
     do.call(rbind, lapply(out, as.data.frame, stringsAsFactors = FALSE))
-  known <- c("lambda0", "lambda1", "nu0", "tau", "beta", "omega0", "omega", "gamma", "delta", "r0", "r1")
+  # psi (the variance of the residual factor of a residual correlation) is reported in the residual-correlation table
+  known <- c("lambda0", "lambda1", "nu0", "tau", "beta", "omega0", "omega", "gamma", "delta", "r0", "r1", "psi")
   list(rows = rows, categoryNotes = categoryNotes, unknownBlocks = unique(setdiff(par[["block"]], known)),
        hasThresholds = any(rows[["kind"]] == "threshold"), hasIntercepts = any(rows[["table"]] == "intercepts" &
                                                                                  rows[["kind"]] == "baseline"))

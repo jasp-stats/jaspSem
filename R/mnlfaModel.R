@@ -130,16 +130,16 @@
       k <- which(vapply(items, function(i) length(onF(i)) != 1, TRUE))[1]
       gettextf("Residual correlation: both indicators must load on one factor only; '%s' loads on more than one factor.", shown[k])
     },
-    different_factors = gettextf("Residual correlation: both indicators must belong to the same factor ('%1$s' is in %2$s, '%3$s' in %4$s).",
+    different_factors = gettextf("Residual correlation: both indicators must belong to the same factor ('%1$s' is in '%2$s', '%3$s' in '%4$s').",
                                  shown[1], title(items[1]), shown[2], title(items[2])),
     too_few_pure_anchors = {
       f <- onF(items[1])
-      gettextf("Residual correlation of '%1$s' and '%2$s': factor %3$s needs at least two further indicators that load only on it (it has %4$d). The residual correlation is fitted only under this condition, which guarantees that it is identified.",
+      gettextf("Residual correlation of '%1$s' and '%2$s': '%3$s' needs at least two further indicators that load only on it (it has %4$d). The residual correlation is fitted only under this condition, which guarantees that it is identified.",
                shown[1], shown[2], title(items[1]), if (length(f) == 1) length(pure(f[[1]])) else 0L)
     },
-    quartet_not_observed = gettextf("Residual correlation of '%1$s' and '%2$s': no case answers both of them and two further indicators of factor %3$s, so it cannot be estimated from these data.",
+    quartet_not_observed = gettextf("Residual correlation of '%1$s' and '%2$s': no case answers both of them and two further indicators of '%3$s', so it cannot be estimated from these data.",
                                     shown[1], shown[2], title(items[1])),
-    few_quartet_observations = gettextf("Residual correlation of '%1$s' and '%2$s': only %3$s cases answer both of them and two further indicators of factor %4$s, so it is poorly determined by these data.",
+    few_quartet_observations = gettextf("Residual correlation of '%1$s' and '%2$s': only %3$s cases answer both of them and two further indicators of '%4$s', so it is poorly determined by these data.",
                                         shown[1], shown[2], if (is.null(condition[["n"]])) "?" else condition[["n"]], title(items[1])),
     gettextf("Residual correlation: MoFIA reported: %s", conditionMessage(condition)))
 }
