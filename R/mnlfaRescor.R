@@ -18,9 +18,10 @@
 # MNLFA with MoFIA: the residual correlation of a pair of categorical indicators (MoFIA's `rescor`). It is part of every
 # model's definition and reported as its estimate only (no standard error, test or interval; MoFIA's mofia_rescor()).
 
-#' The residual-correlation table: one row per enabled model
+#' The residual-correlation table: one row per enabled model and residual correlation
 #'
-#' Shown only when a pair is defined (`spec$rescor`). The estimate is MoFIA's `fit$rescor$rho`, shown for every model
+#' Shown only when a pair is defined (`spec$rescor`). The estimates come from MoFIA's public `mofia_rescor()`, one row per
+#' residual correlation of the fit (so several pairs would need no change here), shown for every model
 #' that has estimates; footnotes: at the bound (verified or not), poorly determined (internal SE > .10), and why a model
 #' has no estimate. Rebuilt from the cached fits; never fits.
 #' @noRd
@@ -42,36 +43,42 @@
   table$addColumnInfo(name = "sign",       title = gettext("Sign"),       type = "string")
   table$addColumnInfo(name = "rho",        title = gettext("Estimate"),   type = "number")
 
-  items      <- unname(spec[["decoded"]][spec[["rescor"]][["items"]]])
-  indicators <- paste(items, collapse = " – ")
-  sign       <- if (spec[["rescor"]][["sign"]] < 0) gettext("Negative") else gettext("Positive")
-  notes      <- .mnlfaRescorNotes()
+  decode <- function(item) if (item %in% names(spec[["decoded"]])) unname(spec[["decoded"]][[item]]) else item
+  pairLabel <- function(items) paste(vapply(items, decode, ""), collapse = " \u2013 ")
+  signLabel <- function(sign) if (sign < 0) gettext("Negative") else gettext("Positive")
+  notes     <- .mnlfaRescorNotes()
 
   for (key in names(models)) {
     label   <- .mnlfaModelLabel(key)
-    row     <- list(model = label, indicators = indicators, sign = sign, rho = NA_real_)
-    rowNote <- character(0)
     fit     <- if (!is.null(fits[[key]])) fits[[key]][["fit"]]
     outcome <- if (!is.null(fits[[key]])) .mnlfaFitOutcome(fits[[key]], label, spec[["decoded"]])
-    if (length(models[[key]][["errors"]]) > 0 || is.null(fit) || !isTRUE(outcome[["estimates"]]) ||
-        is.null(fit[["rescor"]])) {
-      rowNote <- notes[["none"]]
-    } else {
-      rc         <- fit[["rescor"]]
-      row[["rho"]] <- rc[["rho"]]
-      status     <- as.character(rc[["status"]])
+    # One row per pair, from MoFIA's public mofia_rescor() (one row per residual correlation of the fit)
+    pairs   <- if (length(models[[key]][["errors"]]) == 0 && !is.null(fit) && isTRUE(outcome[["estimates"]]) &&
+                   !is.null(fit[["model"]][["rescor"]]))
+      tryCatch(MoFIA::mofia_rescor(fit), error = function(e) NULL)
+    if (is.null(pairs) || nrow(pairs) == 0) {
+      table$addRows(list(model = label, indicators = pairLabel(spec[["rescor"]][["items"]]),
+                         sign = signLabel(spec[["rescor"]][["sign"]]), rho = NA_real_), rowNames = key)
+      table$addFootnote(notes[["none"]], colNames = "rho", rowNames = key)
+      next
+    }
+    for (k in seq_len(nrow(pairs))) {
+      rowName <- if (k == 1) key else paste0(key, "_pair", k)
+      status  <- as.character(pairs[["status"]][k])
+      rowNote <- character(0)
       if (identical(status, "boundary"))
         rowNote <- c(rowNote, notes[["boundary"]])
       else if (identical(status, "boundary_unverified"))
         rowNote <- c(rowNote, notes[["boundaryUnverified"]])
-      if (isTRUE(rc[["poorly_determined"]]) && !identical(status, "boundary"))
+      if (isTRUE(pairs[["poorly_determined"]][k]) && !identical(status, "boundary"))
         rowNote <- c(rowNote, notes[["poorlyDetermined"]])
       if (!identical(outcome[["outcome"]], "converged"))
         rowNote <- c(rowNote, notes[["notConverged"]])
+      table$addRows(list(model = if (k == 1) label else "", indicators = pairLabel(c(pairs[["item1"]][k], pairs[["item2"]][k])),
+                         sign = signLabel(pairs[["sign"]][k]), rho = pairs[["rho"]][k]), rowNames = rowName)
+      for (note in rowNote)
+        table$addFootnote(note, colNames = "rho", rowNames = rowName)
     }
-    table$addRows(row, rowNames = key)
-    for (note in rowNote)
-      table$addFootnote(note, colNames = "rho", rowNames = key)
   }
   table$addFootnote(notes[["general"]])
   return()

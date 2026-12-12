@@ -47,6 +47,9 @@ Form
 	property bool	hasScaleIndicators:	factors.countVariables > 0 && factors.factorsItems.some(function(item) {
 		return item && item.columnsTypes && item.columnsTypes.indexOf("scale") !== -1;
 	})
+	property bool	hasOrdinalIndicators:	factors.countVariables > 0 && factors.factorsItems.some(function(item) {
+		return item && item.columnsTypes && item.columnsTypes.indexOf("ordinal") !== -1;
+	})
 
 	function rememberRow(key, value, preset)
 	{
@@ -404,10 +407,14 @@ Form
 						implicitWidth: modThirdLayer.width - 2
 						addItemManually: false
 						headerLabels: [qsTr("Include")]
-						// Categorical indicators have no residual-variance rows.
+						// Indicator rows come from the factors form (a live source; categorical indicators have no residual-variance
+						// rows). Factor rows come from the factor titles through `values`, which is re-evaluated when a factor is
+						// added or removed; a `source: {values: ...}` object was read only when the tab was created, so a factor added
+						// later had no variance and mean rows and the models were refused.
 						source: modThirdLayer.moderationTypeValue == "indicators" ?
-							{name: factors.name, use: rowValue == "residualVariances" ? "type=scale" : ""} :
-							(rowValue == "covariances" ? {values: factorPairRow(factors.factorsTitles)} : {values: factors.factorsTitles})
+							[{name: factors.name, use: rowValue == "residualVariances" ? "type=scale" : ""}] : []
+						values: modThirdLayer.moderationTypeValue == "indicators" ? [] :
+							(rowValue == "covariances" ? factorPairRow(factors.factorsTitles) : factors.factorsTitles)
 						rowComponent: RowLayout
 						{
 							Text { text: rowLabel ; Layout.preferredWidth: 200*jaspTheme.uiScale }
@@ -544,9 +551,16 @@ Form
 		{
 			info: qsTr("A residual correlation between two categorical indicators of the same factor, added to every model. It is part of the model definition, not a hypothesis that is tested; candidates can come from the residuals of 'Check model fit per group'. It is estimated on the latent-response scale, conditional on the factors and moderators, and is reported without standard error, test or interval. Each model takes about 5 to 8 times as long to fit.")
 
+			Text
+			{
+				visible:	!hasOrdinalIndicators
+				text:		qsTr("Available for categorical (ordinal) indicators only; no indicator is ordinal.")
+			}
+
 			DropDown
 			{
 				name:			"residualCorrelationIndicator1"
+				enabled:		hasOrdinalIndicators
 				label:			qsTr("Indicator 1")
 				source:			[{ name: factors.name, use: "type=ordinal" }]
 				addEmptyValue:	true
@@ -556,6 +570,7 @@ Form
 			DropDown
 			{
 				name:			"residualCorrelationIndicator2"
+				enabled:		hasOrdinalIndicators
 				label:			qsTr("Indicator 2")
 				source:			[{ name: factors.name, use: "type=ordinal" }]
 				addEmptyValue:	true
@@ -602,9 +617,7 @@ Form
 			// Read the types from the per-factor lists. The FactorsForm's own columnsTypes is not set while
 			// a saved analysis is initialized (FactorsFormBase::termsChangedHandler returns early), which left
 			// the control disabled after reopening a file with ordinal indicators.
-			enabled: factors.countVariables > 0 && factors.factorsItems.some(function(item) {
-				return item && item.columnsTypes && item.columnsTypes.indexOf("ordinal") !== -1;
-			})
+			enabled: hasOrdinalIndicators
 			info: qsTr("Link function for ordinal and binary indicators: logit (default) or probit. Available only when an ordinal indicator is assigned.")
 		}
 

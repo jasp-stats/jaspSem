@@ -610,3 +610,101 @@ test_that("A residual variance at 0 in the reference group: verified boundary, l
   expect_true(any(grepl("is 0 at the maximum", notes, fixed = TRUE)))
   expect_true(any(grepl("g: 1 = 0 (reference group), 2 = 1", notes, fixed = TRUE)))
 })
+
+
+rescorOptions <- function(item1 = "o1", item2 = "o2", sign = "positive", ...) {
+  mnlfaOptions(factors = list(mnlfaFactor(1, paste0("o", 1:5), type = "ordinal")), moderators = list(mnlfaModerator("Age")),
+               moderatorTypes = "scale", models = "invarianceTestScalar", residualCorrelationIndicator1 = item1,
+               residualCorrelationIndicator2 = item2, residualCorrelationSign = sign, ...)
+}
+rescorTable <- function(results) results[["results"]][["mofiaRescorTable"]]
+
+test_that("A residual correlation adds one parameter and is reported as its estimate only", {
+  results <- runMnlfa(ordinalData(), rescorOptions(parameterEstimatesFactorVariance = TRUE,
+                                                   parameterEstimatesFactorMeans = TRUE, showSyntax = TRUE))
+  expect_identical(results[["status"]], "complete")
+  expect_identical(fitTable(results)[[1]][["npar"]], 22L)                  # 21 without the pair, plus its variance
+  table <- rescorTable(results)
+  expect_length(table[["data"]], 1)
+  expect_identical(table[["data"]][[1]][["indicators"]], "o1 – o2")
+  expect_identical(table[["data"]][[1]][["sign"]], "Positive")
+  expect_equal(table[["data"]][[1]][["rho"]], 0.1259, tolerance = 1e-3)
+  notes <- vapply(table[["footnotes"]], `[[`, "", "text")
+  expect_true(any(grepl("Poorly determined by these data", notes, fixed = TRUE)))
+  expect_true(any(grepl("not a hypothesis the model tests", notes, fixed = TRUE)))
+  # the residual factor is not shown as a factor
+  for (type in c("factorVariances", "factorMeans")) {
+    rows <- parameterTable(results, "invarianceTestScalar", type)
+    expect_false(any(grepl("rc1", unlist(rows), fixed = TRUE)))
+  }
+  syntax <- results[["results"]][["mofiaSyntaxContainer"]][["collection"]]
+  expect_true(any(vapply(syntax, function(x) isTRUE(grepl("rescor = list(items = c(\"o1\", \"o2\"), sign = 1)", x[["text"]], fixed = TRUE)), TRUE)))
+})
+
+test_that("An incomplete pair is ignored with a note; the same indicator twice is refused", {
+  results <- runMnlfa(ordinalData(), rescorOptions(item2 = ""))
+  expect_identical(fitTable(results)[[1]][["npar"]], 21L)
+  expect_null(rescorTable(results))
+  texts <- vapply(results[["results"]][["mofiaContainer"]][["collection"]], function(x) if (is.null(x[["text"]])) "" else x[["text"]], "")
+  expect_true(any(grepl("choose a second indicator", texts, fixed = TRUE)))
+
+  results <- runMnlfa(ordinalData(), rescorOptions(item2 = "o1"))
+  texts <- vapply(results[["results"]][["mofiaContainer"]][["collection"]], function(x) if (is.null(x[["text"]])) "" else x[["text"]], "")
+  expect_true(any(grepl("choose two different indicators", texts, fixed = TRUE)))
+})
+
+test_that("With exactly one model at the bound, the comparison uses the 2010 scaled test (T18)", {
+  fake <- function(bound) function(fit0, fit1, scaled = TRUE, information = "default", sb2010 = FALSE) {
+    r01 <- data.frame(test = "Satorra-Bentler (2001)", LR = 4.5, df = 4L, c0 = 1, c1 = 1.1, cd = 1.3, statistic = 3.46,
+                      p_value = 0.48, psi_at_bound = bound)
+    if (!sb2010) return(r01)
+    rbind(r01, data.frame(test = "Satorra-Bentler (2010)", LR = 4.5, df = 4L, c0 = 1, c1 = 1.05, cd = 1.2,
+                          statistic = 3.75, p_value = 0.44, psi_at_bound = bound))
+  }
+  select <- function(bound, se = "robustHuberWhite")
+    jaspSem:::.mnlfaSelectTest(list(npar = 22), list(npar = 26), se, lrt = fake(bound))
+  expect_identical(select("none")[["branch"]], "SB2001")
+  expect_identical(select("fit0")[["branch"]], "SB2010")
+  expect_identical(select("fit1")[["branch"]], "SB2010")
+  expect_identical(select("both")[["branch"]], "SB2001")
+  notes <- jaspSem:::.mnlfaTestFootnotes(select("fit0"), "Scalar", "Metric", FALSE)
+  expect_true(any(grepl("in Scalar the residual correlation is at its bound", notes, fixed = TRUE)))
+  notes <- jaspSem:::.mnlfaTestFootnotes(select("both"), "Scalar", "Metric", FALSE)
+  expect_true(any(grepl("In both models the residual correlation is at its bound", notes, fixed = TRUE)))
+  lr <- jaspSem:::.mnlfaSelectTest(list(npar = 22), list(npar = 26), "standard", lrt = function(fit0, fit1, scaled, ...)
+    data.frame(test = "LR", statistic = 4.5, df = 4L, p_value = 0.34, psi_at_bound = "fit1"))
+  expect_identical(lr[["branch"]], "LR")
+  expect_true(any(grepl("In Metric the residual correlation is at its bound",
+                        jaspSem:::.mnlfaTestFootnotes(lr, "Scalar", "Metric", FALSE), fixed = TRUE)))
+})
+
+test_that("The residual-correlation options are read structurally; older files have none", {
+  read <- function(...) jaspSem:::.mnlfaReadResidualCorrelation(list(...), c("a", "b", "c"), c("a", "b"),
+                                                                 c(a = "A", b = "B", c = "C"))
+  expect_null(read()[["rescor"]])                                        # options missing (older files)
+  expect_identical(read(residualCorrelationIndicator1 = "a", residualCorrelationIndicator2 = "B")[["rescor"]],
+                   list(items = c("a", "b"), sign = 1))                  # encoded or display names
+  expect_identical(read(residualCorrelationIndicator1 = "a", residualCorrelationIndicator2 = "b",
+                        residualCorrelationSign = "negative")[["rescor"]][["sign"]], -1)
+  expect_match(read(residualCorrelationIndicator1 = "a", residualCorrelationIndicator2 = "c")[["errors"]],
+               "not a categorical")
+  expect_match(read(residualCorrelationIndicator1 = "a", residualCorrelationIndicator2 = "x")[["errors"]],
+               "not an indicator")
+})
+
+test_that("Check model fit per group: a group with no more cases than indicators is not fitted", {
+  # Age split into up to 100 groups (fewer because of ties): most have no more cases than the 5 indicators
+  options <- mnlfaOptions(factors = list(mnlfaFactor(1, paste0("o", 1:5), type = "ordinal")),
+                          moderators = list(mnlfaModerator("Age")), moderatorTypes = "scale",
+                          models = "invarianceTestScalar", checkModelFitPerGroup = TRUE,
+                          splitContinuousVariablesIntoGroups = 100)
+  results <- runMnlfa(ordinalData(), options)
+  groups  <- results[["results"]][["groupContainer"]][["collection"]]
+  notes   <- vapply(groups[["groupContainer_checkModelFitPerGroupTable"]][["footnotes"]], `[[`, "", "text")
+  expect_true(any(grepl("not more than its 5 indicators; it is not fitted", notes, fixed = TRUE)))
+  # only groups with more cases than indicators are fitted and ranked
+  fitted <- Filter(function(row) row[["N"]] > 5, groups[["groupContainer_checkModelFitPerGroupTable"]][["data"]])
+  ranked <- unique(vapply(groups[["groupContainer_largestResidualTable"]][["data"]], `[[`, "", "model"))
+  expect_true(all(ranked %in% vapply(fitted, `[[`, "", "model")))
+  expect_true(length(fitted) < length(groups[["groupContainer_checkModelFitPerGroupTable"]][["data"]]))
+})
