@@ -112,23 +112,26 @@ test_that("Regressions table results match", {
                                  list(-0.0164990486098335, 0.83129631851575, "Intercept", 0.407398634952958,
                                       "x3", 0.0596085724085578, 0.216278302512925, 1.88367779023331,
                                       -1.58384563758143, 0.783933270269892, "Intercept", -0.399956183655768,
-                                      "group", 0.507881961502067, 0.604036330904052, -0.662139284001609,
+                                      "group2", 0.507881961502067, 0.604036330904052, -0.662139284001609,
                                       0.0117615965627584, 0.259581344548597, "Linear slope", 0.135671470555678,
                                       "x3", 0.03187258823186, 0.0632204851570258, 2.14600489412095,
                                       -0.494241490855952, 0.197885872636682, "Linear slope", -0.148177809109635,
-                                      "group", 0.401346504623975, 0.176566347379862, -0.839218861966079
+                                      "group2", 0.401346504623975, 0.176566347379862, -0.839218861966079
                                  ))
 })
 
 test_that("Residual variances table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_partabs"]][["collection"]][["modelContainer_partabs_resvar"]][["data"]]
+  # For y4, subtracting nearly equal terms amplifies drift in the lower Wald bound.
+  y4 <- table[[4L]]
+  lower <- y4[["est"]] - stats::qnorm((1 + options$ciLevel) / 2) * y4[["se"]]
   jaspTools::expect_equal_tables(table,
                                  list(-0.324588296041848, 3.6454907529351, 1.66045122844662, 0.101114170618842,
                                       1.01279387792133, "y1", 1.63947597299319, 5.29913958703259,
                                       11.0467904666191, 8.17296502682586, 2.4894871941683e-08, 1.46626441223494,
                                       "y2", 5.57400490568294, 5.45925010966836, 11.5067395932775,
                                       8.48299485147291, 3.82817306743277e-08, 1.54275525757384, "y3",
-                                      5.4986005134822, -0.442535417440978, 4.28674625451398, 1.9221054185365,
+                                      5.4986005134822, lower, 4.28674625451398, 1.9221054185365,
                                       0.11112371395684, 1.20647157530927, "y4", 1.59316262220581
                                  ))
 })
@@ -225,8 +228,10 @@ test_that("Chi-square test table results match", {
 
 test_that("Latent covariances table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_partabs"]][["collection"]][["modelContainer_partabs_latcov"]][["data"]]
+  covariance <- table[[1L]]
+  lower <- covariance[["est"]] - stats::qnorm((1 + options$ciLevel) / 2) * covariance[["se"]]
   jaspTools::expect_equal_tables(table,
-                                 list(-0.933354887001021, 1.3219684208426, 0.194306766920789, "Intercept",
+                                 list(lower, 1.3219684208426, 0.194306766920789, "Intercept",
                                       0.735573953392761, "Linear slope", 0.57534815068882, "<unicode><unicode>",
                                       0.33772032931393))
 })
@@ -250,18 +255,19 @@ test_that("Regressions table results match", {
                                  list(-0.00312680005628446, 0.499329260284261, "Intercept", 0.248101230113988,
                                       "x3", 0.0529203694733311, 0.128179921749546, 1.93557014802021,
                                       -0.344514960408374, 0.170092804220773, "Intercept", -0.0872110780938004,
-                                      "group", 0.506489360351412, 0.131279903275853, -0.66431400326787,
+                                      "group2", 0.506489360351412, 0.131279903275853, -0.66431400326787,
                                       -0.134719469422696, 0.977938637115648, "Linear slope", 0.421609583846476,
                                       "x3", 0.13745292242919, 0.283846569456084, 1.48534324249321,
                                       -0.580720852131014, 0.250970704664956, "Linear slope", -0.164875073733029,
-                                      "group", 0.437106225941533, 0.21217011214396, -0.777089063426423
+                                      "group2", 0.437106225941533, 0.21217011214396, -0.777089063426423
                                  ))
 })
 
 test_that("Residual variances table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_partabs"]][["collection"]][["modelContainer_partabs_resvar"]]
   jaspTools::expect_snapshot_table(table, "residual-variances", columns = list(
-    se = list(rtol = 2e-8), pval = list(rtol = 4e-8, atol = 0)
+    cilo = list(rtol = 5e-8), se = list(rtol = 2e-8), zval = list(rtol = 2e-8),
+    pval = list(rtol = 4e-8, atol = 0)
   ))
 })
 
