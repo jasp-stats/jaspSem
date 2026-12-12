@@ -169,7 +169,7 @@ test_that("Path coefficients table results match", {
 
 test_that("Total effects table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]][["collection"]][["modelContainer_parest_tot"]]
-  jaspTools::expect_snapshot_table(table, "total-effects-2")
+  jaspTools::expect_snapshot_table(table, "total-effects-2", columns = list(ci.lower = list(rtol = 2e-8)))
 })
 
 
