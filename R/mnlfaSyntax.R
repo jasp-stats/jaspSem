@@ -129,10 +129,10 @@
              sprintf("  loadings = list(%s),", paste(loadings, collapse = ", ")),
              sprintf("  moderators = %s,", formula),
              sprintf("  standardize = TRUE, continuous = %s,", .mnlfaChr(dec(spec[["continuous"]]))),
-             sprintf("  loading_mod = %s,", .mnlfaItemModerationText(spec, prepared, m, "loadings")),
-             sprintf("  threshold_mod = %s,", .mnlfaItemModerationText(spec, prepared, m, "intercepts")),
-             sprintf("  resvar_mod = %s,", .mnlfaChr(dec(m[["residualVariances"]]))),
-             sprintf("  mean_mod = %s, var_mod = %s, cor_mod = %s,", .mnlfaFactorList(m[["means"]]),
+             sprintf("  loading_moderation = %s,", .mnlfaItemModerationText(spec, prepared, m, "loadings")),
+             sprintf("  threshold_moderation = %s,", .mnlfaItemModerationText(spec, prepared, m, "intercepts")),
+             sprintf("  resvar_moderation = %s,", .mnlfaChr(dec(m[["residualVariances"]]))),
+             sprintf("  mean_moderation = %s, var_moderation = %s, cor_moderation = %s,", .mnlfaFactorList(m[["means"]]),
                      .mnlfaFactorList(m[["variances"]]), if (corMod) "TRUE" else "FALSE"),
              "  identification = \"variance\", cov_param = \"fisherz\", sparse = 5)")
   if (fit) {

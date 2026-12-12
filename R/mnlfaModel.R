@@ -19,8 +19,8 @@
 
 #' The exact argument list of mofia_model() for one enabled model
 #'
-#' All six moderation arguments are always explicit (MoFIA's defaults for mean_mod and var_mod
-#' are TRUE). Names are the internal (encoded) column names.
+#' All six moderation arguments are always explicit (MoFIA's defaults for mean_moderation and
+#' var_moderation are TRUE). Names are the internal (encoded) column names.
 #' @noRd
 .mnlfaModelArgs <- function(spec, prepared, model) {
   m <- spec[["models"]][[model]]
@@ -30,21 +30,21 @@
     return(stats::setNames(as.list(rep(TRUE, length(factors))), factors))
   }
   list(
-    data           = prepared[["data"]],
-    items          = spec[["indicators"]],
-    loadings       = stats::setNames(lapply(spec[["factors"]], `[[`, "indicators"), spec[["factorNames"]]),
-    moderators     = prepared[["formula"]],
-    standardize    = TRUE,
-    continuous     = spec[["continuous"]],
-    loading_mod    = .mnlfaItemModeration(m, "loadings",   .mnlfaPreparedDesign(prepared)),
-    threshold_mod  = .mnlfaItemModeration(m, "intercepts", .mnlfaPreparedDesign(prepared)),
-    resvar_mod     = m[["residualVariances"]],
-    mean_mod       = factorList(m[["means"]]),
-    var_mod        = factorList(m[["variances"]]),
-    cor_mod        = length(spec[["factors"]]) == 2 && isTRUE(m[["covariances"]]),
-    identification = "variance",
-    cov_param      = "fisherz",
-    sparse         = 5
+    data                 = prepared[["data"]],
+    items                = spec[["indicators"]],
+    loadings             = stats::setNames(lapply(spec[["factors"]], `[[`, "indicators"), spec[["factorNames"]]),
+    moderators           = prepared[["formula"]],
+    standardize          = TRUE,
+    continuous           = spec[["continuous"]],
+    loading_moderation   = .mnlfaItemModeration(m, "loadings",   .mnlfaPreparedDesign(prepared)),
+    threshold_moderation = .mnlfaItemModeration(m, "intercepts", .mnlfaPreparedDesign(prepared)),
+    resvar_moderation    = m[["residualVariances"]],
+    mean_moderation      = factorList(m[["means"]]),
+    var_moderation       = factorList(m[["variances"]]),
+    cor_moderation       = length(spec[["factors"]]) == 2 && isTRUE(m[["covariances"]]),
+    identification       = "variance",
+    cov_param            = "fisherz",
+    sparse               = 5
   )
 }
 
