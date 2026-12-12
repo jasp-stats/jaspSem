@@ -386,7 +386,7 @@
   }
   curves <- list()
   if (parameter == "loadings") {
-    for (d in seq_along(model[["factors"]])) {
+    for (d in .mnlfaFactorIndices(model)) {
       base <- rowsOf("lambda0", item = j, factor = d)
       if (length(base) == 1)
         curves[[length(curves) + 1]] <- curve(factorLabel(d), base, rowsOf("lambda1", item = j, factor = d))

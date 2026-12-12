@@ -261,7 +261,7 @@ Form
 				label: qsTr("Check model fit per group");
 				id: fitPerGroup;
 				enabled: moderators.columnsNames != ""
-				info: qsTr("Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit. The fit per group is descriptive: in large groups, p < .05 is expected already for small misfit. A second table lists the three largest residual correlations of each group. The model absorbs part of a local dependence between two indicators into their loadings, so a listed pair need not be its source.")
+				info: qsTr("Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit. The fit per group is descriptive: in large groups, p < .05 is expected already for small misfit. A second table lists the three largest residual correlations of each group. The model absorbs part of a local dependence between two indicators into their loadings, so a listed pair need not be its source. With a residual correlation (section 'Residual Correlation'), each group's model includes it, and that pair is not listed.")
 			}
 			IntegerField
 			{
@@ -525,6 +525,46 @@ Form
 		}
 	}
 
+	// One residual correlation, part of every model's definition: two categorical indicators and a sign. The
+	// indicators are kept as two canonical names; the same-factor and pure-indicator rules are checked in R (MoFIA).
+	Section
+	{
+		title: qsTr("Residual Correlation")
+
+		Group
+		{
+			info: qsTr("A residual correlation between two categorical indicators of the same factor, added to every model. It is part of the model definition, not a hypothesis that is tested; candidates can come from the residuals of 'Check model fit per group'. It is estimated on the latent-response scale, conditional on the factors and moderators, and is reported without standard error, test or interval. Each model takes about 5 to 8 times as long to fit.")
+
+			DropDown
+			{
+				name:			"residualCorrelationIndicator1"
+				label:			qsTr("Indicator 1")
+				source:			[{ name: factors.name, use: "type=ordinal" }]
+				addEmptyValue:	true
+				info:			qsTr("The first indicator of the pair (categorical indicators only). Leave empty for no residual correlation.")
+			}
+
+			DropDown
+			{
+				name:			"residualCorrelationIndicator2"
+				label:			qsTr("Indicator 2")
+				source:			[{ name: factors.name, use: "type=ordinal" }]
+				addEmptyValue:	true
+				info:			qsTr("The second indicator of the pair: on the same factor as the first, and different from it.")
+			}
+
+			RadioButtonGroup
+			{
+				name:					"residualCorrelationSign"
+				title:					qsTr("Sign")
+				radioButtonsOnSameRow:	true
+				info:					qsTr("The direction of the residual correlation, chosen from the coding of the indicators and the expected dependence. If the data point to the other direction, the estimate is 0.")
+
+				RadioButton { value: "positive"; label: qsTr("Positive"); checked: true }
+				RadioButton { value: "negative"; label: qsTr("Negative") }
+			}
+		}
+	}
 
 	Section
 	{

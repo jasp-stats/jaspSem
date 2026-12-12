@@ -134,6 +134,9 @@
              sprintf("  resvar_moderation = %s,", .mnlfaChr(dec(m[["residualVariances"]]))),
              sprintf("  mean_moderation = %s, var_moderation = %s, cor_moderation = %s,", .mnlfaFactorList(m[["means"]]),
                      .mnlfaFactorList(m[["variances"]]), if (corMod) "TRUE" else "FALSE"),
+             if (!is.null(spec[["rescor"]]))
+               sprintf("  rescor = list(items = %s, sign = %s),", .mnlfaChr(dec(spec[["rescor"]][["items"]])),
+                       if (spec[["rescor"]][["sign"]] < 0) "-1" else "1"),
              "  identification = \"variance\", cov_param = \"fisherz\", sparse = 5)")
   if (fit) {
     lines <- c(lines,

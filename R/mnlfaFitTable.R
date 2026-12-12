@@ -244,7 +244,7 @@
 .mnlfaSelectTest <- function(fit0, fit1, seChoice, lrt = MoFIA::mofia_lrt) {
   out <- list(branch = "error", statistic = NA_real_, scalingFactor = NA_real_,
               df = as.integer(fit1[["npar"]] - fit0[["npar"]]), p = NA_real_, reason = NA_character_, error = NULL,
-              warnings = character(0), scaling2010 = NULL)
+              warnings = character(0), scaling2010 = NULL, rescorBound = "none")
   run <- function(...) {
     value <- tryCatch(
       withCallingHandlers(lrt(fit0, fit1, ...), warning = function(w) {
@@ -275,8 +275,10 @@
   }
 
   source <- .mnlfaSeSource(seChoice)
+  atBound <- function(r) if (!inherits(r, "error") && "psi_at_bound" %in% names(r)) as.character(r[["psi_at_bound"]][1]) else "none"
   if (seChoice == "standard") {
     r <- run(scaled = FALSE)
+    out[["rescorBound"]] <- atBound(r)
     if (inherits(r, "error") || boundary(r))
       return(out)
     out[["branch"]]    <- "LR"
@@ -288,14 +290,20 @@
   r01 <- run(scaled = TRUE, information = source[["information"]], sb2010 = FALSE)
   if (inherits(r01, "error") || boundary(r01))
     return(out)
-  if (is.finite(r01[["p_value"]][1])) {
+  # The residual correlation at its bound (psi = 0) in "fit0", "fit1", "both" or "none" of the models. With exactly one
+  # at the bound the 2010 version is used (Henrik, 12 Dec 2026; E7b): the 2001 correction uses each model's own trace,
+  # which leaves the bound parameter out of one model only, while the 2010 correction is computed in the larger model at
+  # the smaller model's estimates.
+  out[["rescorBound"]] <- atBound(r01)
+  oneAtBound <- out[["rescorBound"]] %in% c("fit0", "fit1")
+  if (!oneAtBound && is.finite(r01[["p_value"]][1])) {
     out[["branch"]]        <- "SB2001"
     out[["statistic"]]     <- r01[["statistic"]][1]
     out[["scalingFactor"]] <- r01[["cd"]][1]
     out[["p"]]             <- r01[["p_value"]][1]
     return(out)
   }
-  if (!(is.finite(r01[["cd"]][1]) && r01[["cd"]][1] <= 0)) {   # the 2010 version only for a 2001 scaling cd <= 0
+  if (!oneAtBound && !(is.finite(r01[["cd"]][1]) && r01[["cd"]][1] <= 0)) {   # else the 2010 version only for cd <= 0
     out[["branch"]] <- "none"
     return(out)
   }
@@ -328,8 +336,13 @@
 .mnlfaTestFootnotes <- function(result, label, largerLabel, showWarnings) {
   scaling <- result[["scaling2010"]]
   reason  <- result[["reason"]]
+  bound <- result[["rescorBound"]]
+  boundLabel <- switch(if (is.null(bound)) "none" else bound, fit0 = label, fit1 = largerLabel, NA_character_)
   notes <- switch(result[["branch"]],
-    SB2010 = paste(c(gettext("The 2001 scaling factor was not positive; the strictly positive 2010 version is used."),
+    SB2010 = if (!is.na(boundLabel))
+      gettextf("The Satorra-Bentler (2010) scaled test is used: in %1$s the residual correlation is at its bound (0) and in the other model it is not, and the correction of the 2001 version depends on whether the parameter at the bound is counted.",
+               boundLabel)
+    else paste(c(gettext("The 2001 scaling factor was not positive; the strictly positive 2010 version is used."),
                      if (length(scaling) == 2 && all(is.finite(scaling)))
                        gettextf("Its scaling factor for %1$s is %2$s at the estimates of %3$s and %4$s at its own; a large difference means that %3$s fits much worse, and the 2010 test can then be very conservative.",
                                 largerLabel, format(scaling[["restricted"]], digits = 3), label,
@@ -341,7 +354,8 @@
     else
       gettextf("No p-value for the test against %s: the models differ in which residual variances are 0 (at the boundary of the parameter space). Both maxima are verified, so the statistic is shown, but its reference distribution is not established when the boundary differs between the models.",
                largerLabel),
-    none   = gettext("No scaled test is available: neither the 2001 nor the 2010 scaling factor is positive."),
+    none   = if (!is.na(boundLabel)) gettext("No scaled test is available: the 2010 scaling factor is not positive.")
+             else gettext("No scaled test is available: neither the 2001 nor the 2010 scaling factor is positive."),
     unavailable = switch(if (is.na(reason)) "" else reason,
       not_converged       = gettextf("The test against %s is not available: a likelihood-ratio test needs the maximum of both models, and one of them has not converged.",
                                      largerLabel),
@@ -354,6 +368,11 @@
       gettextf("The test against %1$s is not available. MoFIA reported: %2$s", largerLabel, result[["error"]])),
     error  = gettextf("The test against %1$s is not available. MoFIA reported: %2$s", largerLabel, result[["error"]]),
     character(0))
+  if (!is.na(boundLabel) && result[["branch"]] %in% c("SB2001", "LR", "none"))
+    notes <- c(notes, gettextf("In %s the residual correlation is at its bound (0) and in the other model it is not; whether a model ends at the bound depends on the data, so the test is conditional on that event.",
+                               boundLabel))
+  if (identical(bound, "both"))
+    notes <- c(notes, gettext("In both models the residual correlation is at its bound (0), so the comparison equals that of the models without it; whether the models end at the bound depends on the data, so the test is conditional on that event."))
   warnings   <- result[["warnings"]]
   quadrature <- grepl("quadrature", warnings, ignore.case = TRUE)
   if (any(quadrature))

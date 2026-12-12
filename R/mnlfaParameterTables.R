@@ -266,7 +266,7 @@
   byMod <- function(i) i[order(par[["mod"]][i])]
 
   # Loadings: per factor, the items loading on it (item order): baseline, then one row per moderator term.
-  for (d in seq_along(model[["factors"]]))
+  for (d in .mnlfaFactorIndices(model))
     for (j in seq_along(model[["items"]]))
       for (i in rowsOf("lambda0", item = j, factor = d)) {
         add("loadings", "baseline", gettext("Baseline"), i, factorTitle(d), item(j))
@@ -335,13 +335,14 @@
       }
     }
 
-  # Factor variances (baseline 1, fixed) and means (baseline 0, fixed).
-  for (d in seq_along(model[["factors"]])) {
+  # Factor variances (baseline 1, fixed) and means (baseline 0, fixed); not of the residual factor of a residual
+  # correlation (its variance is shown as the residual correlation).
+  for (d in .mnlfaFactorIndices(model)) {
     add("factorVariances", "fixed", gettext("Baseline"), factorLabel = factorTitle(d), fixed = 1)
     for (m in byMod(rowsOf("delta", factor = d)))
       add("factorVariances", "ratio", gettextf("%s (ratio)", term(par[["mod"]][m])), m, factorLabel = factorTitle(d))
   }
-  for (d in seq_along(model[["factors"]])) {
+  for (d in .mnlfaFactorIndices(model)) {
     add("factorMeans", "fixed", gettext("Baseline"), factorLabel = factorTitle(d), fixed = 0)
     for (m in byMod(rowsOf("gamma", factor = d)))
       add("factorMeans", "moderation", term(par[["mod"]][m]), m, factorLabel = factorTitle(d))
@@ -418,7 +419,7 @@
   reasons <- list()
   omitted <- list()
   across  <- integer(0)
-  for (d in seq_along(model[["factors"]])) {
+  for (d in .mnlfaFactorIndices(model)) {
     means      <- at("gamma", "factor", d)
     means      <- means[order(par[["mod"]][means])]
     indicators <- par[["item"]][at("lambda0", "factor", d)]
@@ -640,7 +641,7 @@
                                   .mnlfaGroupLabeller(fit, columnLabel))
     where  <- if (length(groups) == 0) gettext("all cases") else paste(groups, collapse = "; ")
     texts[i] <- if (notes[["kind"]][i] == "heywood" && isTRUE(notes[["heywoodVerified"]]))
-      gettextf("Heywood case: the residual variance of this indicator is 0 at the maximum for %s (at the boundary of the parameter space; verified with the likelihood at 0). The value shown is its limit; this parameter has no standard error, test or interval. The data may support no residual variance for this indicator, or the model may be misspecified.",
+      gettextf("Heywood case: the residual variance of this indicator is 0 at the maximum for %s (at the boundary of the parameter space; verified with the likelihood at 0). The value shown is its limit (an infinite ratio is left empty); this parameter has no standard error, test or interval. The data may support no residual variance for this indicator, or the model may be misspecified.",
                where)
     else if (par[["name"]][i] %in% held)
       gettextf("Heywood case: the residual variance of this indicator is practically 0 for %s (possibly at the boundary of the parameter space; not verified for this model), and its information is numerically unstable, so this parameter has no standard error, test or interval. The data may support no residual variance for this indicator, or the model may be misspecified.",

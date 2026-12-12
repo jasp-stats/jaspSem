@@ -120,8 +120,8 @@
                                    status)
   }
 
-  # With three or more factors the constant correlations must form a positive definite matrix.
-  if (length(fit[["model"]][["factors"]]) >= 3) {
+  # With three or more (substantive) factors the constant correlations must form a positive definite matrix.
+  if (length(.mnlfaFactorIndices(fit[["model"]])) >= 3) {
     R <- .mnlfaCorrelationMatrix(fit)
     if (!.mnlfaIsPositiveDefinite(R)) {
       out[["outcome"]]   <- "failed"
@@ -316,6 +316,13 @@
   return(vapply(far, columnLabel, "", USE.NAMES = FALSE))
 }
 
+#' The substantive factors of a MoFIA model (indices)
+#'
+#' All factors except the residual factor of a residual correlation (`model$rescor$factor`), which has no loadings,
+#' means or correlations of its own (its variance is the residual correlation's psi). Never shown as a factor.
+#' @noRd
+.mnlfaFactorIndices <- function(model) setdiff(seq_along(model[["factors"]]), model[["rescor"]][["factor"]])
+
 #' The factor correlation matrix from the baseline Fisher-z correlations
 #'
 #' Built structurally from `model$par` (block "r0", column `pair`) and `model$pairs`; never from names.
@@ -330,7 +337,8 @@
     factors <- model[["pairs"]][par[["pair"]][i], ]
     R[factors[1], factors[2]] <- R[factors[2], factors[1]] <- tanh(unname(fit[["coefficients"]][i]))
   }
-  return(R)
+  keep <- .mnlfaFactorIndices(model)                 # without the residual factor of a residual correlation
+  return(R[keep, keep, drop = FALSE])
 }
 
 .mnlfaIsPositiveDefinite <- function(R) {

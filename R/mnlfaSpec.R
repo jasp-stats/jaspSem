@@ -159,6 +159,8 @@
     }
   }
 
+  rescor <- .mnlfaReadResidualCorrelation(options, indicators, categorical, decoded)
+
   spec <- list(
     factors            = factors,
     factorNames        = vapply(factors, `[[`, "", "name"),
@@ -170,11 +172,13 @@
     moderators         = moderators,
     moderatorVariables = moderatorVariables,
     interactions       = interactions,
+    rescor             = rescor[["rescor"]],
+    rescorNote         = rescor[["note"]],
     decoded            = decoded,
     link               = options[["categoricalIndicatorLink"]],
     seChoice           = options[["errorCalculationMethod"]],
     preprocessing      = options[["indicatorPreprocessing"]],
-    errors             = errors
+    errors             = c(errors, rescor[["errors"]])
   )
   if (is.null(spec[["link"]]) || !spec[["link"]] %in% c("logit", "probit"))
     spec[["errors"]] <- c(spec[["errors"]], gettext("The categorical indicator link must be logit or probit."))
@@ -201,6 +205,49 @@
   }), enabled)
 
   return(spec)
+}
+
+#' The residual correlation: two categorical indicators and a sign
+#'
+#' The options are optional (files saved before the residual correlation have none). Both indicators empty: no pair.
+#' One empty: no pair, with a note (`note`). An indicator that is not assigned, not categorical, or the same twice is an
+#' error. The same-factor and pure-indicator rules are MoFIA's (typed errors, translated in `.mnlfaRescorMessage()`).
+#' Returns `rescor` (list(items, sign) with encoded names, or NULL), `note` and `errors`.
+#' @noRd
+.mnlfaReadResidualCorrelation <- function(options, indicators, categorical, decoded) {
+  out    <- list(rescor = NULL, note = character(0), errors = character(0))
+  values <- vapply(c("residualCorrelationIndicator1", "residualCorrelationIndicator2"), function(name) {
+    value <- .mnlfaScalar(options[[name]])
+    if (is.na(value)) "" else value
+  }, "")
+  given <- nzchar(values)
+  if (!any(given))
+    return(out)
+  if (!all(given)) {
+    out[["note"]] <- gettext("Residual correlation: choose a second indicator; until then no residual correlation is modelled.")
+    return(out)
+  }
+  items <- vapply(values, .mnlfaResolveIndicator, "", indicators = indicators, decoded = decoded, USE.NAMES = FALSE)
+  shown <- ifelse(is.na(items), values, decoded[items])
+  for (k in which(is.na(items)))
+    out[["errors"]] <- c(out[["errors"]], gettextf("Residual correlation: '%s' is not an indicator of the model.", shown[k]))
+  if (length(out[["errors"]]) > 0)
+    return(out)
+  if (items[1] == items[2]) {
+    out[["errors"]] <- gettextf("Residual correlation: choose two different indicators ('%s' is chosen twice).", shown[1])
+    return(out)
+  }
+  for (k in which(!items %in% categorical))
+    out[["errors"]] <- c(out[["errors"]], gettextf("Residual correlation: '%s' is not a categorical (ordinal) indicator; residual correlations are available for categorical indicators only.", shown[k]))
+  if (length(out[["errors"]]) > 0)
+    return(out)
+  sign <- .mnlfaScalar(options[["residualCorrelationSign"]])
+  if (!is.na(sign) && !sign %in% c("positive", "negative")) {
+    out[["errors"]] <- gettext("Residual correlation: the sign must be positive or negative.")
+    return(out)
+  }
+  out[["rescor"]] <- list(items = items, sign = if (identical(sign, "negative")) -1 else 1)
+  return(out)
 }
 
 .mnlfaEmptyModelSpec <- function(key) {

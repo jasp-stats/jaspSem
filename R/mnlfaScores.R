@@ -58,7 +58,7 @@
 .mnlfaScoreValues <- function(fit, rowIndices, nInput, method = "EAP") {
   scores    <- withCallingHandlers(MoFIA::mofia_scores(fit, method = method), warning = function(w)
     if (method == "WLE" && startsWith(conditionMessage(w), "No WLE was found")) invokeRestart("muffleWarning"))
-  factors   <- fit[["model"]][["factors"]]
+  factors   <- fit[["model"]][["factors"]][.mnlfaFactorIndices(fit[["model"]])]   # MoFIA scores no residual factor
   sdColumns <- paste0(factors, "_sd")
   index     <- attr(scores, "row_index")
   if (nrow(scores) != length(rowIndices) || !identical(as.integer(index), seq_len(length(rowIndices))) ||

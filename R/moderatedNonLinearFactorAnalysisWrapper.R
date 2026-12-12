@@ -22,14 +22,15 @@
 #' @param addGroupVariableToData, Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.
 #'    Defaults to \code{FALSE}.
 #' @param categoricalIndicatorLink, Link function for ordinal and binary indicators: logit (default) or probit. Available only when an ordinal indicator is assigned.
-#' @param checkModelFitPerGroup, Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit.
+#' @param checkModelFitPerGroup, Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit. The fit per group is descriptive: in large groups, p < .05 is expected already for small misfit. A second table lists the three largest residual correlations of each group. The model absorbs part of a local dependence between two indicators into their loadings, so a listed pair need not be its source. With a residual correlation (section 'Residual Correlation'), each group's model includes it, and that pair is not listed.
 #'    Defaults to \code{FALSE}.
 #' @param errorCalculationMethod, Standard errors for the parameter tables, likelihood-ratio tests and plot bands; changing them does not refit the models. Huber-White sandwich (default) uses the exact information matrix and scaled likelihood-ratio tests: the Satorra-Bentler (2001) test, or its strictly positive 2010 version when the 2001 scaling factor is not positive. The reduced-information variant is for comparison with other MNLFA software and is not robust to misspecification. Standard uses the inverse observed information and the unscaled likelihood-ratio test.
 #' @param factorScoreColumnPrefix, Text placed before each factor title in the saved score column names.
+#' @param factorScoreMethod, EAP: expected a posteriori scores, which use the moderated factor means and variances as a prior and are shrunk towards them. WLE: Warm's weighted likelihood estimates, which use only the responses and the moderated indicator parameters and are not shrunk; with only continuous indicators they are maximum-likelihood (Bartlett) scores. WLE needs each indicator to load on one factor.
 #' @param factorScoreModel, Model whose factor scores are saved (only if it converged).
-#' @param factorScoreSavedToData, Save expected a posteriori factor scores from the selected model. Scores include moderated factor means and variances; posterior standard deviations do not include parameter uncertainty.
+#' @param factorScoreSavedToData, Save factor scores (EAP or WLE) of the selected model, one column per factor.
 #'    Defaults to \code{FALSE}.
-#' @param factorScoreStandardErrorSavedToData, Also save the posterior standard deviation of each score, one column per factor named like the score column with "_SE" appended. It does not include the uncertainty of the parameter estimates.
+#' @param factorScoreStandardErrorSavedToData, Also save the standard error of each score, one column per factor named like the score column with "_SE" appended: for EAP the posterior standard deviation, for WLE 1/√I with I the test information at the score. Neither includes the uncertainty of the parameter estimates.
 #'    Defaults to \code{FALSE}.
 #' @param factors, Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.
 #' @param includeIndividualModerationsList, For each model, tick the parameters that depend on the moderators. With several moderators, the boxes next to a loading or intercept (thresholds) choose which of them apply. Squares and cubes follow their moderator. An interaction applies to an indicator only if both of its moderators are ticked. Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.
@@ -66,6 +67,13 @@
 #'    Defaults to \code{FALSE}.
 #' @param parameterEstimatesResidualVariances, Display the residual variances of continuous indicators; moderation effects are shown as variance ratios.
 #'    Defaults to \code{FALSE}.
+#' @param residualCorrelationIndicator1, The first indicator of the pair (categorical indicators only). Leave empty for no residual correlation.
+#' @param residualCorrelationIndicator2, The second indicator of the pair: on the same factor as the first, and different from it.
+#' @param residualCorrelationSign, The direction of the residual correlation, chosen from the coding of the indicators and the expected dependence. If the data point to the other direction, the estimate is 0.
+#' \itemize{
+#'   \item \code{"positive"}
+#'   \item \code{"negative"}
+#' }
 #' @param showSyntax, Show R code that fits each model with the MoFIA package outside JASP.
 #'    Defaults to \code{FALSE}.
 #' @param splitContinuousVariablesIntoGroups, Number of groups into which continuous moderator variables are split for the assumption check, at quantiles (groups of equal size; 2 is a median split). A continuous moderator with at most this many distinct values forms one group per value.
@@ -81,6 +89,7 @@ ModeratedNonLinearFactorAnalysis <- function(
           checkModelFitPerGroup = FALSE,
           errorCalculationMethod = "robustHuberWhite",
           factorScoreColumnPrefix = "FS_",
+          factorScoreMethod = "eap",
           factorScoreModel = "",
           factorScoreSavedToData = FALSE,
           factorScoreStandardErrorSavedToData = FALSE,
@@ -105,6 +114,9 @@ ModeratedNonLinearFactorAnalysis <- function(
           plotHeight = 320,
           plotModelList = list(),
           plotWidth = 480,
+          residualCorrelationIndicator1 = list(types = "unknown", value = ""),
+          residualCorrelationIndicator2 = list(types = "unknown", value = ""),
+          residualCorrelationSign = "positive",
           showSyntax = FALSE,
           splitContinuousVariablesIntoGroups = 2,
           syncAnalysisBox = FALSE,
@@ -119,7 +131,7 @@ ModeratedNonLinearFactorAnalysis <- function(
       jaspBase::storeDataSet(data)
    }
 
-   optionsWithFormula <- c("categoricalIndicatorLink", "errorCalculationMethod", "factorScoreModel", "factors", "includeIndividualModerationsList", "moderatorInteractionTerms", "moderators", "plotModelList")
+   optionsWithFormula <- c("categoricalIndicatorLink", "errorCalculationMethod", "factorScoreMethod", "factorScoreModel", "factors", "includeIndividualModerationsList", "moderatorInteractionTerms", "moderators", "plotModelList", "residualCorrelationIndicator1", "residualCorrelationIndicator2")
    for (name in optionsWithFormula) {
       if ((name %in% optionsWithFormula) && inherits(options[[name]], "formula")) options[[name]] = jaspBase::jaspFormula(options[[name]], data)   }
 

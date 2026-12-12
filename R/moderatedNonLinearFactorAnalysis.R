@@ -226,14 +226,33 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   return(do.call(lavaan::cfa, c(fitArgs, list(data = data))))
 }
 
-# The largest absolute residual correlations (observed minus model-implied) of one group's fit.
-.mnlfaGroupLargestResiduals <- function(fit, group, n = 3) {
+# The residual correlation of the MNLFA models (two ordinal indicators, as data column names), or NULL. It is added to
+# each group's model and left out of the ranking of residual correlations. An invalid choice is reported by the MNLFA
+# part (the specification) and ignored here.
+.mnlfaGroupRescorPair <- function(options, items, ordinal) {
+  decoded <- stats::setNames(as.character(jaspBase::decodeColNames(items)), items)
+  pair    <- vapply(c("residualCorrelationIndicator1", "residualCorrelationIndicator2"), function(name) {
+    value <- .mnlfaScalar(options[[name]])
+    if (is.na(value) || !nzchar(value)) NA_character_ else .mnlfaResolveIndicator(value, items, decoded)
+  }, "", USE.NAMES = FALSE)
+  if (anyNA(pair) || pair[1] == pair[2] || !all(pair %in% ordinal))
+    return(NULL)
+  return(pair)
+}
+
+# The largest absolute residual correlations (observed minus model-implied) of one group's fit; the pair `exclude`
+# (the residual correlation in the model) is not ranked.
+.mnlfaGroupLargestResiduals <- function(fit, group, n = 3, exclude = NULL) {
   residuals <- tryCatch(lavaan::lavResiduals(fit, type = "cor", zstat = FALSE, summary = FALSE), error = function(e) NULL)
   r <- if (!is.null(residuals[["cov"]])) residuals[["cov"]] else residuals[["res.cov"]]
   if (is.null(r) || nrow(r) < 2)
     return(NULL)
+  if (length(exclude) == 2 && all(exclude %in% rownames(r)))
+    r[exclude[1], exclude[2]] <- r[exclude[2], exclude[1]] <- NA
   r[upper.tri(r, diag = TRUE)] <- NA
   largest <- order(abs(r), decreasing = TRUE, na.last = NA)
+  if (length(largest) == 0)
+    return(NULL)
   largest <- largest[seq_len(min(n, length(largest)))]
   return(data.frame(model  = group,
                     item1  = jaspBase::decodeColNames(rownames(r)[row(r)[largest]]),
@@ -266,6 +285,10 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   # Ordinal indicators are declared as ordered; their columns keep their categorical type.
   if (ordinal)
     fitArgs[["ordered"]] <- cases[["ordinal"]]
+  # the residual correlation of the MNLFA models, in each group's model too
+  pair <- .mnlfaGroupRescorPair(options, names(cases[["data"]]), cases[["ordinal"]])
+  if (!is.null(pair))
+    fitArgs[["model"]] <- paste0(fitArgs[["model"]], "\n", pair[1], " ~~ ", pair[2])
 
   # we fit a model per group so we have access to all the fit indices, which we would not have if we would use
   # the lavaan built-in group functionality. Cases with a missing indicator value are left out (listwise), before the
@@ -283,8 +306,16 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
     detrended  <- union(detrended, names(regressors))
     inModel    <- ordinal && ncol(regressors) > 0
     titles     <- .mnlfaGroupFitTitles(ordinal, robust = ordinal && !inModel)
-    fit        <- try(.mnlfaFitGroup(fitArgs, cases[["data"]][inGroup, , drop = FALSE], regressors, ordinal), silent = TRUE)
     values     <- stats::setNames(rep(NA_real_, length(titles)), names(titles))
+    # A group with no more cases than indicators has no usable sample correlation matrix (lavaan still "fits" it, with
+    # correlations of about 1 and meaningless residuals): it is not fitted.
+    if (length(inGroup) <= ncol(cases[["data"]])) {
+      notes <- c(notes, gettextf("Group %1$s has %2$d cases with all indicators observed, not more than its %3$d indicators; it is not fitted.",
+                                 group, length(inGroup), ncol(cases[["data"]])))
+      rows[[group]] <- data.frame(model = group, N = length(inGroup), as.list(values))
+      next
+    }
+    fit        <- try(.mnlfaFitGroup(fitArgs, cases[["data"]][inGroup, , drop = FALSE], regressors, ordinal), silent = TRUE)
     if (isTryError(fit)) {
       notes <- c(notes, gettextf("The model for group %1$s could not be fitted: %2$s", group,
                                  trimws(gsub("\\s+", " ", jaspBase::.extractErrorMessage(fit)))))
@@ -300,7 +331,16 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
                                    paste(titles[notComputed], collapse = ", ")))
       robust           <- robust || (ordinal && !inModel)
       notAvailable     <- c(notAvailable, if (inModel) group)
-      residuals[[group]] <- .mnlfaGroupLargestResiduals(fit, group)
+      if (!isTRUE(tryCatch(lavaan::lavInspect(fit, "post.check"), error = function(e) FALSE)))
+        notes <- c(notes, gettextf("Group %s: the solution is not admissible (an estimated variance is negative, or a correlation matrix is not positive definite); interpret its fit with caution.",
+                                   group))
+      largest <- .mnlfaGroupLargestResiduals(fit, group, exclude = pair)
+      # A residual correlation is a difference of two correlations: outside [-2, 2] the fit is numerically degenerate.
+      if (!is.null(largest) && any(!is.finite(largest[["resCor"]]) | abs(largest[["resCor"]]) > 2))
+        notes <- c(notes, gettextf("Group %s: its residual correlations are outside the possible range (the fit is numerically degenerate) and are not listed.",
+                                   group))
+      else
+        residuals[[group]] <- largest
     }
     rows[[group]] <- data.frame(model = group, N = length(inGroup), as.list(values))
   }
@@ -322,6 +362,9 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
       notes <- c(notes, gettextf("Because of tied values, %1$s forms %2$s instead of %3$s groups.", name,
                                  split[["groups"]], options[["splitContinuousVariablesIntoGroups"]]))
   }
+  if (!is.null(pair))
+    notes <- c(notes, gettextf("Each group's model includes the residual correlation of %1$s and %2$s, as the MNLFA models do; this pair is not ranked among the largest residual correlations.",
+                               jaspBase::decodeColNames(pair[1]), jaspBase::decodeColNames(pair[2])))
   excluded <- sum(is.na(cases[["group"]]))
   if (excluded > 0)
     notes <- c(notes, sprintf(ngettext(excluded, "%d case with a missing moderator value is in no group.",
@@ -339,7 +382,7 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
                                 ordinal      = ordinal,
                                 robust       = robust,
                                 notAvailable = notAvailable))
-  state$dependOn(options = c("splitContinuousVariablesIntoGroups", "checkModelFitPerGroup"))
+  state$dependOn(options = c("splitContinuousVariablesIntoGroups", "checkModelFitPerGroup", .mnlfaRescorDeps))
   jaspResults[["mainContainer"]][["checkModelFitPerGroupState"]] <- state
 
   return()
@@ -435,6 +478,7 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   if (is.null(fits[["residuals"]]))
     return()
   residualTable$addFootnote(gettext("Large residual correlations indicate local misfit. Pairs that stand out in only some groups point to a structure that differs between groups; pairs that stand out in all groups point to misfit of the model in all groups."))
+  residualTable$addFootnote(gettext("These residual correlations are descriptive (observed minus model-implied correlations). A pair of categorical indicators that stands out in all groups is a candidate for the residual correlation of the MNLFA models (section 'Residual Correlation'); choose its sign from the coding of the indicators and the expected dependence."))
   residualTable$setData(fits[["residuals"]])
 
   return()

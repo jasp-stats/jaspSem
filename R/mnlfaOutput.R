@@ -22,8 +22,11 @@
 # Options that define the data and the moderator design of every MoFIA model.
 .mnlfaBaseDeps <- c("factors", "moderators", "moderatorInteractionTerms", "indicatorPreprocessing")
 
+# The residual correlation: part of every model's definition (not of the prepared data).
+.mnlfaRescorDeps <- c("residualCorrelationIndicator1", "residualCorrelationIndicator2", "residualCorrelationSign")
+
 # Options that define all enabled models together; the display of the MoFIA results depends on them.
-.mnlfaMofiaModelDeps <- c(.mnlfaBaseDeps, "includeIndividualModerationsList", "invarianceTestConfigural",
+.mnlfaMofiaModelDeps <- c(.mnlfaBaseDeps, .mnlfaRescorDeps, "includeIndividualModerationsList", "invarianceTestConfigural",
                           "invarianceTestMetric", "invarianceTestScalar", "invarianceTestStrict",
                           "invarianceTestCustom")
 
@@ -85,6 +88,12 @@
     container[["dataNotes"]] <- notes
   }
 
+  if (length(spec[["rescorNote"]]) > 0 && is.null(container[["rescorNote"]])) {
+    note <- createJaspHtml(text = .mnlfaHtmlEscape(spec[["rescorNote"]]), title = gettext("Residual correlation"))
+    note$position <- 2
+    container[["rescorNote"]] <- note
+  }
+
   if (length(spec[["models"]]) == 0) {
     if (is.null(container[["noModels"]]))
       container[["noModels"]] <- createJaspHtml(text = gettext("Select at least one invariance model."))
@@ -105,6 +114,7 @@
     .mnlfaMofiaModelMessages(container, models[[k]], fits[[names(models)[k]]], names(models)[k], k, options)
   if (fillFitTable)
     .mnlfaMofiaFitTable(jaspResults, spec, prepared, models, fits, options)
+  .mnlfaRescorTable(jaspResults, spec, models, fits)
   .mnlfaMofiaParameterTables(jaspResults, spec, prepared, models, fits, options)
   .mnlfaMofiaPlots(jaspResults, spec, prepared, models, fits, options)
   .mnlfaMofiaSyntaxOutput(jaspResults, spec, prepared, models, options)
@@ -142,14 +152,14 @@
 
 #' The state of one model: specification, pre-checks and the MoFIA model
 #'
-#' The state depends on the base options and the model's own switch. Its own subtree of
+#' The state depends on the base options, the residual correlation and the model's own switch. Its own subtree of
 #' `includeIndividualModerationsList` enters through `signature`, the model's specification as read from
 #' that subtree: a stale signature rebuilds the state, while changes to other models' settings leave it
 #' alone (the tree holds one entry per enabled model, so a positional nested dependency would shift).
 #' @noRd
 .mnlfaMofiaModelState <- function(jaspResults, spec, prepared, key) {
   stateKey  <- paste0("mofiaModelState_", key)
-  signature <- spec[["models"]][[key]]
+  signature <- list(model = spec[["models"]][[key]], rescor = spec[["rescor"]])
   cached    <- jaspResults[[stateKey]]
   if (!is.null(cached) && identical(cached$object[["signature"]], signature))
     return(cached$object)
@@ -167,7 +177,7 @@
     result[["args"]]          <- args[names(args) != "data"]
   }
   state <- createJaspState(result)
-  state$dependOn(c(.mnlfaBaseDeps, key))
+  state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, key))
   jaspResults[[stateKey]] <- state
   return(result)
 }
@@ -199,7 +209,7 @@
     result <- .mnlfaFitModel(models[[key]][["mofiaModel"]], spec[["link"]])
     result[["signature"]] <- .mnlfaFitSignature(spec, key)
     state <- createJaspState(result)
-    state$dependOn(c(.mnlfaBaseDeps, key, "categoricalIndicatorLink"))
+    state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, key, "categoricalIndicatorLink"))
     jaspResults[[paste0("mofiaFitState_", key)]] <- state
     fits[[key]] <- result
     jaspBase::progressbarTick()
@@ -207,7 +217,8 @@
   return(fits)
 }
 
-.mnlfaFitSignature <- function(spec, key) list(model = spec[["models"]][[key]], link = spec[["link"]])
+.mnlfaFitSignature <- function(spec, key) list(model = spec[["models"]][[key]], link = spec[["link"]],
+                                                rescor = spec[["rescor"]])
 
 # Per model, only what is shown nowhere else: its specification footnotes (ignored settings) and, under "Show
 # warnings", MoFIA's full estimation-error message (the fit table shows a short text) and MoFIA's other warnings

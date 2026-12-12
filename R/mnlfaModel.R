@@ -44,7 +44,8 @@
     cor_moderation       = length(spec[["factors"]]) == 2 && isTRUE(m[["covariances"]]),
     identification       = "variance",
     cov_param            = "fisherz",
-    sparse               = 5
+    sparse               = 5,
+    rescor               = spec[["rescor"]]
   )
 }
 
@@ -76,12 +77,17 @@
 #' @noRd
 .mnlfaBuildMofiaModel <- function(args, constructor = MoFIA::mofia_model) {
   identificationWarnings <- list()
+  rescorWarnings         <- list()
   otherWarnings          <- character(0)
   result <- tryCatch(
     withCallingHandlers(
       do.call(constructor, args),
       mofia_identification_warning = function(w) {
         identificationWarnings[[length(identificationWarnings) + 1]] <<- w
+        invokeRestart("muffleWarning")
+      },
+      mofia_rescor_warning = function(w) {
+        rescorWarnings[[length(rescorWarnings) + 1]] <<- w
         invokeRestart("muffleWarning")
       },
       warning = function(w) {
@@ -93,7 +99,7 @@
     error                      = function(e) e
   )
   out <- list(model = NULL, identificationError = NULL, identificationWarnings = identificationWarnings,
-              error = NULL, warnings = otherWarnings)
+              rescorWarnings = rescorWarnings, error = NULL, warnings = otherWarnings)
   if (inherits(result, "mofia_identification_error"))
     out[["identificationError"]] <- result
   else if (inherits(result, "error"))
@@ -101,6 +107,41 @@
   else
     out[["model"]] <- result
   return(out)
+}
+
+#' A translated message for MoFIA's typed residual-correlation conditions
+#'
+#' `condition`: a `mofia_rescor_error` or `mofia_rescor_warning` (field `reason`; `n` for the warning). The indicator
+#' and factor names come from the specification (display names); an unknown reason keeps MoFIA's text.
+#' @noRd
+.mnlfaRescorMessage <- function(condition, spec) {
+  items  <- spec[["rescor"]][["items"]]
+  shown  <- if (length(items) == 2) unname(spec[["decoded"]][items]) else c("", "")
+  onF    <- function(item) Filter(function(f) item %in% f[["indicators"]], spec[["factors"]])
+  title  <- function(item) { f <- onF(item); if (length(f) == 1) f[[1]][["title"]] else "" }
+  pure   <- function(factor) {
+    others <- unlist(lapply(Filter(function(f) !identical(f[["name"]], factor[["name"]]), spec[["factors"]]),
+                            `[[`, "indicators"))
+    setdiff(factor[["indicators"]], c(items, others))
+  }
+  reason <- if (is.null(condition[["reason"]])) "" else as.character(condition[["reason"]])
+  switch(reason,
+    cross_loading = {
+      k <- which(vapply(items, function(i) length(onF(i)) != 1, TRUE))[1]
+      gettextf("Residual correlation: both indicators must load on one factor only; '%s' loads on more than one factor.", shown[k])
+    },
+    different_factors = gettextf("Residual correlation: both indicators must belong to the same factor ('%1$s' is in %2$s, '%3$s' in %4$s).",
+                                 shown[1], title(items[1]), shown[2], title(items[2])),
+    too_few_pure_anchors = {
+      f <- onF(items[1])
+      gettextf("Residual correlation of '%1$s' and '%2$s': factor %3$s needs at least two further indicators that load only on it (it has %4$d). The residual correlation is fitted only under this condition, which guarantees that it is identified.",
+               shown[1], shown[2], title(items[1]), if (length(f) == 1) length(pure(f[[1]])) else 0L)
+    },
+    quartet_not_observed = gettextf("Residual correlation of '%1$s' and '%2$s': no case answers both of them and two further indicators of factor %3$s, so it cannot be estimated from these data.",
+                                    shown[1], shown[2], title(items[1])),
+    few_quartet_observations = gettextf("Residual correlation of '%1$s' and '%2$s': only %3$s cases answer both of them and two further indicators of factor %4$s, so it is poorly determined by these data.",
+                                        shown[1], shown[2], if (is.null(condition[["n"]])) "?" else condition[["n"]], title(items[1])),
+    gettextf("Residual correlation: MoFIA reported: %s", conditionMessage(condition)))
 }
 
 #' Identification pre-checks of one model
@@ -125,7 +166,13 @@
 
   built <- .mnlfaBuildMofiaModel(args, constructor)
   out[["mofiaWarnings"]] <- built[["warnings"]]
+  for (w in built[["rescorWarnings"]])
+    out[["warnings"]] <- c(out[["warnings"]], .mnlfaRescorMessage(w, spec))
 
+  if (inherits(built[["error"]], "mofia_rescor_error")) {
+    out[["errors"]] <- .mnlfaRescorMessage(built[["error"]], spec)
+    return(out)
+  }
   if (!is.null(built[["error"]])) {
     out[["errors"]] <- gettextf("Model %1$s could not be set up. MoFIA reported: %2$s", label,
                                 conditionMessage(built[["error"]]))
