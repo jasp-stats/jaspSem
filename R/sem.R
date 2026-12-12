@@ -1459,12 +1459,14 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
         groupvec <- c(groupvec, rep(group, (nrow(pe_indeff) / length(groups))))
 
       path <- list()
+      columnPattern <- "(JaspColumn_[0-9]+|JASPColumn_D[0-9]+_F[0-9]+_[0-9]+)_Encoded"
       for (idx in 1:nrow(pe_indeff)) {
         pathStr <- pe_indeff[idx, "lhs"]
-        matches <- regmatches(pathStr, gregexpr("JaspColumn_[0-9]+_Encoded", pathStr))
+        positions <- gregexpr(columnPattern, pathStr)
+        matches <- regmatches(pathStr, positions)
         if (length(matches[[1]]) > 0) {
           decoded_matches <- sapply(matches[[1]], jaspBase::decodeColNames)
-          regmatches(pathStr, gregexpr("JaspColumn_[0-9]+_Encoded", pathStr)) <- list(decoded_matches)
+          regmatches(pathStr, positions) <- list(decoded_matches)
         }
         path[[idx]] <- gsub("_", " \u2192 ", pathStr)
         for (group in groups)
