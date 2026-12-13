@@ -39,7 +39,8 @@ PLSSEM(
   seed = 1,
   setSeed = FALSE,
   structuralModelIgnored = FALSE,
-  tolerance = 1e-05
+  tolerance = 1e-05,
+  ...
 )
 }
 \arguments{
@@ -129,6 +130,9 @@ Defaults to \code{FALSE}.}
 Defaults to \code{FALSE}.}
 
 \item{tolerance, }{Tolerance threshold for the convergence criterion. Smaller values require stricter convergence.}
+
+\item{...}{options that are not an argument of this function: the options of an older version of the
+analysis, to be used together with `version`. They are upgraded to the options of this version.}
 }
 \description{
 Partial Least Squares SEM
