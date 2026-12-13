@@ -22,14 +22,76 @@ mnlfaModerator <- function(variable, square = FALSE, cube = FALSE) {
   list(variable = variable, moderatorSquaredEffect = square, moderatorCubicEffect = cube)
 }
 
+# The tests give every option and the moderation boxes themselves instead of taking them from the form, so that they
+# do not depend on the jaspTools/jaspSyntax versions: the released jaspTools 0.20.1 reads the QML with a text parser
+# (several defaults come out wrong, and the nested boxes are not built), and jaspSyntax 1.4.8 builds the factor rows
+# of the boxes too late. The defaults are the form's (QML) defaults.
+mnlfaDefaults <- function() {
+  list(addGroupVariableToData = FALSE, categoricalIndicatorLink = "logit", checkModelFitPerGroup = FALSE,
+       errorCalculationMethod = "robustHuberWhite", factorScoreColumnPrefix = "FS_", factorScoreMethod = "eap",
+       factorScoreModel = "", factorScoreSavedToData = FALSE, factorScoreStandardErrorSavedToData = FALSE,
+       indicatorPreprocessing = "none", invarianceTestConfigural = FALSE, invarianceTestMetric = FALSE,
+       invarianceTestScalar = FALSE, invarianceTestStrict = FALSE, invarianceTestCustom = FALSE,
+       parameterEstimatesAlphaLevel = 0.05, parameterEstimatesAnchorSensitivity = FALSE,
+       parameterEstimatesFactorCovariances = FALSE, parameterEstimatesFactorMeans = FALSE,
+       parameterEstimatesFactorVariance = FALSE, parameterEstimatesIntercepts = FALSE, parameterEstimatesLoadings = FALSE,
+       parameterEstimatesResidualVariances = FALSE, plotHeight = 320L, plotWidth = 480L,
+       residualCorrelationIndicator1 = "", residualCorrelationIndicator2 = "", residualCorrelationSign = "positive",
+       showSyntax = FALSE, splitContinuousVariablesIntoGroups = 2L, syncAnalysisBox = TRUE, warnings = FALSE,
+       moderatorInteractionTerms = list())
+}
+
+mnlfaModels <- c(invarianceTestConfigural = "Configural", invarianceTestMetric = "Metric", invarianceTestScalar = "Scalar",
+                 invarianceTestStrict = "Strict", invarianceTestCustom = "Custom")
+
+# The moderation boxes of the given models as the form presets them (defaultModeration() and getDefaultAnchors() in the
+# QML). Configural: loadings and intercepts ticked; Metric: intercepts; Scalar and Strict: neither; each factor's anchor
+# (its first indicator that loads on no other factor) never. Residual variances of continuous indicators ticked except
+# in Strict (no row for ordinal indicators). Factor variances, means and, with two factors, their correlation ticked.
+# Custom: nothing ticked.
+presetModeration <- function(models, factors) {
+  items   <- lapply(factors, `[[`, "indicators")
+  anchors <- character(0)
+  for (f in seq_along(items)) {
+    pure    <- Filter(function(i) !any(vapply(items[-f], function(other) i %in% other, TRUE)), items[[f]])
+    anchors <- c(anchors, if (length(pure) > 0) pure[1] else setdiff(items[[f]], anchors)[1])
+  }
+  indicators <- unique(unlist(items))
+  types      <- unlist(lapply(factors, function(f) stats::setNames(f[["indicators.types"]], f[["indicators"]])))
+  scale      <- indicators[types[indicators] == "scale"]
+  names      <- vapply(factors, `[[`, "", "name")
+  rows       <- function(values, ticked) {
+    lapply(values, function(v) list(value = v, includeIndividualModeration = v %in% ticked, excludedModerators = "[]"))
+  }
+  parameter  <- function(key, label, rows) list(keyValue = key, keyLabel = label, moderationItemList = rows)
+  lapply(intersect(names(mnlfaModels), models), function(model) {
+    preset     <- model != "invarianceTestCustom"
+    loadings   <- if (model == "invarianceTestConfigural") setdiff(indicators, anchors)
+    intercepts <- if (model %in% c("invarianceTestConfigural", "invarianceTestMetric")) setdiff(indicators, anchors)
+    residuals  <- if (preset && model != "invarianceTestStrict") scale
+    factorRows <- function(values) rows(values, if (preset) values)
+    indicatorParameters <- list(parameter("loadings",   "Loadings",   rows(indicators, loadings)),
+                                parameter("intercepts", "Intercepts", rows(indicators, intercepts)))
+    if (length(scale) > 0)
+      indicatorParameters <- c(indicatorParameters, list(parameter("residualVariances", "Residual variances", rows(scale, residuals))))
+    factorParameters <- list(parameter("variances", "Variances", factorRows(names)), parameter("means", "Means", factorRows(names)))
+    if (length(names) == 2)
+      factorParameters <- c(factorParameters, list(parameter("covariances", "Correlations", factorRows(paste(names, collapse = ":")))))
+    list(keyValue = model, keyLabel = mnlfaModels[[model]], moderationTypeList = list(
+      list(keyValue = "indicators", keyLabel = "Indicators", moderationParameterList = indicatorParameters),
+      list(keyValue = "factors",    keyLabel = "Factors",    moderationParameterList = factorParameters)))
+  })
+}
+
 mnlfaOptions <- function(factors, moderators, moderatorTypes, models, ...) {
-  options <- jaspTools::analysisOptions("ModeratedNonLinearFactorAnalysis")
+  options <- mnlfaDefaults()
   options$factors          <- factors
   options$moderators       <- moderators
   options$moderators.types <- moderatorTypes
-  options$syncAnalysisBox  <- TRUE
   for (model in models)
     options[[model]] <- TRUE
+  options$factorScoreModel                 <- intersect(names(mnlfaModels), models)[1]   # the form's first model
+  options$includeIndividualModerationsList <- presetModeration(models, factors)
   extra <- list(...)
   for (name in names(extra))
     options[[name]] <- extra[[name]]

@@ -425,8 +425,11 @@ Form
 						source: modThirdLayer.moderationTypeValue == "indicators" ?
 							[{name: factors.name, use: rowValue == "residualVariances" ? "type=scale" : ""}] : []
 						values: modThirdLayer.moderationTypeValue == "indicators" ? [] :
+							// `initialized` only once the factor titles exist: jaspSyntax 1.4.8 (JASP's CI) binds the options
+							// repeatedly before the titles arrive, and each re-evaluation then set an empty row list, which
+							// JASP took as a changed source and so dropped the rows the options had given.
 							factorRows(rowValue == "covariances" ? factorPairRow(factors.factorsTitles) : factors.factorsTitles,
-									   modFourthLayer.initialized)
+									   factors.factorsTitles.length > 0 && modFourthLayer.initialized)
 						rowComponent: RowLayout
 						{
 							Text { text: rowLabel ; Layout.preferredWidth: 200*jaspTheme.uiScale }
