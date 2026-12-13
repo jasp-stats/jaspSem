@@ -186,6 +186,16 @@ Form
 		return [{value: names.join(":"), label: titles.join(":")}];
 	}
 
+	// The factor rows of the moderation settings, with a marker that changes once the list has loaded. When a file is
+	// opened, JASP restores a list's saved rows as they were (ComponentsListBase::bindTo) and rebuilds them from the
+	// source only when the source changes; so a file saved while a factor had no row (the earlier binding read the
+	// factors only once) stayed without it. JASP reads only value and label of a row, but any change of `values` makes
+	// it rebuild the rows from the current factors, keeping the values of the existing rows (ListModel::sourceTermsReset).
+	function factorRows(rows, loaded)
+	{
+		return rows.map(function(row) { return {value: row.value, label: row.label, loaded: loaded}; });
+	}
+
 	function combinePairs(values) {
 		var pairs = [];
 		for (var i = 0; i < values.length; i++) {
@@ -410,11 +420,13 @@ Form
 						// Indicator rows come from the factors form (a live source; categorical indicators have no residual-variance
 						// rows). Factor rows come from the factor titles through `values`, which is re-evaluated when a factor is
 						// added or removed; a `source: {values: ...}` object was read only when the tab was created, so a factor added
-						// later had no variance and mean rows and the models were refused.
+						// later had no variance and mean rows and the models were refused. The rows are rebuilt once after loading
+						// (factorRows), so that files saved with such missing rows get them back.
 						source: modThirdLayer.moderationTypeValue == "indicators" ?
 							[{name: factors.name, use: rowValue == "residualVariances" ? "type=scale" : ""}] : []
 						values: modThirdLayer.moderationTypeValue == "indicators" ? [] :
-							(rowValue == "covariances" ? factorPairRow(factors.factorsTitles) : factors.factorsTitles)
+							factorRows(rowValue == "covariances" ? factorPairRow(factors.factorsTitles) : factors.factorsTitles,
+									   modFourthLayer.initialized)
 						rowComponent: RowLayout
 						{
 							Text { text: rowLabel ; Layout.preferredWidth: 200*jaspTheme.uiScale }
