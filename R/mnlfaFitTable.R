@@ -372,7 +372,7 @@
     notes <- c(notes, gettextf("In %s the residual correlation is at its bound (0) and in the other model it is not; whether a model ends at the bound depends on the data, so the test is conditional on that event.",
                                boundLabel))
   if (identical(bound, "both"))
-    notes <- c(notes, gettext("In both models the residual correlation is at its bound (0), so the comparison equals that of the models without it; whether the models end at the bound depends on the data, so the test is conditional on that event."))
+    notes <- c(notes, gettext("In both models the residual correlation is at its bound (0), so the comparison corresponds to that of the models without it; whether the models end at the bound depends on the data, so the test is conditional on that event."))
   warnings   <- result[["warnings"]]
   quadrature <- grepl("quadrature", warnings, ignore.case = TRUE)
   if (any(quadrature))

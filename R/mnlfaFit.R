@@ -61,9 +61,11 @@
   out <- list(outcome = "error", estimates = FALSE, inference = FALSE, footnotes = character(0), error = NULL,
               statusFootnotes = character(0))
 
-  # Quadrature warnings are always shown, also when the fit then failed.
+  # Quadrature warnings are always shown, also when the fit then failed. A check that failed at its limit gets its own
+  # note below (MoFIA's warning advises arguments, nq and accuracy, that JASP does not offer).
   warnings           <- fitResult[["warnings"]]
-  quadratureWarnings <- unique(warnings[grepl("quadrature", warnings, ignore.case = TRUE)])
+  quadratureWarnings <- unique(warnings[grepl("quadrature", warnings, ignore.case = TRUE) &
+                                        !grepl("quadrature check failed at its limit", warnings, fixed = TRUE)])
   quadratureNotes    <- if (length(quadratureWarnings) > 0)
     gettextf("MoFIA reported a quadrature problem: %s", quadratureWarnings) else character(0)
 
@@ -88,9 +90,14 @@
   heywoodInfo <- .mnlfaHeywoodInfo(fit)
   separation  <- .mnlfaSeparationLabels(fit, decoded, columnLabel)
   out[["estimates"]] <- TRUE
+  quadratureNote     <- .mnlfaQuadratureFailedNote(fit)
   if (isTRUE(fit[["converged"]]) && identical(status, "ok")) {
     out[["outcome"]]   <- "converged"
     out[["inference"]] <- TRUE
+  } else if (identical(status, "ok") && length(quadratureNote) > 0) {
+    out[["outcome"]]   <- "notConverged"
+    out[["footnotes"]] <- quadratureNote
+    quadratureNote     <- character(0)
   } else if (identical(status, "ok")) {
     out[["outcome"]]   <- "notConverged"
     out[["footnotes"]] <- gettextf("The model did not converge (Newton decrement %s). Standard errors and tests are not shown.",
@@ -119,6 +126,7 @@
     out[["footnotes"]] <- gettextf("MoFIA reported the fit status '%s', which this version does not recognize. Standard errors and tests are not shown.",
                                    status)
   }
+  out[["footnotes"]] <- c(out[["footnotes"]], quadratureNote)       # a saddle or singular fit whose check failed too
 
   # With three or more (substantive) factors the constant correlations must form a positive definite matrix.
   if (length(.mnlfaFactorIndices(fit[["model"]])) >= 3) {
@@ -364,6 +372,23 @@
                           "Quadrature: %1$d nodes per factor; %2$d refit after the accuracy check.",
                           "Quadrature: %1$d nodes per factor; %2$d refits after the accuracy check."),
                  as.integer(fit[["nq"]]), as.integer(refits)))
+}
+
+#' The note of a fit whose quadrature check failed at its limit (MoFIA's `quadrature_failed`, since MoFIA a5b2b8e)
+#'
+#' Such a fit is not a verified maximum: MoFIA reports it as not converged and refuses tests that need a maximum, and
+#' JASP shows its estimates without standard errors and tests. The numbers are those of the last check
+#' (`$quadrature_checks`). Empty when the check passed.
+#' @noRd
+.mnlfaQuadratureFailedNote <- function(fit) {
+  if (!isTRUE(fit[["quadrature_failed"]]))
+    return(character(0))
+  checks <- fit[["quadrature_checks"]]
+  last   <- if (NROW(checks) > 0) checks[NROW(checks), , drop = FALSE]
+  if (is.null(last) || !isTRUE(is.finite(last[["abs_change"]])))
+    return(gettext("The quadrature check failed at its limit, so the estimates may miss the maximum; standard errors and tests are not shown. Very discriminating indicators can cause this."))
+  return(gettextf("The quadrature check failed at its limit: with %1$d instead of %2$d nodes per factor, the log-likelihood changes by %3$s summed over the cases in absolute value (allowed: 0.005). The estimates may therefore miss the maximum, so standard errors and tests are not shown. Very discriminating indicators can cause this.",
+                  as.integer(last[["nq_finer"]]), as.integer(last[["nq"]]), format(signif(last[["abs_change"]], 2))))
 }
 
 # The covariance matrix of each SE choice; MLF is never used.
