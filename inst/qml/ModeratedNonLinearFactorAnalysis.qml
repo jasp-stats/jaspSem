@@ -640,6 +640,20 @@ Form
 			info: qsTr("Link function for ordinal and binary indicators: logit (default) or probit. Available only when an ordinal indicator is assigned.")
 		}
 
+		DropDown
+		{
+			name: "thresholdSpacing"
+			label: qsTr("Threshold spacing")
+			values: [
+				{value: "constant",  label: qsTr("Constant")},
+				{value: "linear",    label: qsTr("Linear")},
+				{value: "loglinear", label: qsTr("Log-linear")}
+			]
+			startValue: "constant"
+			enabled: hasOrdinalIndicators
+			info: qsTr("How the thresholds of ordinal indicators with three or more categories can depend on the moderators. Constant (default): a moderator shifts all thresholds of an indicator by the same amount. Linear or Log-linear: in every model whose intercepts (thresholds) depend on moderators, the distances between adjacent thresholds of all such indicators, anchors included, also depend on those moderators: additively (Linear) or by a factor (Log-linear). The intercept (thresholds) settings of an indicator then concern its average threshold. Each indicator gets one parameter per gap and moderator term, so squares, cubes and interactions add many; Log-linear keeps the thresholds ordered at all moderator values, while Linear can fail when a gap reaches zero. Binary indicators have no spacing. Available only when an ordinal indicator is assigned.")
+		}
+
 		RadioButtonGroup
 		{
 			name:  "indicatorPreprocessing"

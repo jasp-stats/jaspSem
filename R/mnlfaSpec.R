@@ -176,6 +176,7 @@
     rescorNote         = rescor[["note"]],
     decoded            = decoded,
     link               = options[["categoricalIndicatorLink"]],
+    thresholdSpacing   = options[["thresholdSpacing"]] %||% "constant",
     seChoice           = options[["errorCalculationMethod"]],
     preprocessing      = options[["indicatorPreprocessing"]],
     errors             = c(errors, rescor[["errors"]])
@@ -185,6 +186,8 @@
   if (is.null(spec[["seChoice"]]) ||
       !spec[["seChoice"]] %in% c("robustHuberWhite", "robustHuberWhiteReducedInformation", "standard"))
     spec[["errors"]] <- c(spec[["errors"]], gettext("The standard error choice is invalid."))
+  if (!spec[["thresholdSpacing"]] %in% c("constant", "linear", "loglinear"))
+    spec[["errors"]] <- c(spec[["errors"]], gettext("The threshold spacing choice is invalid."))
   if (is.null(spec[["preprocessing"]]) || !spec[["preprocessing"]] %in% c("none", "center", "standardize"))
     spec[["errors"]] <- c(spec[["errors"]], gettext("The indicator preprocessing choice is invalid."))
 

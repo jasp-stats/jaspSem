@@ -71,8 +71,13 @@
 
   if (.mnlfaIsEstimationError(fitResult)) {
     # MoFIA's own text is long and advises restarts that JASP does not offer; it is listed under "Show warnings".
-    out[["error"]]     <- gettextf("Model %s could not be fitted: the estimation did not reach a valid solution. The model may not be identified by these data; check the anchor indicators.",
-                                   label)
+    # A closed threshold gap (threshold spacing) has its own cause and remedies.
+    out[["error"]]     <- if (grepl("A threshold gap is (nearly) zero", fitResult[["error"]], fixed = TRUE))
+      gettextf("Model %s could not be fitted: the distance between two adjacent thresholds of an indicator reached zero at some moderator values. Log-linear threshold spacing keeps the thresholds ordered; fewer moderator terms (squares, cubes, interactions) or merging sparse categories can also help.",
+               label)
+    else
+      gettextf("Model %s could not be fitted: the estimation did not reach a valid solution. The model may not be identified by these data; check the anchor indicators.",
+               label)
     out[["footnotes"]] <- quadratureNotes
     return(out)
   }

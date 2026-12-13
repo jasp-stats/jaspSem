@@ -55,6 +55,26 @@
   return(paste0("list(", paste0(.mnlfaListName(dec(names(moderated))), " = ", entries, collapse = ", "), ")"))
 }
 
+# spacing_moderation as code (see .mnlfaSpacingModeration), with the shown column names
+.mnlfaSpacingModerationText <- function(spec, prepared, m) {
+  dec     <- function(x) unname(spec[["decoded"]][x])
+  design  <- .mnlfaPreparedDesign(prepared)
+  columns <- design[["columns"]]
+  if (length(m[["excluded"]][["intercepts"]]) > 0) {
+    shown   <- list(formula = .mnlfaFormula(prepared[["formulaParts"]], dec),
+                    data    = stats::setNames(prepared[["data"]][spec[["moderatorVariables"]]],
+                                              dec(spec[["moderatorVariables"]])))
+    columns <- tryCatch(.mnlfaPreparedDesign(shown)[["columns"]], error = function(e) NULL)
+    if (is.null(columns))
+      return(sprintf("stop(%s)", .mnlfaQuote(gettext("The single moderators cannot be written as code with these variable names."))))
+  }
+  spacing <- .mnlfaSpacingModeration(spec, prepared, .mnlfaItemModeration(m, "intercepts", design, columns))
+  if (isFALSE(spacing))
+    return("FALSE")
+  entries <- vapply(spacing, function(x) if (isTRUE(x)) "TRUE" else .mnlfaChr(x), "")
+  return(paste0("list(", paste0(.mnlfaListName(dec(names(spacing))), " = ", entries, collapse = ", "), ")"))
+}
+
 .mnlfaSeArguments <- function(seChoice) {
   switch(seChoice,
          robustHuberWhite                   = c(se = "MLR", information = "exact"),
@@ -131,6 +151,9 @@
              sprintf("  standardize = TRUE, continuous = %s,", .mnlfaChr(dec(spec[["continuous"]]))),
              sprintf("  loading_moderation = %s,", .mnlfaItemModerationText(spec, prepared, m, "loadings")),
              sprintf("  threshold_moderation = %s,", .mnlfaItemModerationText(spec, prepared, m, "intercepts")),
+             if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant"))
+               sprintf("  threshold_spacing = %s, spacing_moderation = %s,", .mnlfaQuote(spec[["thresholdSpacing"]]),
+                       .mnlfaSpacingModerationText(spec, prepared, m)),
              sprintf("  resvar_moderation = %s,", .mnlfaChr(dec(m[["residualVariances"]]))),
              sprintf("  mean_moderation = %s, var_moderation = %s, cor_moderation = %s,", .mnlfaFactorList(m[["means"]]),
                      .mnlfaFactorList(m[["variances"]]), if (corMod) "TRUE" else "FALSE"),

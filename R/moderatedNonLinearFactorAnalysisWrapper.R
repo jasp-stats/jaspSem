@@ -79,6 +79,12 @@
 #' @param splitContinuousVariablesIntoGroups, Number of groups into which continuous moderator variables are split for the assumption check, at quantiles (groups of equal size; 2 is a median split). A continuous moderator with at most this many distinct values forms one group per value.
 #' @param syncAnalysisBox, Fit the models. While unchecked, they are not fitted (the fit per group still runs).
 #'    Defaults to \code{FALSE}.
+#' @param thresholdSpacing, How the thresholds of ordinal indicators with three or more categories can depend on the moderators. Constant (default): a moderator shifts all thresholds of an indicator by the same amount. Linear or Log-linear: in every model whose intercepts (thresholds) depend on moderators, the distances between adjacent thresholds of all such indicators, anchors included, also depend on those moderators: additively (Linear) or by a factor (Log-linear). The intercept (thresholds) settings of an indicator then concern its average threshold. Each indicator gets one parameter per gap and moderator term, so squares, cubes and interactions add many; Log-linear keeps the thresholds ordered at all moderator values, while Linear can fail when a gap reaches zero. Binary indicators have no spacing. Available only when an ordinal indicator is assigned.
+#' \itemize{
+#'   \item \code{"constant"} (default)
+#'   \item \code{"linear"}
+#'   \item \code{"loglinear"}
+#' }
 #' @param warnings, List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.
 #'    Defaults to \code{FALSE}.
 ModeratedNonLinearFactorAnalysis <- function(
@@ -120,6 +126,7 @@ ModeratedNonLinearFactorAnalysis <- function(
           showSyntax = FALSE,
           splitContinuousVariablesIntoGroups = 2,
           syncAnalysisBox = FALSE,
+          thresholdSpacing = "constant",
           warnings = FALSE) {
 
    options <- mget(names(formals(sys.function())), envir = environment(), inherits = FALSE)
@@ -131,7 +138,7 @@ ModeratedNonLinearFactorAnalysis <- function(
       jaspBase::storeDataSet(data)
    }
 
-   optionsWithFormula <- c("categoricalIndicatorLink", "errorCalculationMethod", "factorScoreMethod", "factorScoreModel", "factors", "includeIndividualModerationsList", "moderatorInteractionTerms", "moderators", "plotModelList", "residualCorrelationIndicator1", "residualCorrelationIndicator2")
+   optionsWithFormula <- c("categoricalIndicatorLink", "errorCalculationMethod", "factorScoreMethod", "factorScoreModel", "factors", "includeIndividualModerationsList", "moderatorInteractionTerms", "moderators", "plotModelList", "residualCorrelationIndicator1", "residualCorrelationIndicator2", "thresholdSpacing")
    for (name in optionsWithFormula) {
       if ((name %in% optionsWithFormula) && inherits(options[[name]], "formula")) options[[name]] = jaspBase::jaspFormula(options[[name]], data)   }
 

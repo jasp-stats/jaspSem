@@ -160,7 +160,12 @@
   }
   if (type == "intercepts") {
     if (any(rows[["kind"]] == "shift"))
-      notes <- c(notes, gettext("A positive shift lowers all thresholds of the indicator."))
+      notes <- c(notes, if (is.null(built[["spacing"]])) gettext("A positive shift lowers all thresholds of the indicator.")
+                        else gettext("A positive shift lowers the average threshold of the indicator."))
+    if (identical(built[["spacing"]], "linear"))
+      notes <- c(notes, gettext("Spacing rows: the change in the distance between two adjacent thresholds per unit of the moderator term (per standard deviation for continuous moderators); a positive value widens the category between them."))
+    if (identical(built[["spacing"]], "loglinear"))
+      notes <- c(notes, gettext("Spacing rows show multiplicative ratios: the distance between two adjacent thresholds is multiplied by the ratio per unit of the moderator term (per standard deviation for continuous moderators); z and p test a ratio of 1."))
     notes <- c(notes, built[["categoryNotes"]])
   }
   if (type == "residualVariances") {
@@ -313,6 +318,17 @@
     for (m in byMod(rowsOf("beta", item = j)))
       add("intercepts", if (shift) "shift" else "moderation",
           if (shift) gettextf("Shift: %s", term(par[["mod"]][m])) else term(par[["mod"]][m]), m, indicatorLabel = item(j))
+    # threshold spacing: one row per gap (k: its upper threshold) and moderator term; log-linear gaps as ratios
+    gaps <- rowsOf("gap", item = j)
+    for (g in gaps[order(par[["k"]][gaps], par[["mod"]][gaps])]) {
+      k <- par[["k"]][g]
+      if (identical(model[["threshold_spacing"]], "loglinear"))
+        add("intercepts", "ratio", gettextf("Spacing of thresholds %1$d and %2$d: %3$s (ratio)", k - 1L, k,
+                                            term(par[["mod"]][g])), g, indicatorLabel = item(j))
+      else
+        add("intercepts", "moderation", gettextf("Spacing of thresholds %1$d and %2$d: %3$s", k - 1L, k,
+                                                 term(par[["mod"]][g])), g, indicatorLabel = item(j))
+    }
   }
 
   # Residual variances (continuous items): baseline exp(omega0), moderation rows as ratios exp(omega); at a verified
@@ -363,8 +379,9 @@
   rows <- if (length(out) == 0) .mnlfaEmptyParameterRows() else
     do.call(rbind, lapply(out, as.data.frame, stringsAsFactors = FALSE))
   # psi (the variance of the residual factor of a residual correlation) is reported in the residual-correlation table
-  known <- c("lambda0", "lambda1", "nu0", "tau", "beta", "omega0", "omega", "gamma", "delta", "r0", "r1", "psi")
+  known <- c("lambda0", "lambda1", "nu0", "tau", "beta", "gap", "omega0", "omega", "gamma", "delta", "r0", "r1", "psi")
   list(rows = rows, categoryNotes = categoryNotes, unknownBlocks = unique(setdiff(par[["block"]], known)),
+       spacing = if (any(par[["block"]] == "gap")) model[["threshold_spacing"]],
        hasThresholds = any(rows[["kind"]] == "threshold"), hasIntercepts = any(rows[["table"]] == "intercepts" &
                                                                                  rows[["kind"]] == "baseline"))
 }
@@ -532,6 +549,8 @@
   }
 
   table$addFootnote(gettext("Each row is the factor-mean effect in the fitted model if the intercept or thresholds of that indicator are taken as invariant for this effect. The data cannot show for which indicator this holds: rows can differ by sampling error alone, and similar rows can share the same bias. Intervals are pointwise. The loading decisions are taken as given."))
+  if (any(model[["par"]][["block"]] == "gap"))
+    table$addFootnote(gettext("With threshold spacing, the average threshold of an indicator is taken as invariant; the spacing of its thresholds can still depend on the moderators."))
   for (d in names(built[["moderated"]]))
     table$addFootnote(gettextf("Not shown for factor '%1$s' because their loadings are moderated: %2$s. Refitting the model with another anchor for this factor can change the fit, the estimates, their signs and their intervals.",
                                factor(as.integer(d)), paste(item(built[["moderated"]][[d]]), collapse = ", ")))

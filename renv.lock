@@ -274,8 +274,8 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "hrgodmann",
       "RemoteRepo": "MoFIA",
-      "RemoteRef": "a5b2b8e7164f5a69531289cf6d8117c9441bcc44",
-      "RemoteSha": "a5b2b8e7164f5a69531289cf6d8117c9441bcc44"
+      "RemoteRef": "57f9cb34f902fed805ede0b1298f477ce8789726",
+      "RemoteSha": "57f9cb34f902fed805ede0b1298f477ce8789726"
     },
     "OpenMx": {
       "Package": "OpenMx",

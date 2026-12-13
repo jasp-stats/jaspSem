@@ -25,8 +25,11 @@
 # The residual correlation: part of every model's definition (not of the prepared data).
 .mnlfaRescorDeps <- c("residualCorrelationIndicator1", "residualCorrelationIndicator2", "residualCorrelationSign")
 
+# The threshold spacing: part of every model's definition.
+.mnlfaSpacingDeps <- "thresholdSpacing"
+
 # Options that define all enabled models together; the display of the MoFIA results depends on them.
-.mnlfaMofiaModelDeps <- c(.mnlfaBaseDeps, .mnlfaRescorDeps, "includeIndividualModerationsList", "invarianceTestConfigural",
+.mnlfaMofiaModelDeps <- c(.mnlfaBaseDeps, .mnlfaRescorDeps, .mnlfaSpacingDeps, "includeIndividualModerationsList", "invarianceTestConfigural",
                           "invarianceTestMetric", "invarianceTestScalar", "invarianceTestStrict",
                           "invarianceTestCustom")
 
@@ -177,7 +180,7 @@
     result[["args"]]          <- args[names(args) != "data"]
   }
   state <- createJaspState(result)
-  state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, key))
+  state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, .mnlfaSpacingDeps, key))
   jaspResults[[stateKey]] <- state
   return(result)
 }
@@ -209,7 +212,7 @@
     result <- .mnlfaFitModel(models[[key]][["mofiaModel"]], spec[["link"]])
     result[["signature"]] <- .mnlfaFitSignature(spec, key)
     state <- createJaspState(result)
-    state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, key, "categoricalIndicatorLink"))
+    state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, .mnlfaSpacingDeps, key, "categoricalIndicatorLink"))
     jaspResults[[paste0("mofiaFitState_", key)]] <- state
     fits[[key]] <- result
     jaspBase::progressbarTick()
@@ -218,7 +221,7 @@
 }
 
 .mnlfaFitSignature <- function(spec, key) list(model = spec[["models"]][[key]], link = spec[["link"]],
-                                                rescor = spec[["rescor"]])
+                                                rescor = spec[["rescor"]], spacing = spec[["thresholdSpacing"]])
 
 # Per model, only what is shown nowhere else: its specification footnotes (ignored settings) and, under "Show
 # warnings", MoFIA's full estimation-error message (the fit table shows a short text) and MoFIA's other warnings

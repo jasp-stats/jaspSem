@@ -389,9 +389,18 @@
       curves[[1]] <- curve("", rowsOf("nu0", item = j), rowsOf("beta", item = j))
     } else {
       thresholds <- rowsOf("tau", item = j)
-      for (i in thresholds[order(par[["k"]][thresholds])])
-        curves[[length(curves) + 1]] <- curve(.mnlfaPlotThresholdLabel(model, j, par[["k"]][i], categoryLevels), i,
-                                              rowsOf("beta", item = j), sign = -1)
+      thresholds <- thresholds[order(par[["k"]][thresholds])]
+      gaps       <- rowsOf("gap", item = j)
+      for (i in thresholds) {
+        cv <- curve(.mnlfaPlotThresholdLabel(model, j, par[["k"]][i], categoryLevels), i, rowsOf("beta", item = j),
+                    sign = -1)
+        if (length(gaps) > 0) {             # moderated spacing: each threshold has its own curve (.mnlfaSpacingCurve)
+          cv[["moderation"]] <- c(cv[["moderation"]], gaps)
+          cv[["spacing"]]    <- list(k = par[["k"]][i], tau = thresholds, gaps = gaps, beta = rowsOf("beta", item = j),
+                                     form = model[["threshold_spacing"]])
+        }
+        curves[[length(curves) + 1]] <- cv
+      }
     }
   } else if (parameter == "residualVariances") {
     curves[[1]] <- curve("", rowsOf("omega0", item = j), rowsOf("omega", item = j), transform = "exp")
@@ -451,6 +460,10 @@
   noted       <- character(0)
   for (id in seq_along(curves)) {
     cv    <- curves[[id]]
+    if (!is.null(cv[["spacing"]])) {      # a threshold with moderated spacing: its value and gradient at each point
+      sc    <- .mnlfaSpacingCurve(cv[["spacing"]], theta, X, par)
+      index <- sc[["index"]]; G <- sc[["G"]]; eta <- sc[["eta"]]
+    } else {
     index <- c(if (!is.na(cv[["base"]])) cv[["base"]], cv[["moderation"]])
     G     <- matrix(0, nrow(X), length(index))
     if (!is.na(cv[["base"]]))
@@ -459,6 +472,7 @@
     for (k in seq_along(cv[["moderation"]]))
       G[, offset + k] <- cv[["sign"]] * X[, par[["mod"]][cv[["moderation"]][k]]]
     eta <- if (length(index) > 0) as.vector(G %*% theta[index]) else rep(0, nrow(X))
+    }
     se  <- rep(NA_real_, nrow(X))
     # the points at which a parameter with a note enters the curve
     usesAny <- function(sel) rowSums(G[, sel, drop = FALSE] != 0) > 0
@@ -502,6 +516,47 @@
        xDiscrete = grid[["xDiscrete"]], xLevels = grid[["xLevels"]], lineLevels = grid[["lineLevels"]],
        fixedNote = grid[["fixedNote"]], moderated = length(moderation) > 0,
        terms = vapply(sort(varying), termLabel, ""), badVariance = badVariance, notes = noted)
+}
+
+#' One threshold of an item with moderated spacing at the plot points
+#'
+#' MoFIA's centred parameterization: with thresholds tau (L of them, at the moderators' 0), gap predictors
+#' z_r = sum of gap[r] * x, H = D'(DD')^-1 (D: first differences), the threshold k at x is
+#' tau_k + sum_r H[k, r] v_r - sum beta * x, with v_r = z_r (linear) or (tau_{r+1} - tau_r)(exp(z_r) - 1)
+#' (log-linear). Returns the parameter indices (`index`), the value (`eta`) and its gradient (`G`, points x
+#' parameters) for the delta-method band. `X`: the model matrix at the plot points (columns as `par$mod`).
+#' @noRd
+.mnlfaSpacingCurve <- function(spacing, theta, X, par) {
+  tau  <- spacing[["tau"]]; gaps <- spacing[["gaps"]]; beta <- spacing[["beta"]]; k <- spacing[["k"]]
+  L    <- length(tau)
+  D    <- diff(diag(L))
+  H    <- t(D) %*% solve(D %*% t(D))
+  r    <- par[["k"]][gaps] - 1L                             # gap row of each gap parameter (1 .. L - 1)
+  Z    <- vapply(seq_len(L - 1), function(row) {
+    sel <- gaps[r == row]
+    if (length(sel) == 0) rep(0, nrow(X)) else as.vector(X[, par[["mod"]][sel], drop = FALSE] %*% theta[sel])
+  }, numeric(nrow(X)))
+  Z    <- matrix(Z, nrow(X), L - 1)
+  loglinear <- identical(spacing[["form"]], "loglinear")
+  b    <- diff(theta[tau])                                   # baseline gaps
+  V    <- if (loglinear) sweep(exp(Z) - 1, 2, b, `*`) else Z
+  shift <- if (length(beta) > 0) as.vector(X[, par[["mod"]][beta], drop = FALSE] %*% theta[beta]) else 0
+  eta  <- theta[tau[k]] + as.vector(V %*% H[k, ]) - shift
+  # gradient: thresholds, gaps, shifts
+  Gtau <- matrix(0, nrow(X), L); Gtau[, k] <- 1
+  if (loglinear)
+    for (row in seq_len(L - 1)) {                          # v_row depends on tau_row and tau_row+1
+      w <- H[k, row] * (exp(Z[, row]) - 1)
+      Gtau[, row + 1] <- Gtau[, row + 1] + w
+      Gtau[, row]     <- Gtau[, row] - w
+    }
+  Ggap <- vapply(seq_along(gaps), function(g) {
+    x <- X[, par[["mod"]][gaps[g]]]
+    if (loglinear) H[k, r[g]] * b[r[g]] * exp(Z[, r[g]]) * x else H[k, r[g]] * x
+  }, numeric(nrow(X)))
+  Gbeta <- vapply(beta, function(i) -X[, par[["mod"]][i]], numeric(nrow(X)))
+  G <- cbind(Gtau, matrix(Ggap, nrow(X)), matrix(Gbeta, nrow(X)))
+  return(list(index = c(tau, gaps, beta), eta = eta, G = G))
 }
 
 # ---- building the plots ----

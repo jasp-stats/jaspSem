@@ -29,7 +29,8 @@
       return(list())
     return(stats::setNames(as.list(rep(TRUE, length(factors))), factors))
   }
-  list(
+  thresholdModeration <- .mnlfaItemModeration(m, "intercepts", .mnlfaPreparedDesign(prepared))
+  args <- list(
     data                 = prepared[["data"]],
     items                = spec[["indicators"]],
     loadings             = stats::setNames(lapply(spec[["factors"]], `[[`, "indicators"), spec[["factorNames"]]),
@@ -37,7 +38,7 @@
     standardize          = TRUE,
     continuous           = spec[["continuous"]],
     loading_moderation   = .mnlfaItemModeration(m, "loadings",   .mnlfaPreparedDesign(prepared)),
-    threshold_moderation = .mnlfaItemModeration(m, "intercepts", .mnlfaPreparedDesign(prepared)),
+    threshold_moderation = thresholdModeration,
     resvar_moderation    = m[["residualVariances"]],
     mean_moderation      = factorList(m[["means"]]),
     var_moderation       = factorList(m[["variances"]]),
@@ -47,6 +48,29 @@
     sparse               = 5,
     rescor               = spec[["rescor"]]
   )
+  if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant")) {
+    args[["threshold_spacing"]]  <- spec[["thresholdSpacing"]]
+    args[["spacing_moderation"]] <- .mnlfaSpacingModeration(spec, prepared, thresholdModeration)
+  }
+  return(args)
+}
+
+#' The spacing moderation of a model with Linear or Log-linear threshold spacing
+#'
+#' One setting for all ordinal indicators: every ordinal indicator with at least three observed categories, anchors
+#' included, gets gap effects for the moderator columns that any intercept or threshold of the model depends on (TRUE:
+#' all columns). FALSE if no intercept or threshold of the model is moderated (e.g. Scalar): then all thresholds are
+#' invariant. The intercept (thresholds) settings of an indicator then concern its average threshold (MoFIA centres
+#' the gap effects on it). `thresholdModeration` as returned by .mnlfaItemModeration(); binary indicators have no gaps.
+#' @noRd
+.mnlfaSpacingModeration <- function(spec, prepared, thresholdModeration) {
+  ordinal  <- setdiff(spec[["indicators"]], spec[["continuous"]])
+  eligible <- ordinal[vapply(ordinal, function(item) length(unique(stats::na.omit(prepared[["data"]][[item]]))) >= 3, TRUE)]
+  if (length(thresholdModeration) == 0 || length(eligible) == 0)
+    return(FALSE)
+  columns <- if (!is.list(thresholdModeration) || any(vapply(thresholdModeration, isTRUE, TRUE))) TRUE
+             else unique(unlist(thresholdModeration, use.names = FALSE))
+  return(stats::setNames(rep(list(columns), length(eligible)), eligible))
 }
 
 #' The moderated loadings or intercepts (thresholds) of a model, as mofia_model() takes them
