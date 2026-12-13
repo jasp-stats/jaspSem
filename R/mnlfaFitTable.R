@@ -375,11 +375,12 @@
     notes <- c(notes, gettext("In both models the residual correlation is at its bound (0), so the comparison corresponds to that of the models without it; whether the models end at the bound depends on the data, so the test is conditional on that event."))
   warnings   <- result[["warnings"]]
   # Different numbers of quadrature nodes: each fit passed MoFIA's accuracy check (default accuracy 0.005 in the
-  # log-likelihood), so this is a note, not a problem. Other quadrature warnings keep their wording.
+  # log-likelihood), so Delta(-2LL) is accurate to about 0.02: a note, not a problem. Other quadrature warnings keep
+  # their wording.
   nodes      <- grepl("use different numbers of quadrature nodes", warnings, fixed = TRUE)
   quadrature <- grepl("quadrature", warnings, ignore.case = TRUE) & !nodes
   if (any(nodes))
-    notes <- c(notes, gettextf("%1$s and %2$s were integrated with different numbers of quadrature nodes, each chosen by the accuracy check; both log-likelihoods are accurate to 0.005, which is negligible for the test.",
+    notes <- c(notes, gettextf("%1$s and %2$s were integrated with different numbers of quadrature nodes, each chosen by the accuracy check (the log-likelihood changes by less than 0.005 with a finer rule); \u0394(\u22122LL) is therefore accurate to about 0.02.",
                                label, largerLabel))
   if (any(quadrature))
     notes <- c(notes, gettextf("Test of %1$s (fit0) against %2$s (fit1): MoFIA reported a quadrature problem: %3$s",
