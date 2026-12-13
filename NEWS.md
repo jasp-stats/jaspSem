@@ -66,7 +66,7 @@
   * unmoderated residual variances (Strict and Custom): corrected display (see Fixed);
   * pairs of models that are not nested, such as Configural vs Metric with the boxes of the earlier version: no test is shown (before: a test);
   * plots, syntax, warnings and convergence notes look different.
-* MNLFA: analyses saved with an earlier version have no standard-error choice, so they open with the new default, Huber-White sandwich. The earlier version reported standard errors from the inverse observed information: choose **Standard** under Estimation Options → **Standard errors** to get that type again. The estimates, −2LL and information criteria do not depend on this choice; standard errors, confidence intervals, p-values and the fit-table tests do.
+* MNLFA: analyses saved with an earlier version open with **Standard** errors (from the inverse observed information), the type that version reported; new analyses default to Huber-White sandwich. Choose under Estimation Options → **Standard errors**. The estimates, −2LL and information criteria do not depend on this choice; standard errors, confidence intervals, p-values and the fit-table tests do.
 
 ## Removed
 * MNLFA: the OpenMx/mxsem code and its versions of the **Global Invariance Fit** table, the parameter tables, plots and syntax (replaced by the MoFIA output); OpenMx and mxsem are no longer direct dependencies of jaspSem (OpenMx is still installed with semPlot, which the path diagrams of other analyses use).

@@ -3,6 +3,24 @@ import JASP.Module
 
 Upgrades
 {
+	// MNLFA: the earlier version (OpenMx) had no standard-error choice and reported standard errors from the inverse
+	// observed information. Its analyses open with that type ("standard") instead of the new default (Huber-White
+	// sandwich), so that a reopened analysis shows standard errors, intervals, p-values and tests of the kind it showed
+	// before. An analysis that already has the choice keeps it.
+	Upgrade
+	{
+		functionName:		"ModeratedNonLinearFactorAnalysis"
+		fromVersion:		"0.97.1"
+		toVersion:			"0.98.0"
+
+		ChangeSetValue
+		{
+			name:		"errorCalculationMethod"
+			condition:	function(options) { return options["errorCalculationMethod"] === undefined; }
+			jsonValue:	"standard"
+		}
+	}
+
 	Upgrade
 	{
 		functionName: 		"SEMSimple"
