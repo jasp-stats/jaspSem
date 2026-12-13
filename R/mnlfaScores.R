@@ -101,7 +101,9 @@
   previous <- jaspResults[["mofiaScoreColumnNames"]]
   if (!is.null(previous)) {
     .mnlfaDeleteOwnColumns(previous$object)
-    jaspResults[["mofiaScoreColumnNames"]] <- NULL
+    # a column whose deletion did not succeed stays on record, so that a later run can still remove it
+    left <- previous$object[vapply(previous$object, function(name) isTRUE(try(jaspBase:::columnExists(name), silent = TRUE)), TRUE)]
+    jaspResults[["mofiaScoreColumnNames"]] <- if (length(left) > 0) createJaspState(left)
   }
   return()
 }
@@ -131,22 +133,28 @@
   if (!is.null(jaspResults[["mofiaFactorScoreTable"]]))
     return()
 
-  table <- createJaspTable(gettext("Factor Scores"))
-  table$dependOn(.mnlfaScoreDeps())
-  table$position <- 102.8
-  jaspResults[["mofiaFactorScoreTable"]] <- table
-  table$addColumnInfo(name = "factor",  title = gettext("Factor"),                type = "string")
-  table$addColumnInfo(name = "column",  title = gettext("Column"),                type = "string")
-  saveSe <- isTRUE(options[["factorScoreStandardErrorSavedToData"]])   # absent in files saved before this option
-  if (saveSe)
-    table$addColumnInfo(name = "seColumn", title = gettext("Standard error column"), type = "string")
-  table$addColumnInfo(name = "scored",  title = gettext("Cases with a score"),    type = "integer")
-  table$addColumnInfo(name = "missing", title = gettext("Cases without a score"), type = "integer")
+  saveSe    <- isTRUE(options[["factorScoreStandardErrorSavedToData"]])   # absent in files saved before this option
+  makeTable <- function() {
+    table <- createJaspTable(gettext("Factor Scores"))
+    table$dependOn(.mnlfaScoreDeps())
+    table$position <- 102.8
+    jaspResults[["mofiaFactorScoreTable"]] <- table
+    table$addColumnInfo(name = "factor",  title = gettext("Factor"),                type = "string")
+    table$addColumnInfo(name = "column",  title = gettext("Column"),                type = "string")
+    if (saveSe)
+      table$addColumnInfo(name = "seColumn", title = gettext("Standard error column"), type = "string")
+    table$addColumnInfo(name = "scored",  title = gettext("Cases with a score"),    type = "integer")
+    table$addColumnInfo(name = "missing", title = gettext("Cases without a score"), type = "integer")
+    return(table)
+  }
 
   previous <- jaspResults[["mofiaScoreColumnNames"]]$object
   finish   <- function(written) {
-    .mnlfaDeleteOwnColumns(setdiff(previous, written))
-    state <- createJaspState(written)            # no dependencies: the record of owned columns persists
+    stale <- setdiff(previous, written)
+    .mnlfaDeleteOwnColumns(stale)
+    # a column whose deletion did not succeed stays on record, so that a later run can still remove it
+    left  <- stale[vapply(stale, function(name) isTRUE(try(jaspBase:::columnExists(name), silent = TRUE)), TRUE)]
+    state <- createJaspState(c(written, left))   # no dependencies: the record of owned columns persists
     jaspResults[["mofiaScoreColumnNames"]] <- state
     return()
   }
@@ -171,11 +179,15 @@
       reason <- .mnlfaWleUnavailable(fits[[key]][["fit"]], spec[["decoded"]])
   }
   if (!is.null(reason)) {
+    # no scores: the columns of an earlier run are removed first, before this run's table exists, as when the option
+    # is switched off (in JASP Desktop 0.98 a column deleted after the table was attached stayed, pending)
+    .mnlfaRemoveScoreOutput(jaspResults)
+    table <- makeTable()
     for (note in reason)
       table$addFootnote(note)
-    finish(character(0))
     return()
   }
+  table <- makeTable()
 
   titles  <- spec[["factorTitles"]]
   prefix  <- .mnlfaPlotValue(options[["factorScoreColumnPrefix"]])

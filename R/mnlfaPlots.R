@@ -30,35 +30,28 @@
 
 #' The values of the plot rows per model and parameter type
 #'
-#' Per enabled model whose settings are valid, and per parameter type, the indicators (display names) or factors
-#' (titles) whose parameter is moderated in the MoFIA model built from these settings (the same lists that
-#' `.mnlfaModelArgs` passes); the correlation row "<title 1>:<title 2>" with exactly two factors and a moderated
-#' correlation. Stable values (names and titles, never positions), so that a request survives a rebuild of the source.
-#' Lists, so that a single value stays an array.
+#' Per enabled model and parameter type, every indicator (display names) or factor (titles) that has the parameter:
+#' the loadings and intercepts (thresholds) of all indicators, the residual variances of the continuous ones, the
+#' variances and means of all factors, and with exactly two factors their correlation ("<title 1>:<title 2>"); the
+#' same tabs as the form shows. All of them, not only the moderated ones: a tab without rows made JASP's TabView lose
+#' the rows of the other tabs until they were clicked twice (as the empty residual-variance tab did, 51b44c4), and a
+#' parameter that a model does not moderate is plotted as a constant curve with a note. Also for a model whose settings
+#' are refused, for the same reason. Stable values (names and titles, never positions), so that a request survives a
+#' rebuild of the source. Lists, so that a single value stays an array.
 #' @noRd
 .mnlfaPlotSource <- function(spec) {
-  out    <- list()
-  titles <- stats::setNames(spec[["factorTitles"]], spec[["factorNames"]])
-  for (key in names(spec[["models"]])) {
-    m <- spec[["models"]][[key]]
-    if (length(m[["errors"]]) > 0)
-      next
-    indicators <- list()
-    for (parameter in c("loadings", "intercepts", "residualVariances"))
-      if (length(m[[parameter]]) > 0)
-        indicators[[parameter]] <- as.list(unname(spec[["decoded"]][m[[parameter]]]))
-    factors <- list()
-    for (parameter in c("variances", "means"))
-      if (length(m[[parameter]]) > 0)
-        factors[[parameter]] <- as.list(unname(titles[m[[parameter]]]))
-    if (length(spec[["factors"]]) == 2 && isTRUE(m[["covariances"]]))
-      factors[["covariances"]] <- list(paste(spec[["factorTitles"]], collapse = ":"))
-    entry <- list()
-    if (length(indicators) > 0) entry[["indicators"]] <- indicators
-    if (length(factors) > 0)    entry[["factors"]]    <- factors
-    if (length(entry) > 0)
-      out[[key]] <- entry
-  }
+  indicators <- as.list(unname(spec[["decoded"]][spec[["indicators"]]]))
+  continuous <- as.list(unname(spec[["decoded"]][spec[["continuous"]]]))
+  factors    <- as.list(unname(spec[["factorTitles"]]))
+  entry      <- list(indicators = list(loadings = indicators, intercepts = indicators),
+                     factors    = list(variances = factors, means = factors))
+  if (length(continuous) > 0)
+    entry[["indicators"]][["residualVariances"]] <- continuous
+  if (length(factors) == 2)
+    entry[["factors"]][["covariances"]] <- list(paste(spec[["factorTitles"]], collapse = ":"))
+  out <- list()
+  for (key in names(spec[["models"]]))
+    out[[key]] <- entry
   return(out)
 }
 
@@ -70,7 +63,7 @@
   if (!is.null(jaspResults[["mofiaPlotOptionsForQml"]]))
     return()
   spec  <- .mnlfaReadSpec(options, dataset)
-  value <- if (length(spec[["errors"]]) == 0) .mnlfaPlotSource(spec) else list()
+  value <- tryCatch(.mnlfaPlotSource(spec), error = function(e) list())    # also while the settings have an error
   src   <- createJaspQmlSource(sourceID = "plotOptionsForQml", value = value)
   src$dependOn(.mnlfaMofiaModelDeps)
   jaspResults[["mofiaPlotOptionsForQml"]] <- src

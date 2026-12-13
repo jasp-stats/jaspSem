@@ -87,7 +87,7 @@
 # The texts of the residual-correlation table.
 .mnlfaRescorNotes <- function() {
   list(
-    general            = gettext("The correlation of the two indicators' latent-response residuals, conditional on the factors and moderators. It is part of each model's definition, not a hypothesis the model tests, so it is reported without standard error, test or interval. It is not the residual correlation of 'Check model fit per group', which compares observed and model-implied correlations."),
+    general            = gettext("The correlation of the two indicators' latent-response residuals, conditional on the factors and moderators. It is part of each model's definition, not a hypothesis the model tests, so it is reported without standard error, test or interval."),
     boundary           = gettext("At its bound (0): the data show no dependence in the chosen direction. There may be little dependence, the opposite sign, or a small dependence that ends at 0 by sampling variation. At the bound the model equals the model without the pair."),
     boundaryUnverified = gettext("At its bound (0), but this solution is not verified as a maximum, so comparisons with this model are not available."),
     poorlyDetermined   = gettext("Poorly determined by these data: its internal standard error exceeds 0.10."),

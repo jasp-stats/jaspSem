@@ -574,6 +574,7 @@ Form
 
 			DropDown
 			{
+				id:				residualCorrelationIndicator1
 				name:			"residualCorrelationIndicator1"
 				enabled:		hasOrdinalIndicators
 				label:			qsTr("Indicator 1")
@@ -584,6 +585,7 @@ Form
 
 			DropDown
 			{
+				id:				residualCorrelationIndicator2
 				name:			"residualCorrelationIndicator2"
 				enabled:		hasOrdinalIndicators
 				label:			qsTr("Indicator 2")
@@ -596,6 +598,8 @@ Form
 			{
 				name:					"residualCorrelationSign"
 				title:					qsTr("Sign")
+				// only with a pair: otherwise the sign has no effect, and changing it would only refit the models
+				enabled:				hasOrdinalIndicators && residualCorrelationIndicator1.currentValue !== "" && residualCorrelationIndicator2.currentValue !== "" && residualCorrelationIndicator1.currentValue !== residualCorrelationIndicator2.currentValue
 				radioButtonsOnSameRow:	true
 				info:					qsTr("The direction of the residual correlation, chosen from the coding of the indicators and the expected dependence. If the data point to the other direction, the estimate is 0.")
 
@@ -750,7 +754,7 @@ Form
 	{
 		title: qsTr("Plots")
 		id: plots
-		info: qsTr("Plot how a moderated parameter changes with the moderators, with pointwise confidence bands. For each model and parameter, the rows list the indicators or factors whose parameter depends on the moderators.")
+		info: qsTr("Plot how a parameter changes with the moderators, with pointwise confidence bands. For each model and parameter, the rows list all indicators or factors; a parameter that the model does not moderate is drawn as a constant curve.")
 
 		TabView
 		{
