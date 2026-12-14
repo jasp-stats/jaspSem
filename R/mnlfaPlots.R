@@ -253,7 +253,7 @@
 #' recorded on the analysed sample (`design$info`, `design$xlevels`). A two-valued moderator enters the model coded 0/1
 #' (`binaryValues`: its original lower and higher value, by variable, see `.mnlfaPrepareData`); it is labelled with its
 #' original values. Returns `newdata` (the model's coding), the displayed x and line values and labels, whether x is
-#' discrete, and the note on the fixed moderators.
+#' discrete, and `fixed`: the description of each held moderator's value, named by the moderator.
 #' @noRd
 .mnlfaPlotGrid <- function(design, xVar, lineVar, decoded, binaryValues = list()) {
   info <- design[["info"]]
@@ -307,13 +307,13 @@
       newdata[[v]] <- rep(lValues, each = length(xValues))
     } else if (i[["type"]] == "continuous") {
       newdata[[v]] <- rep(i[["mean"]], n)
-      fixed <- c(fixed, gettextf("%1$s at its mean (%2$s)", name(v), format3(i[["mean"]])))
+      fixed[[v]] <- gettextf("%1$s at its mean (%2$s)", name(v), format3(i[["mean"]]))
     } else if (i[["type"]] == "binary") {
       newdata[[v]] <- rep(0, n)
-      fixed <- c(fixed, gettextf("%1$s = %2$s (reference group)", name(v), binaryLabels(v, 0)))
+      fixed[[v]] <- gettextf("%1$s = %2$s (reference group)", name(v), binaryLabels(v, 0))
     } else {
       newdata[[v]] <- rep(design[["xlevels"]][[v]][1], n)
-      fixed <- c(fixed, gettextf("%1$s at its reference level (%2$s)", name(v), design[["xlevels"]][[v]][1]))
+      fixed[[v]] <- gettextf("%1$s at its reference level (%2$s)", name(v), design[["xlevels"]][[v]][1])
     }
   }
   newdata <- as.data.frame(newdata, stringsAsFactors = FALSE, optional = TRUE)
@@ -326,8 +326,7 @@
        line       = if (is.null(lineVar)) rep("", n) else rep(lineLabels(lineVar, lValues), each = length(xValues)),
        lineValue  = if (is.null(lineVar)) rep(NA, n) else rep(lValues, each = length(xValues)),
        lineLevels = if (is.null(lineVar)) character(0) else lineLabels(lineVar, lValues),
-       fixedNote  = if (length(fixed) > 0)
-         gettextf("Other moderators: %s.", paste(fixed, collapse = "; ")) else character(0))
+       fixed      = fixed)
 }
 
 # ---- the plotted quantity ----
@@ -505,17 +504,29 @@
   }
   data <- do.call(rbind, rows)
 
-  # The moderator terms that vary along the plot (display labels) and whether the parameter is moderated at all.
+  # Whether the parameter is moderated at all and whether it depends on a plotted moderator (a term with that variable).
   moderation <- unique(unlist(lapply(curves, function(cv) par[["mod"]][cv[["moderation"]]]), use.names = FALSE))
   plotted    <- c(moderators[["x"]], moderators[["lines"]])
   varying    <- moderation[vapply(moderation, function(m) any(attr(X, "termVariables")[[m]] %in% plotted), TRUE)]
-  columns    <- colnames(model[["X"]])
-  labels     <- .mnlfaTermLabels(model[["design"]], columns, decoded)
-  termLabel  <- function(m) if (!is.null(labels)) labels[[columns[m]]] else columns[m]
+  # A parameter depends on a subset of the moderators, with all terms of that subset (interactions and powers follow
+  # their moderators), so the note names the moderators it does not depend on, plotted or held; the axes and lines
+  # show the others. For the held ones it depends on, their value is stated. Unmoderated parameters and parameters
+  # without a plotted moderator have their own note (the curve is constant).
+  fixed      <- grid[["fixed"]]
+  uses       <- unique(unlist(attr(X, "termVariables")[moderation], use.names = FALSE))
+  unused     <- setdiff(c(if (length(varying) > 0) plotted, names(fixed)), uses)
+  name       <- function(v) if (v %in% names(decoded)) decoded[[v]] else v
+  fixedNote  <- if (length(moderation) > 0)
+    c(if (any(names(fixed) %in% uses))
+        gettextf("Other moderators: %s.", paste(fixed[names(fixed) %in% uses], collapse = "; ")),
+      if (length(unused) > 0)
+        sprintf(ngettext(length(unused), "The parameter does not depend on the moderator %s.",
+                         "The parameter does not depend on the moderators %s."),
+                paste(vapply(unused, name, ""), collapse = ", ")))
   list(data = data, curves = vapply(curves, `[[`, "", "label"), transform = curves[[1]][["transform"]],
        xDiscrete = grid[["xDiscrete"]], xLevels = grid[["xLevels"]], lineLevels = grid[["lineLevels"]],
-       fixedNote = grid[["fixedNote"]], moderated = length(moderation) > 0,
-       terms = vapply(sort(varying), termLabel, ""), badVariance = badVariance, notes = noted)
+       fixedNote = fixedNote, moderated = length(moderation) > 0,
+       dependsOnPlotted = length(varying) > 0, badVariance = badVariance, notes = noted)
 }
 
 #' One threshold of an item with moderated spacing at the plot points
@@ -696,11 +707,7 @@
   }
   if (!data[["moderated"]])
     notes <- c(notes, gettextf("This parameter is not moderated in model %s; the curve is constant.", label))
-  else if (length(data[["terms"]]) > 0)
-    notes <- c(notes, sprintf(ngettext(length(data[["terms"]]), "The curve includes the moderator term %s.",
-                                       "The curve includes the moderator terms %s."),
-                              paste(data[["terms"]], collapse = ", ")))
-  else
+  else if (!data[["dependsOnPlotted"]])
     notes <- c(notes, gettextf("In model %s, this parameter does not depend on the plotted moderators; the curve is constant.", label))
   notes <- c(notes, moderators[["notes"]], data[["fixedNote"]])
 
