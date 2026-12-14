@@ -55,6 +55,48 @@ test_that("Basic SEM covariance parameter table works", {
 })
 
 
+test_that("Comparing a regression and a factor model preserves both standalone fits in either order", {
+  regression <- options$models[[1L]]
+  factorModel <- list(name = "FactorOnly", syntax = list(
+    modelOriginal = "F =~ x1 + x2 + x3 + y1", columns = regression$syntax$columns
+  ))
+  fitRows <- function(models) {
+    opts <- options
+    opts$models <- models
+    fit <- jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), opts)
+    rows <- fit$results$modelContainer$collection$modelContainer_fittab$data
+    expect_length(rows, length(models))
+    names(rows) <- vapply(rows, `[[`, character(1L), "Model")
+    lapply(rows, `[`, c("Df", "Chisq", "PrChisq", "AIC", "BIC", "N", "npar", "nfree"))
+  }
+
+  standalone <- c(fitRows(list(regression)), fitRows(list(factorModel)))
+  expect_equal(standalone$FactorOnly$Df, 2)
+  for (models in list(list(regression, factorModel), list(factorModel, regression))) {
+    combined <- fitRows(models)
+    expect_equal(combined[names(standalone)], standalone)
+  }
+})
+
+test_that("User-defined parameters and automatic effects stay with their own model", {
+  regression <- options$models[[1L]]
+  defined <- list(name = "Defined", syntax = list(
+    modelOriginal = "x1 ~ b*x2 + x3 + y1\ntwice := 2*b", columns = regression$syntax$columns
+  ))
+  for (models in list(list(regression, defined), list(defined, regression))) {
+    opts <- options
+    opts$models <- models
+    fit <- jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), opts)
+    params <- fit$results$modelContainer$collection$modelContainer_params$collection
+    effects <- params$modelContainer_params_Model1$collection$modelContainer_params_Model1_toteff$data
+    user <- params$modelContainer_params_Defined$collection$modelContainer_params_Defined_def$data
+    expect_length(effects, 3L)
+    expect_length(user, 1L)
+    expect_equal(user[[1L]]$lhs, "twice")
+    expect_equal(user[[1L]]$est, 2 * parreg[[1L]]$est)
+  }
+})
+
 # Reliability, AVE, HTMT works
 options <- jaspTools::analysisOptions("SEM")
 options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "
@@ -317,6 +359,8 @@ results <- jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv
 
 test_that("Model fit table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_fittab"]][["data"]]
+  # Each model has 84 total parameters. The two sets of equality constraints
+  # reduce the free count to 81 and 78 respectively, for both group rows.
   jaspTools::expect_equal_tables(table,
                                  list(3189.26691715402, 3383.93591869107, 85.6796813843016, 70, "default",
                                       75, 0.0980338951401504, "", "", "", "all", 84, 84, 3184.34803034567,
@@ -327,14 +371,14 @@ test_that("Model fit table results match", {
                                       3, "all", 78, 84, 1638.81154499845, 1774.12864966057, 51.603527732831,
                                       70, "default", 37, 0.951434618744164, "", "", "", 1, 84, 84,
                                       1718.45537215556, 1856.01260957258, 34.0761536514706, 70, "default",
-                                      38, 0.999909631385078, "", "", "", 2, 81, 84, 1639.89265814398,
+                                      38, 0.999909631385078, "", "", "", 2, 84, 84, 1639.89265814398,
                                       1775.2097628061, 53.4279668719256, 73, "constrained", 37, 0.958714294372556,
-                                      0.609631201049421, 1.82443913909461, 3, 1, 78, 84, 1718.45537220169,
+                                      0.609631201049421, 1.82443913909461, 3, 1, 81, 84, 1718.45537220169,
                                       1856.0126096187, 34.5269699000821, 73, "constrained", 38, 0.999963257835091,
-                                      0.929556093266985, 0.450816248611517, 3, 2, 84, 84, 1639.89265813238,
+                                      0.929556093266985, 0.450816248611517, 3, 2, 81, 84, 1639.89265813238,
                                       1775.20976279449, 54.5525537466108, 76, "more constrained",
                                       37, 0.970044580307764, 0.771142273547436, 1.12458687468522,
-                                      3, 1, 81, 84, 1721.17917553332, 1858.73641295033, 38.1908170729296,
+                                      3, 1, 78, 84, 1721.17917553332, 1858.73641295033, 38.1908170729296,
                                       76, "more constrained", 38, 0.999911473827655, 0.300125123328536,
                                       3.66384717284748, 3, 2, 78, 84))
 })
