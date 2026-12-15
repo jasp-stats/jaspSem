@@ -141,16 +141,29 @@
   return()
 }
 
-# The prepared data, cached; they depend on the base options only.
+# The prepared data, cached; they depend on the base options only. A cached copy is used only while it holds the
+# current (encoded) column names of the indicators and moderators: JASP's column encoding can change between runs
+# without any option changing (the dependencies compare the visible names), and a stale copy then made every model
+# rebuilt from it fail with "Not in the data" (Desktop check of 15 Dec 2026, after a sign change). A copy whose
+# preparation stopped with errors is rebuilt as well; preparing the data is cheap.
 .mnlfaMofiaPreparedState <- function(jaspResults, spec, dataset) {
-  if (!is.null(jaspResults[["mofiaPreparedState"]]))
-    return(jaspResults[["mofiaPreparedState"]]$object)
+  cached <- jaspResults[["mofiaPreparedState"]]
+  if (!is.null(cached) && .mnlfaPreparedIsCurrent(cached$object, spec))
+    return(cached$object)
 
   prepared <- .mnlfaPrepareData(spec, dataset)
   state    <- createJaspState(prepared)
   state$dependOn(.mnlfaBaseDeps)
   jaspResults[["mofiaPreparedState"]] <- state
   return(prepared)
+}
+
+# Whether cached prepared data can be used for 'spec': prepared without errors, and their data hold every indicator and
+# moderator column under the name the current run uses.
+.mnlfaPreparedIsCurrent <- function(prepared, spec) {
+  if (!is.list(prepared) || length(prepared[["errors"]]) > 0 || !is.data.frame(prepared[["data"]]))
+    return(FALSE)
+  all(c(spec[["indicators"]], spec[["moderatorVariables"]]) %in% names(prepared[["data"]]))
 }
 
 #' The state of one model: specification, pre-checks and the MoFIA model
