@@ -1,7 +1,7 @@
 context("Structural Equation Modeling")
 
 options <- jaspTools::analysisOptions("SEM")
-options$models <- list(list(name = "Model1", syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
 options$emulation         <- "lavaan"
 options$estimator         <- "default"
 options$group             <- ""
@@ -55,9 +55,51 @@ test_that("Basic SEM covariance parameter table works", {
 })
 
 
+test_that("Comparing a regression and a factor model preserves both standalone fits in either order", {
+  regression <- options$models[[1L]]
+  factorModel <- list(name = "FactorOnly", syntax = list(
+    modelOriginal = "F =~ x1 + x2 + x3 + y1", columns = regression$syntax$columns
+  ))
+  fitRows <- function(models) {
+    opts <- options
+    opts$models <- models
+    fit <- jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), opts)
+    rows <- fit$results$modelContainer$collection$modelContainer_fittab$data
+    expect_length(rows, length(models))
+    names(rows) <- vapply(rows, `[[`, character(1L), "Model")
+    lapply(rows, `[`, c("Df", "Chisq", "PrChisq", "AIC", "BIC", "N", "npar", "nfree"))
+  }
+
+  standalone <- c(fitRows(list(regression)), fitRows(list(factorModel)))
+  expect_equal(standalone$FactorOnly$Df, 2)
+  for (models in list(list(regression, factorModel), list(factorModel, regression))) {
+    combined <- fitRows(models)
+    expect_equal(combined[names(standalone)], standalone)
+  }
+})
+
+test_that("User-defined parameters and automatic effects stay with their own model", {
+  regression <- options$models[[1L]]
+  defined <- list(name = "Defined", syntax = list(
+    modelOriginal = "x1 ~ b*x2 + x3 + y1\ntwice := 2*b", columns = regression$syntax$columns
+  ))
+  for (models in list(list(regression, defined), list(defined, regression))) {
+    opts <- options
+    opts$models <- models
+    fit <- jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), opts)
+    params <- fit$results$modelContainer$collection$modelContainer_params$collection
+    effects <- params$modelContainer_params_Model1$collection$modelContainer_params_Model1_toteff$data
+    user <- params$modelContainer_params_Defined$collection$modelContainer_params_Defined_def$data
+    expect_length(effects, 3L)
+    expect_length(user, 1L)
+    expect_equal(user[[1L]]$lhs, "twice")
+    expect_equal(user[[1L]]$est, 2 * parreg[[1L]]$est)
+  }
+})
+
 # Reliability, AVE, HTMT works
 options <- jaspTools::analysisOptions("SEM")
-options$models <- list(list(name = "Model1", syntax = list(model = "
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "
 # latent variable definitions
   ind60 =~ x1 + x2 + x3
   dem60 =~ y1 + y2 + y3 + y4
@@ -122,7 +164,7 @@ test_that("Average variance extracted table results match", {
 # Latent-only stats (HTMT / AVE / reliability) must not crash on a factor-less regression model
 optionsNoLatent <- jaspTools::analysisOptions("SEM")
 optionsNoLatent$models <- list(list(name = "Model1",
-  syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+  syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
 optionsNoLatent$emulation         <- "lavaan"
 optionsNoLatent$estimator         <- "default"
 optionsNoLatent$group             <- ""
@@ -165,7 +207,7 @@ test_that("Standardization supports nominal multigroup labels", {
   options <- jaspTools::analysisOptions("SEM")
   options$models <- list(list(
     name = "Model 1",
-    syntax = list(model = "f =~ x1 + x2 + x3 + x4", columns = c("x1", "x2", "x3", "x4"))
+    syntax = list(modelOriginal = "f =~ x1 + x2 + x3 + x4", columns = c("x1", "x2", "x3", "x4"))
   ))
   options$emulation <- "lavaan"
   options$estimator <- "default"
@@ -205,15 +247,17 @@ test_that("Standardization supports nominal multigroup labels", {
 test_that("Standardization includes fixed exogenous covariates", {
   z <- rep(c(-1, 1), 24)
   e <- rep(c(-1, -1, 1, 1), 12)
+  # Translate both variables so the bridge reads these few distinct values as
+  # scale data. Standardization removes the offsets.
   data <- data.frame(
-    x = 10 + 3 * z,
-    y = 20 + 6 * z + 2 * e
+    x = 10.5 + 3 * z,
+    y = 20.5 + 6 * z + 2 * e
   )
 
   options <- jaspTools::analysisOptions("SEM")
   options$models <- list(list(
     name = "Model 1",
-    syntax = list(model = "y ~ x", columns = c("y", "x"))
+    syntax = list(modelOriginal = "y ~ x", columns = c("y", "x"))
   ))
   options$emulation <- "lavaan"
   options$estimator <- "default"
@@ -244,7 +288,7 @@ options$group                       = "group"
 options$informationMatrix           = "expected"
 options$meanStructure               = TRUE
 options$latentInterceptFixedToZero  = TRUE
-options$modificationIndexLowHidden  = TRUE
+options$modificationIndexHiddenLow  = TRUE
 options$naAction                    = "listwise"
 options$impliedCovariance           = TRUE
 options$mardiasCoefficient          = TRUE
@@ -258,7 +302,7 @@ options$standardizedEstimate        = TRUE
 options$modelTest                   = "satorraBentler"
 options$samplingWeights             = ""
 
-modelDefault <- list(model = "
+modelDefault <- list(modelOriginal = "
 # latent variable definitions
   ind60 =~ x1 + x2 + x3
   dem60 =~ y1 + y2 + y3 + y4
@@ -273,7 +317,7 @@ modelDefault <- list(model = "
   y4 ~~ y8
   y6 ~~ y8
 ", columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))
-modelConstrained <- list(model = "
+modelConstrained <- list(modelOriginal = "
 # latent variable definitions
   ind60 =~ x1 + x2 + x3
   dem60 =~ c(a1,a2)*y1 + c(b1,b2)*y2 + c(c1,c2)*y3 + c(d1,d2)*y4
@@ -288,7 +332,7 @@ modelConstrained <- list(model = "
   y4 ~~ y8
   y6 ~~ y8
 ", columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))
-modelMoreConstrained <- list(model = "
+modelMoreConstrained <- list(modelOriginal = "
 # latent variable definitions
   ind60 =~ x1 + x2 + x3
   dem60 =~ c(a1, a2)*y1 + c(b1, b2)*y2 + c(c1, c2)*y3 + c(d1, d2)*y4
@@ -315,6 +359,8 @@ results <- jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv
 
 test_that("Model fit table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_fittab"]][["data"]]
+  # Each model has 84 total parameters. The two sets of equality constraints
+  # reduce the free count to 81 and 78 respectively, for both group rows.
   jaspTools::expect_equal_tables(table,
                                  list(3189.26691715402, 3383.93591869107, 85.6796813843016, 70, "default",
                                       75, 0.0980338951401504, "", "", "", "all", 84, 84, 3184.34803034567,
@@ -325,14 +371,14 @@ test_that("Model fit table results match", {
                                       3, "all", 78, 84, 1638.81154499845, 1774.12864966057, 51.603527732831,
                                       70, "default", 37, 0.951434618744164, "", "", "", 1, 84, 84,
                                       1718.45537215556, 1856.01260957258, 34.0761536514706, 70, "default",
-                                      38, 0.999909631385078, "", "", "", 2, 81, 84, 1639.89265814398,
+                                      38, 0.999909631385078, "", "", "", 2, 84, 84, 1639.89265814398,
                                       1775.2097628061, 53.4279668719256, 73, "constrained", 37, 0.958714294372556,
-                                      0.609631201049421, 1.82443913909461, 3, 1, 78, 84, 1718.45537220169,
+                                      0.609631201049421, 1.82443913909461, 3, 1, 81, 84, 1718.45537220169,
                                       1856.0126096187, 34.5269699000821, 73, "constrained", 38, 0.999963257835091,
-                                      0.929556093266985, 0.450816248611517, 3, 2, 84, 84, 1639.89265813238,
+                                      0.929556093266985, 0.450816248611517, 3, 2, 81, 84, 1639.89265813238,
                                       1775.20976279449, 54.5525537466108, 76, "more constrained",
                                       37, 0.970044580307764, 0.771142273547436, 1.12458687468522,
-                                      3, 1, 81, 84, 1721.17917553332, 1858.73641295033, 38.1908170729296,
+                                      3, 1, 78, 84, 1721.17917553332, 1858.73641295033, 38.1908170729296,
                                       76, "more constrained", 38, 0.999911473827655, 0.300125123328536,
                                       3.66384717284748, 3, 2, 78, 84))
 })
@@ -725,7 +771,7 @@ test_that("1 table results match", {
 
 # bootstrapping works
 options <- jaspTools::analysisOptions("SEM")
-options$models <- list(list(name = "Model1", syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
 options$emulation         <- "lavaan"
 options$estimator         <- "default"
 options$group             <- ""
@@ -737,8 +783,8 @@ options$errorCalculationMethod    <- "bootstrap"
 options$bootstrapCiType   <- "percentile"
 options$bootstrapSamples  <- 100
 
-set.seed(1)
-results <- jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), options, makeTests = F)
+results <- withSemBootstrapSeed(1,
+  jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), options, makeTests = FALSE))
 
 test_that("Model fit table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_fittab"]][["data"]]
@@ -804,7 +850,7 @@ options$naAction <- "fiml"
 options$emulation <- "mplus"
 options$group <- ""
 options$dataType <- "varianceCovariance"
-options$models <- list(list(name = "Model1", syntax = list(model = "factor1 =~ V1 + V2 + V3 + V4 + V5 + V6 + V7\n factor2 =~ V8 + V9 + V10 + V11 + V12",
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "factor1 =~ V1 + V2 + V3 + V4 + V5 + V6 + V7\n factor2 =~ V8 + V9 + V10 + V11 + V12",
                                                            columns = c("V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"))))
 set.seed(1)
 dataset <- structure(list(V1 = c(1.321, 0.443, 0.283, 0.379, 0.462, 0.316, 0.392, 0.404, 0.398, 0.313, 0.374, 0.381),
@@ -820,6 +866,9 @@ dataset <- structure(list(V1 = c(1.321, 0.443, 0.283, 0.379, 0.462, 0.316, 0.392
                           V11 = c(0.374, 0.448, 0.359, 0.368, 0.348, 0.404, 0.335, 0.591, 0.608, 0.659, 1.63, 0.64),
                           V12 = c(0.381, 0.486, 0.387, 0.359, 0.37, 0.438, 0.371, 0.556, 0.69, 0.529, 0.64, 1.673)),
                      class = "data.frame", row.names = c("V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"))
+# Keep the covariance rows aligned with the bridge's alphabetical column order.
+columnOrder <- order(names(dataset), method = "radix")
+dataset <- dataset[columnOrder, columnOrder]
 results <- jaspTools::runAnalysis("SEM", dataset, options)
 
 
@@ -862,11 +911,10 @@ options$estimator         <- "default"
 options$group             <- ""
 options$samplingWeights   <- ""
 options$informationMatrix <- "expected"
-options$naAction          <- "default"
 options$modelTest         <- "standard"
 options$models <- list(
-  list(name = "Model1", syntax = list(model = "F =~ x1 + x3 + y1", columns = c("x1", "x3", "y1"))),
-  list(name = "Model2", syntax = list(model = "F =~ y1 + y2 + y3", columns = c("y1", "y2", "y3")))
+  list(name = "Model1", syntax = list(modelOriginal = "F =~ x1 + x3 + y1", columns = c("x1", "x3", "y1"))),
+  list(name = "Model2", syntax = list(modelOriginal = "F =~ y1 + y2 + y3", columns = c("y1", "y2", "y3")))
 )
 
 options <- jaspTools::analysisOptions("SEM")
@@ -877,11 +925,10 @@ options$estimator         <- "default"
 options$group             <- ""
 options$samplingWeights   <- ""
 options$informationMatrix <- "expected"
-options$naAction          <- "default"
 options$modelTest         <- "standard"
 options$models <- list(
-  list(name = "Model1", syntax = list(model = "F =~ x1 + x3 + y1", columns = c("x1", "x3", "y1"))),
-  list(name = "Model2", syntax = list(model = "F =~ y1 + y2 + y3", columns = c("y1", "y2", "y3")))
+  list(name = "Model1", syntax = list(modelOriginal = "F =~ x1 + x3 + y1", columns = c("x1", "x3", "y1"))),
+  list(name = "Model2", syntax = list(modelOriginal = "F =~ y1 + y2 + y3", columns = c("y1", "y2", "y3")))
 )
 
 data <- read.csv(testthat::test_path("poldem_grouped.csv"))
@@ -903,7 +950,7 @@ test_that("Model fit table results match", {
 
 test_that("Fixing mean manifest intercepts works", {
   options <- jaspTools::analysisOptions("SEM")
-  options$models <- list(list(name = "Model1", syntax = list(model = "factor =~ x2 + x3 + y1 + x1", columns = c("x1", "x2", "x3", "y1"))))
+  options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "factor =~ x2 + x3 + y1 + x1", columns = c("x1", "x2", "x3", "y1"))))
   options$emulation         <- "lavaan"
   options$estimator         <- "default"
   options$meanStructure     <- TRUE
@@ -955,7 +1002,7 @@ options$equalThreshold <- TRUE
 options$equalResidualCovariance <- TRUE
 options$samplingWeights             = ""
 
-modelDefault <- list(model = "
+modelDefault <- list(modelOriginal = "
   # latent variable definitions
     ind60 =~ x1 + x2 + x3
     dem60 =~ y1 + y2 + y3 + y4
@@ -1138,7 +1185,7 @@ test_that("Residual variances table results match", {
 
 # R-squared is unaffected by bootstrapped standardized estimates
 options <- jaspTools::analysisOptions("SEM")
-options$models <- list(list(name = "Model1", syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+options$models <- list(list(name = "Model1", syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
 options$emulation         <- "lavaan"
 options$estimator         <- "default"
 options$group             <- ""
@@ -1196,7 +1243,7 @@ y4 ~~ y8
 y6 ~~ y8
 "
 options$models <- list(list(name = "Model1",
-                            syntax = list(model=model,
+                            syntax = list(modelOriginal = model,
                                           columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"))))
 set.seed(1)
 results <- runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), options)
@@ -1244,7 +1291,7 @@ options$equalIntercept         <- TRUE
 options$equalRegression        <- TRUE
 options$equalLatentCovariance  <- TRUE
 
-modelDefault <- list(model = "
+modelDefault <- list(modelOriginal = "
   ind60 =~ x1 + x2 + x3
   dem60 =~ y1 + y2 + y3 + y4
   dem65 =~ y5 + y6 + y7 + y8
@@ -1262,71 +1309,77 @@ options$models <- list(list(name = "default", syntax = modelDefault))
 set.seed(1)
 resultsEq <- jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), options)
 
+# Fit the requested constraints directly, without JASP's labels for indirect
+# effects. Group-specific labels used to release every regression silently.
+eqData <- read.csv(testthat::test_path("poldem_grouped.csv"))
+referenceGroupFit <- function(released = character()) {
+  lavaan::sem(modelDefault$modelOriginal, data = eqData, group = "group",
+              group.equal = c("loadings", "intercepts", "regressions", "lv.covariances"),
+              group.partial = released, meanstructure = TRUE, int.lv.free = FALSE)
+}
+eqFit <- referenceGroupFit()
+eqParameters <- lavaan::parameterEstimates(eqFit)
+eqTables <- resultsEq$results$modelContainer$collection
+
 test_that("Equality constraints: fit table results match", {
-  table <- resultsEq[["results"]][["modelContainer"]][["collection"]][["modelContainer_fittab"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(3195.93727697042, 3360.4789330315, 114.87362414236, 83, "default",
-                                      75, 0.0117955656694783, "all", 71, 90, 1662.72247217319, 1807.70508431117,
-                                      61.4206634603702, 83, "default", 37, 0.963595682697612, 1, 71,
-                                      90, 1751.21480479723, 1898.5975591726, 53.4529606819896, 83,
-                                      "default", 38, 0.995169555905977, 2, 71, 90))
+  table <- eqTables$modelContainer_fittab$data
+  measures <- lavaan::fitMeasures(eqFit)
+  chisq <- c(measures[["chisq"]], lavaan::lavInspect(eqFit, "test")[[1L]]$stat.group)
+  logLik <- eqFit@loglik$loglik.group
+  n <- c(75, 37, 38)
+  aic <- c(measures[["aic"]], -2 * logLik + 2 * 87)
+  bic <- c(measures[["bic"]], -2 * logLik + log(n[-1L]) * 87)
+  expect_length(table, 3L)
+  for (i in seq_along(table)) {
+    jaspTools::expect_equal_tables(table[i], list(
+      aic[i], bic[i], chisq[i], 89, "default", n[i],
+      pchisq(chisq[i], 89, lower.tail = FALSE), c("all", "1", "2")[i], 65, 87
+    ))
+  }
 })
 
 test_that("Equality constraints: factor loadings show equality labels", {
-  table <- resultsEq[["results"]][["modelContainer"]][["collection"]][["modelContainer_params"]][["collection"]][["modelContainer_params_ind"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(1, 1, 1, 1, "", "dem60", "", "y1", 0, "", 0.897879576368359, 1.59841605568629,
-                                      1.24814781602732, 1, ".p5.", "dem60", 2.86592971576738e-12,
-                                      "y2", 0.178711569407314, 6.98414669048418, 0.720039579983597,
-                                      1.3056696462548, 1.0128546131192, 1, ".p6.", "dem60", 1.20539134229602e-11,
-                                      "y3", 0.149398170295622, 6.77956504497351, 0.963777357648586,
-                                      1.49779103932152, 1.23078419848505, 1, ".p7.", "dem60", 0, "y4",
-                                      0.136230483285704, 9.03457265070284, 1, 1, 1, 1, "", "dem65",
-                                      "", "y5", 0, "", 0.902973167537218, 1.56404455268417, 1.23350886011069,
-                                      1, ".p9.", "dem65", 2.58681964737661e-13, "y6", 0.168643758344898,
-                                      7.31428706414389, 0.972281846372528, 1.60283034977338, 1.28755609807296,
-                                      1, ".p10.", "dem65", 1.11022302462516e-15, "y7", 0.160857165839408,
-                                      8.00434404867227, 1.02208630193642, 1.64022919194269, 1.33115774693955,
-                                      1, ".p11.", "dem65", 0, "y8", 0.157692410391747, 8.44148265368401,
-                                      1, 1, 1, 1, "", "ind60", "", "x1", 0, "", 1.91703146863215,
-                                      2.39706687853372, 2.15704917358293, 1, ".p2.", "ind60", 0, "x2",
-                                      0.122460262966062, 17.6142784715457, 1.53079176026025, 2.10831891863736,
-                                      1.8195553394488, 1, ".p3.", "ind60", 0, "x3", 0.14733106397173,
-                                      12.3501133460758, 1, 1, 1, 2, "", "dem60", "", "y1", 0, "",
-                                      0.897879576368359, 1.59841605568629, 1.24814781602732, 2, ".p5.",
-                                      "dem60", 2.86592971576738e-12, "y2", 0.178711569407314, 6.98414669048418,
-                                      0.720039579983597, 1.3056696462548, 1.0128546131192, 2, ".p6.",
-                                      "dem60", 1.20539134229602e-11, "y3", 0.149398170295622, 6.77956504497351,
-                                      0.963777357648587, 1.49779103932152, 1.23078419848505, 2, ".p7.",
-                                      "dem60", 0, "y4", 0.136230483285704, 9.03457265070285, 1, 1,
-                                      1, 2, "", "dem65", "", "y5", 0, "", 0.902973167537218, 1.56404455268417,
-                                      1.23350886011069, 2, ".p9.", "dem65", 2.58681964737661e-13,
-                                      "y6", 0.168643758344898, 7.31428706414389, 0.972281846372528,
-                                      1.60283034977338, 1.28755609807296, 2, ".p10.", "dem65", 1.11022302462516e-15,
-                                      "y7", 0.160857165839408, 8.00434404867226, 1.02208630193642,
-                                      1.64022919194269, 1.33115774693955, 2, ".p11.", "dem65", 0,
-                                      "y8", 0.157692410391747, 8.44148265368401, 1, 1, 1, 2, "", "ind60",
-                                      "", "x1", 0, "", 1.91703146863215, 2.39706687853372, 2.15704917358293,
-                                      2, ".p2.", "ind60", 0, "x2", 0.122460262966062, 17.6142784715458,
-                                      1.53079176026025, 2.10831891863736, 1.81955533944881, 2, ".p3.",
-                                      "ind60", 0, "x3", 0.14733106397173, 12.3501133460758))
+  table <- eqTables$modelContainer_params$collection$modelContainer_params_ind$data
+  loadings <- subset(eqParameters, op == "=~")
+  loadings <- loadings[order(loadings$group, loadings$lhs, loadings$rhs), ]
+  expect_length(table, 22L)
+  for (i in seq_len(nrow(loadings))) {
+    row <- loadings[i, ]
+    jaspTools::expect_equal_tables(table[i], list(
+      row$ci.lower, row$ci.upper, row$est, row$group, row$label, row$lhs,
+      if (is.na(row$pvalue)) "" else row$pvalue, row$rhs, row$se,
+      if (is.na(row$z)) "" else row$z
+    ))
+  }
 })
 
 test_that("Equality constraints: regression coefficients match", {
-  table <- resultsEq[["results"]][["modelContainer"]][["collection"]][["modelContainer_params"]][["collection"]][["modelContainer_params_reg"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(0.766548188098086, 2.79249963457717, 1.77952391133763, 1, "dem60",
-                                      0.000575031911574042, "ind60", 0.516833845534799, 3.44312572930716,
-                                      0.291675135601127, 1.55887991282136, 0.925277524211244, 1, "dem65",
-                                      0.00420682283183993, "ind60", 0.323272465008486, 2.86222188514248,
-                                      0.50155451140844, 0.985099832004553, 0.743327171706497, 1, "dem65",
-                                      1.68185709803481e-09, "dem60", 0.123355664800541, 6.025885985118,
-                                      -0.235581376028428, 2.25465383218978, 1.00953622808068, 2, "dem60",
-                                      0.112030881080313, "ind60", 0.63527575707025, 1.58913073078128,
-                                      -0.00799878409453547, 1.09511856837494, 0.543559892140204, 2,
-                                      "dem65", 0.0534162703472112, "ind60", 0.281412658898512, 1.9315403019458,
-                                      0.651450397707888, 1.08137847142308, 0.866414434565485, 2, "dem65",
-                                      2.88657986402541e-15, "dem60", 0.109677544359593, 7.89965201741592))
+  table <- eqTables$modelContainer_params$collection$modelContainer_params_reg$data
+  regressions <- subset(eqParameters, op == "~")
+  expect_length(table, 6L)
+  for (i in seq_len(nrow(regressions))) {
+    row <- regressions[i, ]
+    jaspTools::expect_equal_tables(table[i], list(
+      row$ci.lower, row$ci.upper, row$est, row$group, row$lhs, row$pvalue, row$rhs, row$se, row$z
+    ))
+  }
+  estimates <- vapply(table, `[[`, numeric(1L), "est")
+  expect_equal(estimates[1:3], estimates[4:6], tolerance = 1e-8)
+})
+
+test_that("Releasing one regression leaves the other paths constrained", {
+  partial <- options
+  partial$freeParameters <- list(modelOriginal = "dem60 ~ ind60", model = "dem60 ~ ind60", columns = list())
+  run <- jaspTools::runAnalysis("SEM", testthat::test_path("poldem_grouped.csv"), partial)
+  tables <- run$results$modelContainer$collection
+  expect_equal(tables$modelContainer_fittab$data[[1L]]$Df, 88)
+  rows <- tables$modelContainer_params$collection$modelContainer_params_reg$data
+  estimates <- vapply(rows, `[[`, numeric(1L), "est")
+  reference <- referenceGroupFit("dem60~ind60")
+  paths <- subset(lavaan::parameterEstimates(reference), op == "~")
+  expect_equal(estimates, paths$est, tolerance = 1e-6)
+  expect_false(isTRUE(all.equal(estimates[1L], estimates[4L])))
+  expect_equal(estimates[2:3], estimates[5:6], tolerance = 1e-8)
 })
 
 test_that("Sampling weights dropdown only allows scale variables", {
@@ -1350,7 +1403,7 @@ test_that("Negative or missing sampling weights give a validation error", {
   dataset$wNA[c(3, 10)]  <- NA
 
   weightOptions <- jaspTools::analysisOptions("SEM")
-  weightOptions$models <- list(list(name = "Model1", syntax = list(model = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
+  weightOptions$models <- list(list(name = "Model1", syntax = list(modelOriginal = "x1 ~ x2 + x3 + y1", columns = c("x1", "x2", "x3", "y1"))))
   weightOptions$emulation         <- "lavaan"
   weightOptions$estimator         <- "default"
   weightOptions$group             <- ""
@@ -1379,7 +1432,7 @@ test_that("Negative or missing sampling weights give a validation error", {
 # the Indirect/Total effects tables (lavaan rejected the enriched model, JASP fell back to the plain one)
 effectsOptions <- function(syntax, columns, group = "") {
   options <- jaspTools::analysisOptions("SEM")
-  options$models <- list(list(name = "Model1", syntax = list(model = syntax, columns = columns)))
+  options$models <- list(list(name = "Model1", syntax = list(modelOriginal = syntax, columns = columns)))
   options$emulation         <- "lavaan"
   options$estimator         <- "default"
   options$group             <- group
@@ -1423,6 +1476,18 @@ test_that("Effects work for variable names that are prefixes of each other, mult
   expect_equal(total[["1 x1 → y"]],  lavPath(ref, "m", "x1")  * lavPath(ref, "y", "m") + lavPath(ref, "y", "x1"))
   expect_equal(total[["1 x12 → y"]], lavPath(ref, "m", "x12") * lavPath(ref, "y", "m"))
   expect_equal(total[["1 x2 → y"]],  lavPath(ref, "y", "x2"))
+})
+
+test_that("Indirect effects retain underscores in observed variable names", {
+  data <- effectsData
+  names(data)[names(data) == "x1"] <- "school_score"
+  syntax <- "m ~ school_score + x12\ny ~ m + school_score + x2"
+  options <- effectsOptions(syntax, names(data))
+  results <- jaspTools::runAnalysis("SEM", data, options, makeTests = FALSE)
+  ref <- lavaan::sem(syntax, data)
+
+  indirect <- effectsTable(results, "modelContainer_params_indeff")
+  expect_equal(indirect[["1 school_score → m → y"]], lavPath(ref, "m", "school_score") * lavPath(ref, "y", "m"))
 })
 
 # more than 26 regression paths used to exhaust the letters[1:n] label scheme (NA labels)

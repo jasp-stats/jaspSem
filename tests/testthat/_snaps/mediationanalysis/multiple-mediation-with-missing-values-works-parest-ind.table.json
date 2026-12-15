@@ -1,0 +1,189 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "ci.lower": -0.286287440965835,
+      "ci.upper": 0.07160443009436034,
+      "est": -0.10734150543573735,
+      "m": "contcor2",
+      "op1": "→",
+      "op2": "→",
+      "pvalue": 0.23971757480807665,
+      "se": 0.09130062436942742,
+      "x": "contcor1",
+      "y": "contNormal",
+      "z": -1.1756930051365708
+    },
+    {
+      "ci.lower": -0.09340687539325719,
+      "ci.upper": 0.023589741815784784,
+      "est": -0.0349085667887362,
+      "m": "debMiss1",
+      "op1": "→",
+      "op2": "→",
+      "pvalue": 0.2421625835987471,
+      "se": 0.02984662425735789,
+      "x": "contcor1",
+      "y": "contNormal",
+      "z": -1.1695984942126387
+    },
+    {
+      "ci.lower": -0.025308979462415032,
+      "ci.upper": 0.007814629439379245,
+      "est": -0.008747175011517894,
+      "m": "contcor2",
+      "op1": "→",
+      "op2": "→",
+      "pvalue": 0.3005933360097248,
+      "se": 0.008450055501802351,
+      "x": "contOutlier",
+      "y": "contNormal",
+      "z": -1.0351618412035481
+    },
+    {
+      "ci.lower": -0.011356063443726068,
+      "ci.upper": 0.026722459829652274,
+      "est": 0.007683198192963104,
+      "m": "debMiss1",
+      "op1": "→",
+      "op2": "→",
+      "pvalue": 0.4289827400681463,
+      "se": 0.00971408749694813,
+      "x": "contOutlier",
+      "y": "contNormal",
+      "z": 0.7909335998236511
+    },
+    {
+      "ci.lower": -3.2206617502394073,
+      "ci.upper": 7.6672638670428634,
+      "est": 2.223301058401728,
+      "m": "contcor2",
+      "op1": "→",
+      "op2": "→",
+      "pvalue": 0.4234533164383465,
+      "se": 2.777583083966043,
+      "x": "contcor1",
+      "y": "debMiss30",
+      "z": 0.8004444839961838
+    },
+    {
+      "ci.lower": -0.9508294376837136,
+      "ci.upper": 0.5886228652008716,
+      "est": -0.18110328624142102,
+      "m": "debMiss1",
+      "op1": "→",
+      "op2": "→",
+      "pvalue": 0.6446940634554379,
+      "se": 0.3927246406126819,
+      "x": "contcor1",
+      "y": "debMiss30",
+      "z": -0.46114571766845436
+    },
+    {
+      "ci.lower": -0.2913206834018195,
+      "ci.upper": 0.653670799178343,
+      "est": 0.18117505788826177,
+      "m": "contcor2",
+      "op1": "→",
+      "op2": "→",
+      "pvalue": 0.45233137993859174,
+      "se": 0.24107368554578937,
+      "x": "contOutlier",
+      "y": "debMiss30",
+      "z": 0.751533944810619
+    },
+    {
+      "ci.lower": -0.1439207732655623,
+      "ci.upper": 0.22364059963429994,
+      "est": 0.03985991318436883,
+      "m": "debMiss1",
+      "op1": "→",
+      "op2": "→",
+      "pvalue": 0.6707684406224106,
+      "se": 0.09376737934960529,
+      "x": "contOutlier",
+      "y": "debMiss30",
+      "z": 0.42509360356285375
+    }
+  ],
+  "footnotes": [
+    {
+      "cols": null,
+      "myOrder": 0,
+      "rows": null,
+      "symbol": "<em>Note.<\/em>",
+      "text": ""
+    }
+  ],
+  "name": "modelContainer_parest_ind",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "x",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "op1",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "m",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "op2",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "y",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "est",
+        "title": "Estimate",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "se",
+        "title": "Std. Error",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "z",
+        "title": "z-value",
+        "type": "number"
+      },
+      {
+        "format": "dp:3;p:.001",
+        "name": "pvalue",
+        "title": "p",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "ci.lower",
+        "overTitle": "95% Confidence Interval",
+        "title": "Lower",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "ci.upper",
+        "overTitle": "95% Confidence Interval",
+        "title": "Upper",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Indirect effects"
+}
