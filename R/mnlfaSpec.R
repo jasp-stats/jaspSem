@@ -210,11 +210,12 @@
   return(spec)
 }
 
-#' The residual correlation: two categorical indicators and a sign
+#' The residual correlation: two indicators (continuous, ordinal, or one of each) and a sign
 #'
 #' The options are optional (files saved before the residual correlation have none). Both indicators empty: no pair.
-#' One empty: no pair, with a note (`note`). An indicator that is not assigned, not categorical, or the same twice is an
-#' error. The same-factor and pure-indicator rules are MoFIA's (typed errors, translated in `.mnlfaRescorMessage()`).
+#' One empty: no pair, with a note (`note`). An indicator that is not assigned, or the same twice, is an error. The
+#' same-factor and pure-indicator rules are MoFIA's (typed errors, translated in `.mnlfaRescorMessage()`). `categorical`
+#' is no longer used (MoFIA accepts continuous members); it is kept so that existing calls stay valid.
 #' Returns `rescor` (list(items, sign) with encoded names, or NULL), `note` and `errors`.
 #' @noRd
 .mnlfaReadResidualCorrelation <- function(options, indicators, categorical, decoded) {
@@ -240,11 +241,7 @@
     out[["errors"]] <- gettextf("Residual correlation: choose two different indicators ('%s' is chosen twice).", shown[1])
     return(out)
   }
-  for (k in which(!items %in% categorical))
-    out[["errors"]] <- c(out[["errors"]], gettextf("Residual correlation: '%s' is not a categorical (ordinal) indicator; residual correlations are available for categorical indicators only.", shown[k]))
-  if (length(out[["errors"]]) > 0)
-    return(out)
-  sign <- .mnlfaScalar(options[["residualCorrelationSign"]])
+  sign <-.mnlfaScalar(options[["residualCorrelationSign"]])
   if (!is.na(sign) && !sign %in% c("positive", "negative")) {
     out[["errors"]] <- gettext("Residual correlation: the sign must be positive or negative.")
     return(out)

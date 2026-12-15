@@ -226,16 +226,17 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   return(do.call(lavaan::cfa, c(fitArgs, list(data = data))))
 }
 
-# The residual correlation of the MNLFA models (two ordinal indicators, as data column names), or NULL. It is added to
-# each group's model and left out of the ranking of residual correlations. An invalid choice is reported by the MNLFA
+# The residual correlation of the MNLFA models (two indicators, continuous, ordinal or one of each, as data column
+# names), or NULL. It is added to each group's model (lavaan: a residual covariance, on the latent-response scale for an
+# ordinal indicator) and left out of the ranking of residual correlations. An invalid choice is reported by the MNLFA
 # part (the specification) and ignored here.
-.mnlfaGroupRescorPair <- function(options, items, ordinal) {
+.mnlfaGroupRescorPair <- function(options, items) {
   decoded <- stats::setNames(as.character(jaspBase::decodeColNames(items)), items)
   pair    <- vapply(c("residualCorrelationIndicator1", "residualCorrelationIndicator2"), function(name) {
     value <- .mnlfaScalar(options[[name]])
     if (is.na(value) || !nzchar(value)) NA_character_ else .mnlfaResolveIndicator(value, items, decoded)
   }, "", USE.NAMES = FALSE)
-  if (anyNA(pair) || pair[1] == pair[2] || !all(pair %in% ordinal))
+  if (anyNA(pair) || pair[1] == pair[2])
     return(NULL)
   return(pair)
 }
@@ -286,7 +287,7 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   if (ordinal)
     fitArgs[["ordered"]] <- cases[["ordinal"]]
   # the residual correlation of the MNLFA models, in each group's model too
-  pair <- .mnlfaGroupRescorPair(options, names(cases[["data"]]), cases[["ordinal"]])
+  pair <- .mnlfaGroupRescorPair(options, names(cases[["data"]]))
   if (!is.null(pair))
     fitArgs[["model"]] <- paste0(fitArgs[["model"]], "\n", pair[1], " ~~ ", pair[2])
 
@@ -478,7 +479,7 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   if (is.null(fits[["residuals"]]))
     return()
   residualTable$addFootnote(gettext("Large residual correlations indicate local misfit. Pairs that stand out in only some groups point to a structure that differs between groups; pairs that stand out in all groups point to misfit of the model in all groups."))
-  residualTable$addFootnote(gettext("These residual correlations are descriptive (observed minus model-implied correlations). A pair of categorical indicators that stands out in all groups is a candidate for the residual correlation of the MNLFA models (section 'Residual Correlation'); choose its sign from the coding of the indicators and the expected dependence."))
+  residualTable$addFootnote(gettext("These residual correlations are descriptive (observed minus model-implied correlations). A pair of indicators that stands out in all groups is a candidate for the residual correlation of the MNLFA models (section 'Residual Correlation'); choose its sign from the coding of the indicators and the expected dependence."))
   residualTable$setData(fits[["residuals"]])
 
   return()

@@ -67,9 +67,9 @@
 #'    Defaults to \code{FALSE}.
 #' @param parameterEstimatesResidualVariances, Display the residual variances of continuous indicators; moderation effects are shown as variance ratios.
 #'    Defaults to \code{FALSE}.
-#' @param residualCorrelationIndicator1, The first indicator of the pair (categorical indicators only). Leave empty for no residual correlation.
+#' @param residualCorrelationIndicator1, The first indicator of the pair. Leave empty for no residual correlation.
 #' @param residualCorrelationIndicator2, The second indicator of the pair: on the same factor as the first, and different from it.
-#' @param residualCorrelationSign, The direction of the residual correlation, chosen from the coding of the indicators and the expected dependence. If the data point to the other direction, the estimate is 0.
+#' @param residualCorrelationSign, The direction of the residual correlation, chosen from the coding of the indicators and the expected dependence. If the data point to the other direction, the estimate is 0; with the logit link and an ordinal indicator it can instead be small but not 0, because the residual correlation also slightly changes the shape of that indicator's latent response. With a strong dependence declared in the wrong direction, the models can take very long to fit and end without a verified maximum; then check the coding of the indicators (reversing one indicator's coding reverses the sign).
 #' \itemize{
 #'   \item \code{"positive"}
 #'   \item \code{"negative"}

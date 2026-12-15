@@ -556,40 +556,35 @@ Form
 		}
 	}
 
-	// One residual correlation, part of every model's definition: two categorical indicators and a sign. The
-	// indicators are kept as two canonical names; the same-factor and pure-indicator rules are checked in R (MoFIA).
+	// One residual correlation, part of every model's definition: two indicators (continuous, ordinal, or one of each)
+	// and a sign. The indicators are kept as two canonical names; the same-factor and pure-indicator rules are checked
+	// in R (MoFIA).
 	Section
 	{
 		title: qsTr("Residual Correlation")
 
 		Group
 		{
-			info: qsTr("A residual correlation between two categorical indicators of the same factor, added to every model. It is part of the model definition, not a hypothesis that is tested; candidates can come from the residuals of 'Check model fit per group'. It is estimated on the latent-response scale, conditional on the factors and moderators, and is reported without standard error, test or interval. Each model takes about 5 to 8 times as long to fit.")
-
-			Text
-			{
-				visible:	!hasOrdinalIndicators
-				text:		qsTr("Available for categorical (ordinal) indicators only; no indicator is ordinal.")
-			}
+			info: qsTr("A residual correlation between two indicators of the same factor (continuous, ordinal, or one of each), added to every model. It is part of the model definition, not a hypothesis that is tested; candidates can come from the residuals of 'Check model fit per group'. It is estimated conditional on the factors and moderators (for an ordinal indicator on its latent-response scale) and is reported without standard error, test or interval. Each model takes longer to fit: about 3 times as long with two continuous indicators, and about 5 to 8 times as long with an ordinal one.")
 
 			DropDown
 			{
 				id:				residualCorrelationIndicator1
 				name:			"residualCorrelationIndicator1"
-				enabled:		hasOrdinalIndicators
+				enabled:		factors.countVariables > 0
 				label:			qsTr("Indicator 1")
-				source:			[{ name: factors.name, use: "type=ordinal" }]
+				source:			[{ name: factors.name }]
 				addEmptyValue:	true
-				info:			qsTr("The first indicator of the pair (categorical indicators only). Leave empty for no residual correlation.")
+				info:			qsTr("The first indicator of the pair. Leave empty for no residual correlation.")
 			}
 
 			DropDown
 			{
 				id:				residualCorrelationIndicator2
 				name:			"residualCorrelationIndicator2"
-				enabled:		hasOrdinalIndicators
+				enabled:		factors.countVariables > 0
 				label:			qsTr("Indicator 2")
-				source:			[{ name: factors.name, use: "type=ordinal" }]
+				source:			[{ name: factors.name }]
 				addEmptyValue:	true
 				info:			qsTr("The second indicator of the pair: on the same factor as the first, and different from it.")
 			}
@@ -599,9 +594,9 @@ Form
 				name:					"residualCorrelationSign"
 				title:					qsTr("Sign")
 				// only with a pair: otherwise the sign has no effect, and changing it would only refit the models
-				enabled:				hasOrdinalIndicators && residualCorrelationIndicator1.currentValue !== "" && residualCorrelationIndicator2.currentValue !== "" && residualCorrelationIndicator1.currentValue !== residualCorrelationIndicator2.currentValue
+				enabled:				factors.countVariables > 0 && residualCorrelationIndicator1.currentValue !== "" && residualCorrelationIndicator2.currentValue !== "" && residualCorrelationIndicator1.currentValue !== residualCorrelationIndicator2.currentValue
 				radioButtonsOnSameRow:	true
-				info:					qsTr("The direction of the residual correlation, chosen from the coding of the indicators and the expected dependence. If the data point to the other direction, the estimate is 0.")
+				info:					qsTr("The direction of the residual correlation, chosen from the coding of the indicators and the expected dependence. If the data point to the other direction, the estimate is 0; with the logit link and an ordinal indicator it can instead be small but not 0, because the residual correlation also slightly changes the shape of that indicator's latent response. With a strong dependence declared in the wrong direction, the models can take very long to fit and end without a verified maximum; then check the coding of the indicators (reversing one indicator's coding reverses the sign).")
 
 				RadioButton { value: "positive"; label: qsTr("Positive"); checked: true }
 				RadioButton { value: "negative"; label: qsTr("Negative") }

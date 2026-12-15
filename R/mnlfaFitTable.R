@@ -235,7 +235,7 @@
 #' residual variances at the boundary (its column `reason`: "boundary_differs", "boundary_tested") gives the
 #' statistic without p ("boundary"; never the 2010 version, which MoFIA does not compute at a boundary). A comparison
 #' MoFIA refuses (error of class `mofia_lrt_unavailable`, field `reason`: "not_converged", "not_verified",
-#' "boundary_unverified", "separation") gives no test and that reason ("unavailable"); any other `mofia_lrt` error gives
+#' "boundary_unverified", "separation", "pair_heywood") gives no test and that reason ("unavailable"); any other `mofia_lrt` error gives
 #' no test and its message ("error"). MoFIA's warnings are kept (`warnings`). `lrt` is a seam for tests only.
 #' Returns `branch` ("LR", "SB2001", "SB2010", "boundary", "none", "unavailable" or "error"), `statistic`,
 #' `scalingFactor`, `df` (MoFIA's), `p`, `reason`, `error`, `warnings` and, for the 2010 version, `scaling2010`: the
@@ -362,6 +362,8 @@
       not_verified        = gettextf("The test against %s is not available: one of the models was fitted without standard errors, so its maximum is not verified.",
                                      largerLabel),
       boundary_unverified = gettextf("The test against %s is not available: one of the models has a parameter at its bound whose maximum is not verified.",
+                                     largerLabel),
+      pair_heywood        = gettextf("The test against %s is not available: in one of the models, the residual variance of an indicator of the residual correlation is practically 0 for some or all cases, so its maximum is not verified (see 'Residual Correlation').",
                                      largerLabel),
       separation          = gettextf("The test against %s is not available: one of the models has separation (some estimates diverge), so its likelihood has no finite maximum, and the supremum the fit approaches is not verified.",
                                      largerLabel),

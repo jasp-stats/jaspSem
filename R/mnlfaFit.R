@@ -103,6 +103,13 @@
     out[["outcome"]]   <- "notConverged"
     out[["footnotes"]] <- quadratureNote
     quadratureNote     <- character(0)
+  } else if (identical(status, "ok") && length(fit[["pair_heywood"]]) > 0) {
+    # MoFIA stops a fit whose continuous pair indicator keeps a residual variance of practically 0 (where the residual
+    # correlation has no effect) as not converged after its refits: say why, not "did not converge"
+    name <- function(v) if (v %in% names(decoded)) unname(decoded[[v]]) else v
+    out[["outcome"]]   <- "notConverged"
+    out[["footnotes"]] <- gettextf("The residual variance of %s, an indicator of the residual correlation, is practically 0 for some or all cases, where the residual correlation has no effect; refits from other starting values did not resolve this, so the solution is not a verified maximum. Standard errors and tests are not shown.",
+                                   paste(vapply(fit[["pair_heywood"]], name, ""), collapse = ", "))
   } else if (identical(status, "ok")) {
     out[["outcome"]]   <- "notConverged"
     out[["footnotes"]] <- gettextf("The model did not converge (Newton decrement %s). Standard errors and tests are not shown.",
