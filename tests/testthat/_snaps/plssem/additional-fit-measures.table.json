@@ -1,0 +1,98 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "index": "Comparative Fit Index (CFI)",
+      "value_1": 0.8705198862441389,
+      "value_2": 0.6825131155151042
+    },
+    {
+      "index": "Goodness of fit index (GFI)",
+      "value_1": 0.4967523004772161,
+      "value_2": 0.4193097265811958
+    },
+    {
+      "index": "Hoelter's critical N (CN)",
+      "value_1": 24.292189653768013,
+      "value_2": 16.4077818076547
+    },
+    {
+      "index": "Bollen's Incremental Fit Index (IFI)",
+      "value_1": 0.8749211759265882,
+      "value_2": 0.6953971137950392
+    },
+    {
+      "index": "Bentler-Bonett Non-normed Fit Index (NNFI)",
+      "value_1": 0.8304427081768486,
+      "value_2": 0.5842433655554935
+    },
+    {
+      "index": "Bentler-Bonett Normed Fit Index (NFI)",
+      "value_1": 0.7883448674478704,
+      "value_2": 0.6147925875428195
+    },
+    {
+      "index": "Root mean square error of approximation (RMSEA)",
+      "value_1": 0.1778685786529546,
+      "value_2": 0.2505825021160373
+    },
+    {
+      "index": "Root mean square residual covariance (RMS theta)",
+      "value_1": 0.07662517968791276,
+      "value_2": 0.07959899710548031
+    },
+    {
+      "index": "Standardized root mean square residual (SRMR)",
+      "value_1": 0.09437615949144469,
+      "value_2": 0.08971145518678135
+    },
+    {
+      "index": "Goodness of Fit (GoF)",
+      "value_1": 0.6518217886782431,
+      "value_2": 0.6144763736729468
+    },
+    {
+      "index": "Geodesic distance",
+      "value_1": 0.49581438749270934,
+      "value_2": 0.6238604569247601
+    },
+    {
+      "index": "Squared Euclidean distance",
+      "value_1": 0.5878527257034041,
+      "value_2": 0.5311775826541719
+    },
+    {
+      "index": "Maximum likelihood-based distance",
+      "value_1": 2.4954303800916033,
+      "value_2": 3.7723819305379553
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_addfit",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "index",
+        "title": "Index",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "value_1",
+        "overTitle": "Group",
+        "title": "1",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "value_2",
+        "overTitle": "Group",
+        "title": "2",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Additional Fit Measures"
+}

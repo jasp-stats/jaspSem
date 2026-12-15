@@ -802,7 +802,6 @@ msgctxt "SEM|"
 msgid "Maximum number of iterations"
 msgstr "Maximale Anzahl von Iterationen"
 
-#, fuzzy
 msgctxt "Advanced|"
 msgid "Advanced"
 msgstr "Weiteres"
@@ -926,7 +925,6 @@ msgctxt "LatentGrowthCurve|"
 msgid "Latents"
 msgstr "Latente"
 
-#, fuzzy
 msgctxt "LatentGrowthCurve|"
 msgid "Except exogenous covariates"
 msgstr "Bis auf exogene Kovariaten"
@@ -939,7 +937,6 @@ msgctxt "MediationAnalysis|"
 msgid "Latents"
 msgstr "Latente"
 
-#, fuzzy
 msgctxt "MediationAnalysis|"
 msgid "Except exogenous covariates"
 msgstr "Bis auf exogene Kovariaten"
@@ -952,12 +949,10 @@ msgctxt "Mimic|"
 msgid "Latents"
 msgstr "Latente"
 
-#, fuzzy
 msgctxt "Mimic|"
 msgid "Except exogenous covariates"
 msgstr "Bis auf exogene Kovariaten"
 
-#, fuzzy
 msgctxt "SEM|"
 msgid "Mean structure"
 msgstr "Mittelwertstruktur"
@@ -982,7 +977,6 @@ msgctxt "SEM|"
 msgid "Residual single indicator omitted"
 msgstr "Residualvarianz des Einzelindikators ausgelassen"
 
-#, fuzzy
 msgctxt "SEM|"
 msgid "Residual variances included"
 msgstr "Residualvarianzen einbezogen"
@@ -992,7 +986,6 @@ msgctxt "SEM|"
 msgid "Exogenous latents correlated"
 msgstr "Exogene Latente korreliert"
 
-#, fuzzy
 msgctxt "SEM|"
 msgid "Dependent variables correlated"
 msgstr "Abhängige Variablen korreliert"
@@ -1177,15 +1170,15 @@ msgstr "Maximum-Likelihood-Schätzer"
 
 msgctxt "Advanced|"
 msgid "Generalized Least Squares estimator"
-msgstr "Generalized-Least-Squares-Schätzer (GLS)"
+msgstr "Verallgemeinerter Kleinste-Quadrate-Schätzer"
 
 msgctxt "Advanced|"
 msgid "Weighted Least Squares estimator"
-msgstr "Weighted-Least-Squares-Schätzer (WLS)"
+msgstr "Gewichteter Kleinste-Quadrate-Schätzer"
 
 msgctxt "Advanced|"
 msgid "Unweighted Least Squares estimator"
-msgstr "Unweighted-Least-Squares-Schätzer (ULS)"
+msgstr "Ungewichteter Kleinste-Quadrate-Schätzer"
 
 msgctxt "Advanced|"
 msgid "Diagonally Weighted Least Squares estimator"
@@ -1398,7 +1391,6 @@ msgctxt "PLSSEM|"
 msgid "Bootstrap samples"
 msgstr "Bootstrap-Stichproben"
 
-#, fuzzy
 msgctxt "PLSSEM|"
 msgid "Significance level"
 msgstr "Signifikanzniveau"
@@ -1407,7 +1399,6 @@ msgctxt "PLSSEM|"
 msgid "Saturated structural model"
 msgstr "Gesättigtes Strukturmodell"
 
-#, fuzzy
 msgctxt "LatentGrowthCurve|"
 msgid "Show parameter estimates"
 msgstr "Parameterschätzungen anzeigen"
@@ -1416,17 +1407,14 @@ msgctxt "Description|"
 msgid "MNLFA"
 msgstr "MNLFA"
 
-#, fuzzy
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Loadings"
 msgstr "Ladungen"
 
-#, fuzzy
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Intercepts"
 msgstr "Konstanten"
 
-#, fuzzy
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Residual variances"
 msgstr "Residualvarianzen"
@@ -1435,14 +1423,9 @@ msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Variances"
 msgstr "Varianzen"
 
-#, fuzzy
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Means"
 msgstr "Mittelwerte"
-
-msgctxt "ModeratedNonLinearFactorAnalysis|"
-msgid "Covariances"
-msgstr "Kovarianzen"
 
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Moderation"
@@ -1516,7 +1499,6 @@ msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Include Individual Moderations"
 msgstr "Individuelle Moderationen einbeziehen"
 
-#, fuzzy
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Indicators"
 msgstr "Indikatoren"
@@ -1529,7 +1511,6 @@ msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Display Plot"
 msgstr "Grafik anzeigen"
 
-#, fuzzy
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Output Options"
 msgstr "Ausgabeoptionen"
@@ -1549,10 +1530,6 @@ msgstr "Faktorvarianzen"
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Factor means"
 msgstr "Faktor-Mittelwerte"
-
-msgctxt "ModeratedNonLinearFactorAnalysis|"
-msgid "Factor covariances"
-msgstr "Faktorkovarianzen"
 
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Show syntax"
@@ -1894,7 +1871,6 @@ msgstr ""
 "Für jede Invarianzebene festlegen, welche einzelnen Messparameter auf "
 "Moderationseffekte getestet werden sollen."
 
-#, fuzzy
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Estimation Options"
 msgstr "Schätzoptionen"
@@ -1903,7 +1879,6 @@ msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Indicator preprocessing"
 msgstr "Indikatorvorverarbeitung"
 
-#, fuzzy
 msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "None"
 msgstr "Keine"
@@ -1953,11 +1928,6 @@ msgid "Display latent factor mean estimates."
 msgstr "Mittelwertschätzungen latenter Faktoren anzeigen."
 
 msgctxt "ModeratedNonLinearFactorAnalysis|"
-msgid "Display latent factor covariance estimates."
-msgstr "Kovarianzschätzungen latenter Faktoren anzeigen."
-
-#, fuzzy
-msgctxt "ModeratedNonLinearFactorAnalysis|"
 msgid "Show warnings"
 msgstr "Warnungen anzeigen"
 
@@ -1971,8 +1941,8 @@ msgstr ""
 
 msgctxt "PLSSEM|"
 msgid ""
-"Specify the PLS-SEM model using cSEM syntax. Define measurement models (e."
-"g., 'eta1 =~ y1 + y2 + y3') and structural model (e.g., 'eta2 ~ eta1')."
+"Specify the PLS-SEM model using cSEM syntax. Define measurement models "
+"(e.g., 'eta1 =~ y1 + y2 + y3') and structural model (e.g., 'eta2 ~ eta1')."
 msgstr ""
 "Geben Sie das PLS-SEM-Modell mit der cSEM-Syntax an. Definieren Sie "
 "Messmodelle (z. B. 'eta1 =~ y1 + y2 + y3') und das Strukturmodell (z. B. "
@@ -2770,3 +2740,54 @@ msgstr ""
 "Behandelt die gemeinsame Faktorvarianz jedes latenten Faktors als True-Score-"
 "Varianz und ignoriert strukturelle Regressionen zwischen latenten Variablen. "
 "Beeinflusst nur den Koeffizienten ω."
+
+msgctxt "ModeratedNonLinearFactorAnalysis|"
+msgid "Correlations"
+msgstr ""
+
+msgctxt "ModeratedNonLinearFactorAnalysis|"
+msgid ""
+"Allow the Fisher z-transformed factor correlation to depend on the "
+"moderators. When unchecked, the correlation is constant, but the covariance "
+"can still vary with the factor variances."
+msgstr ""
+
+msgctxt "ModeratedNonLinearFactorAnalysis|"
+msgid "Factor correlations"
+msgstr ""
+
+msgctxt "ModeratedNonLinearFactorAnalysis|"
+msgid ""
+"Display regression coefficients for Fisher z-transformed latent factor "
+"correlations."
+msgstr ""
+
+msgctxt "DataLibrary|"
+msgid "Political Democracy"
+msgstr ""
+
+msgctxt "DataLibrary|"
+msgid ""
+"Indicators of industralization in 1960, and political democracy in 1960 and "
+"1965. <br><br> The example JASP file demonstrates the use of structural "
+"equation modeling(SEM).<br><br> <i>Data set included in R.</i>"
+msgstr ""
+
+msgctxt "DataLibrary|"
+msgid "Grand Point Average"
+msgstr ""
+
+msgctxt "DataLibrary|"
+msgid ""
+"Grand Point Average of 200 college students across 6 semesters, along with "
+"information on gender, high school GPA, whether they were admitted to their "
+"university of choice, and job working hours across 6 semesters. <br><br> The "
+"JASP file demonstrates the use of latent growth curve modelling (LGCM). "
+"<br><br> <i>Data from Hox, Moerbeek, and Van de Schoot (2017).</i>"
+msgstr ""
+"Grand Point Average von 200 College-Studenten über 6 Semester, zusammen mit "
+"Informationen über Geschlecht, High School GPA, ob sie an der Universität "
+"ihrer Wahl zugelassen wurden, und Arbeitsstunden über 6 Semester. <br><br> "
+"<i>Die JASP-Datei veranschaulicht die Verwendung der latenten "
+"Wachstumskurvenmodellierung (LGCM). Daten von Hox, Moerbeek, und Van de "
+"Schoot (2017).</i>"
