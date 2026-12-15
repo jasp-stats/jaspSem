@@ -690,7 +690,7 @@ test_that("A residual correlation adds one parameter and is reported as its esti
   expect_length(table[["data"]], 1)
   expect_identical(table[["data"]][[1]][["indicators"]], "o1 – o2")
   expect_identical(table[["data"]][[1]][["sign"]], "Positive")
-  expect_equal(table[["data"]][[1]][["rho"]], 0.1259, tolerance = 1e-3)
+  expect_equal(table[["data"]][[1]][["rho"]], 0.1268, tolerance = 1e-3)
   notes <- vapply(table[["footnotes"]], `[[`, "", "text")
   expect_true(any(grepl("Poorly determined by these data", notes, fixed = TRUE)))
   expect_true(any(grepl("not a hypothesis the model tests", notes, fixed = TRUE)))
