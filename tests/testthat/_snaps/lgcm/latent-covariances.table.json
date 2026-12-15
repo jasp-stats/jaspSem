@@ -1,0 +1,78 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "cilo": -0.5865463503123254,
+      "ciup": 0.9205637967335925,
+      "est": 0.16700872321063348,
+      "lhs": "Intercept",
+      "pval": 0.6640107557458665,
+      "rhs": "Linear slope",
+      "se": 0.3844739390452607,
+      "sep": "⭤ ",
+      "zval": 0.4343824281701783
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_partabs_latcov",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "lhs",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "sep",
+        "title": "",
+        "type": "separator"
+      },
+      {
+        "name": "rhs",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "format": "dp:3",
+        "name": "est",
+        "title": "Estimate",
+        "type": "number"
+      },
+      {
+        "format": "dp:3",
+        "name": "se",
+        "title": "Std. Error",
+        "type": "number"
+      },
+      {
+        "format": "dp:3",
+        "name": "zval",
+        "title": "z-value",
+        "type": "number"
+      },
+      {
+        "format": "dp:3;p:.001",
+        "name": "pval",
+        "title": "p",
+        "type": "number"
+      },
+      {
+        "format": "dp:3",
+        "name": "cilo",
+        "overTitle": "95% Confidence Interval",
+        "title": "Lower",
+        "type": "number"
+      },
+      {
+        "format": "dp:3",
+        "name": "ciup",
+        "overTitle": "95% Confidence Interval",
+        "title": "Upper",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Latent Covariances"
+}

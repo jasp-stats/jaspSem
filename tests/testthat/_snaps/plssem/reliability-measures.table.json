@@ -1,0 +1,85 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "grp": "1",
+      "rhoCWeightedmm": 0.9610001839584055,
+      "rhoCmm": 0.9528551489877727,
+      "rhoT": 0.9503460361203055,
+      "var": "ind60"
+    },
+    {
+      "grp": "1",
+      "rhoCWeightedmm": 0.9072161851070675,
+      "rhoCmm": 0.8873200814748629,
+      "rhoT": 0.8851375923170696,
+      "var": "dem60"
+    },
+    {
+      "grp": "1",
+      "rhoCWeightedmm": 0.8965511784264109,
+      "rhoCmm": 0.8941475563098825,
+      "rhoT": 0.8941745834036047,
+      "var": "dem65"
+    },
+    {
+      "grp": "2",
+      "rhoCWeightedmm": 0.9550783305923212,
+      "rhoCmm": 0.9300406628250398,
+      "rhoT": 0.9270267585769962,
+      "var": "ind60"
+    },
+    {
+      "grp": "2",
+      "rhoCWeightedmm": 0.875816610760396,
+      "rhoCmm": 0.8668375503015314,
+      "rhoT": 0.8677926714154885,
+      "var": "dem60"
+    },
+    {
+      "grp": "2",
+      "rhoCWeightedmm": 0.8922841530131281,
+      "rhoCmm": 0.884815354534642,
+      "rhoT": 0.8836774324494981,
+      "var": "dem65"
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_tabReliability",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "combine": true,
+        "name": "grp",
+        "title": "Group",
+        "type": "string"
+      },
+      {
+        "name": "var",
+        "title": "Latent",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "rhoT",
+        "title": "Cronbach's α",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "rhoCmm",
+        "title": "Jöreskog's ρ",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "rhoCWeightedmm",
+        "title": "Dijkstra-Henseler's ρ",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Reliability Measures"
+}

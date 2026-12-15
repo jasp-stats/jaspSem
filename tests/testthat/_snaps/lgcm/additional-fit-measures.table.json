@@ -1,0 +1,117 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "index": "Comparative Fit Index (CFI)",
+      "value": 0.8598483118039184
+    },
+    {
+      "index": "Tucker-Lewis Index (TLI)",
+      "value": 0.34595878841828587
+    },
+    {
+      "index": "Bentler-Bonett Non-normed Fit Index (NNFI)",
+      "value": 0.34595878841828587
+    },
+    {
+      "index": "Bentler-Bonett Normed Fit Index (NFI)",
+      "value": 0.854314001957995
+    },
+    {
+      "index": "Parsimony Normed Fit Index (PNFI)",
+      "value": 0.18306728613385606
+    },
+    {
+      "index": "Bollen's Relative Fit Index (RFI)",
+      "value": 0.3201320091373097
+    },
+    {
+      "index": "Bollen's Incremental Fit Index (IFI)",
+      "value": 0.868202657710291
+    },
+    {
+      "index": "Relative Noncentrality Index (RNI)",
+      "value": 0.8598483118039184
+    },
+    {
+      "index": "Root mean square error of approximation (RMSEA)",
+      "value": 0.3287769407882068
+    },
+    {
+      "index": "RMSEA 90% CI lower bound",
+      "value": 0.2228554456582006
+    },
+    {
+      "index": "RMSEA 90% CI upper bound",
+      "value": 0.4468299230562974
+    },
+    {
+      "index": "RMSEA p-value",
+      "value": 2.7409892470409147e-05
+    },
+    {
+      "index": "Standardized root mean square residual (SRMR)",
+      "value": 0.1108845607338626
+    },
+    {
+      "index": "Hoelter's critical N (α = .05)",
+      "value": 22.452364073961505
+    },
+    {
+      "index": "Hoelter's critical N (α = .01)",
+      "value": 32.14301796283639
+    },
+    {
+      "index": "Goodness of fit index (GFI)",
+      "value": 0.9516650161349074
+    },
+    {
+      "index": "McDonald fit index (MFI)",
+      "value": 0.850320947738062
+    },
+    {
+      "index": "Expected cross validation index (ECVI)",
+      "value": 0.8709494970488229
+    },
+    {
+      "index": "Log-likelihood",
+      "value": -698.6195397549943
+    },
+    {
+      "index": "Number of free parameters",
+      "value": 19
+    },
+    {
+      "index": "Akaike (AIC)",
+      "value": 1435.2390795099886
+    },
+    {
+      "index": "Bayesian (BIC)",
+      "value": 1479.2713536671786
+    },
+    {
+      "index": "Sample-size adjusted Bayesian (SSABIC)",
+      "value": 1419.3883597485976
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_fitIndices",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "index",
+        "title": "Index",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "value",
+        "title": "Value",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Fit Indices"
+}

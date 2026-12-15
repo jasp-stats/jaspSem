@@ -1,0 +1,84 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "ci.lower": 0.8492596887721462,
+      "ci.upper": 0.9397312637156856,
+      "est": 0.8944954762439159,
+      "lhs": "x1 – x2",
+      "pvalue": 0,
+      "se": 0.023079907502680564,
+      "z": 38.75645845374496
+    },
+    {
+      "ci.lower": 0.7174975880446443,
+      "ci.upper": 0.8809924526997265,
+      "est": 0.7992450203721854,
+      "lhs": "x1 – x3",
+      "pvalue": 0,
+      "se": 0.04170864004254898,
+      "z": 19.16257685594249
+    },
+    {
+      "ci.lower": 0.7878923880042881,
+      "ci.upper": 0.9131119053975667,
+      "est": 0.8505021467009274,
+      "lhs": "x2 – x3",
+      "pvalue": 0,
+      "se": 0.03194434142183079,
+      "z": 26.624500892658677
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_parest_cov",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "lhs",
+        "title": "Variables",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "est",
+        "title": "Std. estimate",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "se",
+        "title": "Std. error",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "z",
+        "title": "z-value",
+        "type": "number"
+      },
+      {
+        "format": "dp:3;p:.001",
+        "name": "pvalue",
+        "title": "p",
+        "type": "pvalue"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "ci.lower",
+        "overTitle": "95% Confidence Interval",
+        "title": "Lower",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "ci.upper",
+        "overTitle": "95% Confidence Interval",
+        "title": "Upper",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Predictor covariances"
+}
