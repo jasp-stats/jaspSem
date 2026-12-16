@@ -386,8 +386,7 @@
 # Indicator rows: each eligible indicator exactly once; only stale residual-variance rows of
 # assigned categorical indicators are tolerated (unchecked: no effect; checked: footnote).
 # `excluded`: per checked indicator, the moderators that do not moderate it (loadings and intercepts; nothing for an
-# indicator that all moderators moderate). As in the form, the checkbox alone decides with a single moderator, and an
-# indicator without any moderator left is not checked.
+# indicator that all moderators moderate). An exclusion can still apply when only one moderator is left.
 .mnlfaReadIndicatorRows <- function(rows, parameter, label, spec) {
   errors   <- character(0)
   eligible <- if (parameter == "residualVariances") spec[["continuous"]] else spec[["indicators"]]
@@ -397,7 +396,7 @@
   ignored  <- character(0)
   excluded <- list()
   variables <- spec[["moderatorVariables"]]
-  single    <- parameter %in% c("loadings", "intercepts") && length(variables) > 1
+  allowsExclusions <- parameter %in% c("loadings", "intercepts")
 
   for (row in rows) {
     value <- .mnlfaScalar(row[["value"]])
@@ -428,7 +427,7 @@
       }
       next
     }
-    names <- if (single) .mnlfaExcludedModerators(row[["excludedModerators"]]) else character(0)
+    names <- if (allowsExclusions) .mnlfaExcludedModerators(row[["excludedModerators"]]) else character(0)
     if (is.null(names)) {
       errors <- c(errors, gettextf("Model %1$s: the moderators of the %2$s setting of '%3$s' cannot be read.", label, parLabel, name))
       next

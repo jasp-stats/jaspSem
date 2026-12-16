@@ -19,6 +19,42 @@ Upgrades
 			condition:	function(options) { return options["errorCalculationMethod"] === undefined; }
 			jsonValue:	"standard"
 		}
+
+		ChangeJS
+		{
+			name:		"includeIndividualModerationsList"
+			condition:	function(options)
+			{
+				return Array.isArray(options["factors"]) && options["factors"].length === 2 &&
+					Array.isArray(options["includeIndividualModerationsList"]);
+			}
+			jsFunction:	function(options)
+			{
+				// Correlation rows used the editable titles as their key. Store the stable factor names.
+				const factors = options["factors"];
+				const titleKey = factors.map(factor => factor.title).join(":");
+				const nameKey = factors.map(factor => factor.name).join(":");
+				const models = options["includeIndividualModerationsList"];
+				const scalar = value => Array.isArray(value) && value.length === 1 ? value[0] : value;
+
+				for (const model of models)
+					for (const type of (model.moderationTypeList || []))
+					{
+						if (scalar(type.keyValue) !== "factors")
+							continue;
+						for (const parameter of (type.moderationParameterList || []))
+						{
+							if (scalar(parameter.keyValue) !== "covariances")
+								continue;
+							for (const row of (parameter.moderationItemList || []))
+								if (scalar(row.value) === titleKey)
+									row.value = Array.isArray(row.value) ? [nameKey] : nameKey;
+						}
+					}
+
+				return models;
+			}
+		}
 	}
 
 	Upgrade

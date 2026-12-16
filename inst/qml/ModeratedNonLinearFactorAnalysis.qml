@@ -488,9 +488,10 @@ Form
 								defaultValue:	"[]"
 								property var	names:	parseExcluded(value)
 								property string	memoryKey:	includeIndividualModeration.memoryKey
-								// Single moderators can be chosen for loadings and intercepts only.
-								property bool	eligible:	(modFourthLayer.moderationParamValue === "loadings" || modFourthLayer.moderationParamValue === "intercepts") &&
-																moderators.columnsNames.length > 1
+								// Show a lone moderator if it is still excluded, so the exclusion can be cleared.
+								property bool	allowsExclusions:	modFourthLayer.moderationParamValue === "loadings" || modFourthLayer.moderationParamValue === "intercepts"
+								property bool	eligible:	allowsExclusions && (moderators.columnsNames.length > 1 ||
+									(moderators.columnsNames.length === 1 && remaining === 0))
 								property bool	settled:	false
 								function settle()
 								{
@@ -502,8 +503,7 @@ Form
 									checkLeft();
 								}
 								function restore()	{ var m = excludedMemory[memoryKey]; if (m !== undefined && value !== m) value = m; }
-								// The moderators that are left; with several moderators and none left, the row is not moderated: Include is
-								// unticked and the exclusions are cleared, so ticking Include again means all moderators.
+								// When all of several moderators are excluded, clear Include and reset the exclusions.
 								property int	remaining:	moderators.columnsNames.filter(x => names.indexOf(x) === -1).length
 								function store(list)
 								{
@@ -519,7 +519,7 @@ Form
 								}
 								function checkLeft()
 								{
-									if (!settled || !eligible || remaining > 0 || !includeIndividualModeration.checked)
+									if (!settled || !allowsExclusions || moderators.columnsNames.length < 2 || remaining > 0 || !includeIndividualModeration.checked)
 										return;
 									rememberRow(includeIndividualModeration.memoryKey, false, includeIndividualModeration.presetDefaultChecked);
 									includeIndividualModeration.checked = false;
