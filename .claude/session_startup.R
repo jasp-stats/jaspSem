@@ -1,5 +1,5 @@
 # JASP Module - R Session Startup for Claude Code
-# Run this script in your interactive R session (RStudio/Positron/radian)
+# Run this script in a fresh interactive R session (RStudio/Positron/radian)
 # to prepare and hand over the session to Claude Code.
 #
 # Usage: source(".claude/session_startup.R")
@@ -15,8 +15,10 @@ if (.Platform$OS.type == "windows") {
 }
 
 renv::restore(prompt = FALSE)
+# Install test tooling separately from the module runtime lockfile.
+renv::install(c(".", "jasp-stats/jaspTools"), prompt = FALSE)
 library(jaspTools)
-renv::install(".", prompt = FALSE)
+setupJaspTools(installJaspModules = FALSE, installJaspCorePkgs = FALSE)
 setPkgOption("module.dirs", ".")
 setPkgOption("reinstall.modules", FALSE)
 btw::btw_mcp_session()
