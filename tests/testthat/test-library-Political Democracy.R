@@ -5,8 +5,11 @@ context("Library: Political Democracy")
 
 test_that("SEM results match", {
 
-  # Load from JASP example file
-  jaspFile <- testthat::test_path("..", "..", "inst", "examples", "Political Democracy.jasp")
+  # Coverage runs the tests against an installed package.
+  exampleFile <- "Political Democracy.jasp"
+  jaspFile <- testthat::test_path("..", "..", "inst", "examples", exampleFile)
+  if (!file.exists(jaspFile))
+    jaspFile <- system.file("examples", exampleFile, package = "jaspSem", mustWork = TRUE)
   opts <- jaspTools::analysisOptions(jaspFile)
   dataset <- jaspTools::extractDatasetFromJASPFile(jaspFile)
 

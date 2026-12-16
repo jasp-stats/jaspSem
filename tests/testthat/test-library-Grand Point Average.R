@@ -5,8 +5,11 @@ context("Library: Grand Point Average")
 
 test_that("LatentGrowthCurve results match", {
 
-  # Load from JASP example file
-  jaspFile <- testthat::test_path("..", "..", "inst", "examples", "Grand Point Average.jasp")
+  # Coverage runs the tests against an installed package.
+  exampleFile <- "Grand Point Average.jasp"
+  jaspFile <- testthat::test_path("..", "..", "inst", "examples", exampleFile)
+  if (!file.exists(jaspFile))
+    jaspFile <- system.file("examples", exampleFile, package = "jaspSem", mustWork = TRUE)
   opts <- jaspTools::analysisOptions(jaspFile)
   dataset <- jaspTools::extractDatasetFromJASPFile(jaspFile)
 
