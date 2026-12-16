@@ -30,6 +30,7 @@ mnlfaDefaults <- function() {
   list(addGroupVariableToData = FALSE, categoricalIndicatorLink = "logit", checkModelFitPerGroup = FALSE,
        errorCalculationMethod = "robustHuberWhite", factorScoreColumnPrefix = "FS_", factorScoreMethod = "eap",
        factorScoreModel = "", factorScoreSavedToData = FALSE, factorScoreStandardErrorSavedToData = FALSE,
+       factorScoreStandardErrorColumnPostfix = "_SE",
        indicatorPreprocessing = "none", invarianceTestConfigural = FALSE, invarianceTestMetric = FALSE,
        invarianceTestScalar = FALSE, invarianceTestStrict = FALSE, invarianceTestCustom = FALSE,
        parameterEstimatesAlphaLevel = 0.05, parameterEstimatesAnchorSensitivity = FALSE,
@@ -563,6 +564,13 @@ test_that("Factor scores saved with standard errors: one score and one standard 
   expect_equal(vapply(rows, function(row) as.numeric(row[["scored"]]),  0), c(398, 398))
   expect_equal(vapply(rows, function(row) as.numeric(row[["missing"]]), 0), c(2, 2))
 
+  options$factorScoreStandardErrorColumnPostfix <- "_uncertainty"
+  results <- runMnlfa(data, options)
+  expect_setequal(scoreColumnNames(results),
+                  c("FS_Factor 1", "FS_Factor 1_uncertainty", "FS_Factor 2", "FS_Factor 2_uncertainty"))
+  expect_identical(vapply(scoreTableRows(results), `[[`, "", "seColumn"),
+                   c("FS_Factor 1_uncertainty", "FS_Factor 2_uncertainty"))
+
   options$factorScoreStandardErrorSavedToData <- FALSE
   results <- runMnlfa(data, options)
   expect_setequal(scoreColumnNames(results), c("FS_Factor 1", "FS_Factor 2"))
@@ -570,10 +578,10 @@ test_that("Factor scores saved with standard errors: one score and one standard 
 
   # an SE column name that equals another score column is refused before anything is written
   options$factorScoreStandardErrorSavedToData <- TRUE
-  options$factors[[2]]$title <- "Factor 1_SE"
+  options$factors[[2]]$title <- "Factor 1_uncertainty"
   results <- runMnlfa(data, options)
   expect_null(results[["results"]][["mofiaFactorScoreColumns"]])
-  expect_match(results[["results"]][["mofiaFactorScoreTable"]][["error"]][["errorMessage"]], "FS_Factor 1_SE")
+  expect_match(results[["results"]][["mofiaFactorScoreTable"]][["error"]][["errorMessage"]], "FS_Factor 1_uncertainty")
 })
 
 test_that("Saved factor scores of an unmoderated model equal lavaan's regression scores and their standard errors", {

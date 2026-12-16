@@ -15,6 +15,7 @@ ModeratedNonLinearFactorAnalysis(
   factorScoreMethod = "eap",
   factorScoreModel = "",
   factorScoreSavedToData = FALSE,
+  factorScoreStandardErrorColumnPostfix = "_SE",
   factorScoreStandardErrorSavedToData = FALSE,
   factors = list(list(indicators = list(), name = "Factor1", title = "Factor 1")),
   includeIndividualModerationsList = list(),
@@ -77,7 +78,9 @@ Defaults to \code{FALSE}.}
 \item{factorScoreSavedToData, }{Save factor scores (EAP or WLE) of the selected model, one column per factor.
 Defaults to \code{FALSE}.}
 
-\item{factorScoreStandardErrorSavedToData, }{Also save the standard error of each score, one column per factor named like the score column with "_SE" appended: for EAP the posterior standard deviation, for WLE 1/√I with I the test information at the score. Neither includes the uncertainty of the parameter estimates.
+\item{factorScoreStandardErrorColumnPostfix, }{Text added after the score column name to name its standard error column.}
+
+\item{factorScoreStandardErrorSavedToData, }{Save one standard error column per factor. EAP uses the posterior standard deviation. WLE uses 1/√I, where I is the test information at the score. Neither includes the uncertainty of the parameter estimates.
 Defaults to \code{FALSE}.}
 
 \item{factors, }{Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.}

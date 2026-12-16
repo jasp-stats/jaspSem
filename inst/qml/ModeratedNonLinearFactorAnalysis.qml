@@ -222,7 +222,7 @@ Form
 		title: qsTr("Moderation")
 		expanded: true
 		id: mod
-		info: qsTr("Specify moderator variables and their effects on measurement model parameters.")
+		info: qsTr("Assign moderators, choose the models to fit, and start or update the analysis.")
 
 		VariablesForm
 		{
@@ -299,7 +299,19 @@ Form
 
 		ColumnLayout
 		{
-			Layout.alignment: Qt.AlignRight
+			Layout.alignment: Qt.AlignTop | Qt.AlignRight
+
+			Group
+			{
+				columns: 2
+				title: qsTr("Invariance Tests")
+				info: qsTr("Choose which models to fit. Use Moderation Options to customize the selected models. The presets are nested. Each preset keeps each anchor's loading and intercept constant across moderator values. For an ordinal anchor, the average threshold stays constant, but its threshold gaps can vary with Linear or Log-linear spacing.")
+				CheckBox { name: "invarianceTestConfigural" ; checked: false ; label: qsTr("Configural"); id: invarianceTestConfigural; info: qsTr("Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.") }
+				CheckBox { name: "invarianceTestMetric" ; checked: false ; label: qsTr("Metric"); id: invarianceTestMetric; info: qsTr("Preset: as Configural, but no loading depends on the moderators.") }
+				CheckBox { name: "invarianceTestScalar" ; checked: false ; label: qsTr("Scalar"); id: invarianceTestScalar; info: qsTr("Preset: as Metric, but no intercept or threshold depends on the moderators.") }
+				CheckBox { name: "invarianceTestStrict" ; checked: false ; label: qsTr("Strict"); id: invarianceTestStrict; info: qsTr("Preset: as Scalar, but no residual variance depends on the moderators. With only ordinal indicators, Scalar and Strict are the same model.") }
+				CheckBox { name: "invarianceTestCustom" ; checked: false;  label: qsTr("Custom"); id: invarianceTestCustom; info: qsTr("Preset: nothing depends on the moderators; tick the parameters that should.") }
+			}
 
 			ComponentsList
 			{
@@ -350,21 +362,7 @@ Form
 	{
 		id: invOpts
 		title: qsTr("Moderation Options")
-		info: qsTr("Choose the models to fit (invariance presets) and, for each model, which parameters depend on the moderators.")
-
-		// property var names: []
-
-		Group
-		{
-			columns: 1
-			title: qsTr("Invariance Tests")
-			info: qsTr("Choose which models to fit and use the settings below to customize them. The presets are nested. Each preset keeps each anchor's loading and intercept constant across moderator values. For an ordinal anchor, the average threshold stays constant, but its threshold gaps can vary with Linear or Log-linear spacing.")
-			CheckBox { name: "invarianceTestConfigural" ; checked: false ; label: qsTr("Configural"); id: invarianceTestConfigural; info: qsTr("Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.") }
-			CheckBox { name: "invarianceTestMetric" ; checked: false ; label: qsTr("Metric"); id: invarianceTestMetric; info: qsTr("Preset: as Configural, but no loading depends on the moderators.") }
-			CheckBox { name: "invarianceTestScalar" ; checked: false ; label: qsTr("Scalar"); id: invarianceTestScalar; info: qsTr("Preset: as Metric, but no intercept or threshold depends on the moderators.") }
-			CheckBox { name: "invarianceTestStrict" ; checked: false ; label: qsTr("Strict"); id: invarianceTestStrict; info: qsTr("Preset: as Scalar, but no residual variance depends on the moderators. With only ordinal indicators, Scalar and Strict are the same model.") }
-			CheckBox { name: "invarianceTestCustom" ; checked: false;  label: qsTr("Custom"); id: invarianceTestCustom; info: qsTr("Preset: nothing depends on the moderators; tick the parameters that should.") }
-		}
+		info: qsTr("Customize which parameters depend on the moderators for each model selected under Moderation.")
 
 		property var firstLayerValues: [invarianceTestConfigural, invarianceTestMetric, invarianceTestScalar, invarianceTestStrict, invarianceTestCustom].filter(x => x.checked).map(x => ({value: x.name, label: x.label}))
 		// A model switched off forgets its remembered boxes, so switching it on again builds its list as before.
@@ -557,15 +555,46 @@ Form
 		}
 	}
 
-	// One residual correlation, part of every model's definition: two indicators (continuous, ordinal, or one of each)
-	// and a sign. The indicators are kept as two canonical names; the same-factor and pure-indicator rules are checked
-	// in R (MoFIA).
 	Section
 	{
-		title: qsTr("Residual Correlation")
+		title: qsTr("Model Options")
 
+		DropDown
+		{
+			name: "categoricalIndicatorLink"
+			label: qsTr("Categorical indicator link")
+			values: [
+				{value: "logit", label: qsTr("Logit"), info: qsTr("Models the log-odds of responding in a category or above.")},
+				{value: "probit", label: qsTr("Probit"), info: qsTr("Uses a normal latent-response scale. Category probabilities come from the normal curve and the category thresholds.")}
+			]
+			startValue: "logit"
+			// Read the types from the per-factor lists. The FactorsForm's own columnsTypes is not set while
+			// a saved analysis is initialized (FactorsFormBase::termsChangedHandler returns early), which left
+			// the control disabled after reopening a file with ordinal indicators.
+			enabled: hasOrdinalIndicators
+			info: qsTr("Choose how the model turns the factors, moderators, and thresholds into response probabilities for binary or ordinal indicators. Logit is the default.")
+		}
+
+		DropDown
+		{
+			name: "thresholdSpacing"
+			label: qsTr("Threshold spacing")
+			values: [
+				{value: "constant",  label: qsTr("Constant"), info: qsTr("When a moderator shifts an item's thresholds, they all move by the same amount and the gaps stay fixed.")},
+				{value: "linear",    label: qsTr("Linear"), info: qsTr("Moderators add to each gap. Fitting can fail if a gap reaches zero.")},
+				{value: "loglinear", label: qsTr("Log-linear"), info: qsTr("Moderators multiply each gap by a positive factor, keeping the thresholds ordered.")}
+			]
+			startValue: "constant"
+			enabled: hasOrdinalIndicators
+			info: qsTr("Thresholds are the cutoffs between response categories. Constant is the default. With Linear or Log-linear spacing, a term that moderates any intercept or threshold can change the gaps of every ordinal indicator with at least three observed categories, including anchors. The Intercepts settings then control each item's average threshold. Models without any moderated intercepts or thresholds keep their gaps fixed. Binary items have one threshold, so they have no gaps.")
+		}
+
+		// One residual correlation, part of every model's definition: two indicators (continuous, ordinal, or one of each)
+		// and a sign. The indicators are kept as two canonical names; the same-factor and pure-indicator rules are checked
+		// in R (MoFIA).
 		Group
 		{
+			title: qsTr("Residual Correlation")
 				info: qsTr("Add a residual correlation to all fitted models when two indicators may share an influence beyond their factor, for example when they use similar wording. JASP reports the correlation after accounting for the factors and moderators, on the latent-response scale for ordinal indicators. The results show the estimate without a standard error, confidence interval, or test. Adding a pair can slow fitting, especially with ordinal indicators.")
 
 			DropDown
@@ -623,36 +652,6 @@ Form
 			info: qsTr("All three choices use the same fitted estimates. This setting changes the standard errors, confidence intervals, plot bands, and likelihood-ratio tests comparing nested models. Huber-White sandwich is the default.")
 		}
 
-		DropDown
-		{
-			name: "categoricalIndicatorLink"
-			label: qsTr("Categorical indicator link")
-			values: [
-				{value: "logit", label: qsTr("Logit"), info: qsTr("Models the log-odds of responding in a category or above.")},
-				{value: "probit", label: qsTr("Probit"), info: qsTr("Uses a normal latent-response scale. Category probabilities come from the normal curve and the category thresholds.")}
-			]
-			startValue: "logit"
-			// Read the types from the per-factor lists. The FactorsForm's own columnsTypes is not set while
-			// a saved analysis is initialized (FactorsFormBase::termsChangedHandler returns early), which left
-			// the control disabled after reopening a file with ordinal indicators.
-			enabled: hasOrdinalIndicators
-			info: qsTr("Choose how the model turns the factors, moderators, and thresholds into response probabilities for binary or ordinal indicators. Logit is the default.")
-		}
-
-		DropDown
-		{
-			name: "thresholdSpacing"
-			label: qsTr("Threshold spacing")
-			values: [
-				{value: "constant",  label: qsTr("Constant"), info: qsTr("When a moderator shifts an item's thresholds, they all move by the same amount and the gaps stay fixed.")},
-				{value: "linear",    label: qsTr("Linear"), info: qsTr("Moderators add to each gap. Fitting can fail if a gap reaches zero.")},
-				{value: "loglinear", label: qsTr("Log-linear"), info: qsTr("Moderators multiply each gap by a positive factor, keeping the thresholds ordered.")}
-			]
-			startValue: "constant"
-			enabled: hasOrdinalIndicators
-			info: qsTr("Thresholds are the cutoffs between response categories. Constant is the default. With Linear or Log-linear spacing, a term that moderates any intercept or threshold can change the gaps of every ordinal indicator with at least three observed categories, including anchors. The Intercepts settings then control each item's average threshold. Models without any moderated intercepts or thresholds keep their gaps fixed. Binary items have one threshold, so they have no gaps.")
-		}
-
 		RadioButtonGroup
 		{
 			name:  "indicatorPreprocessing"
@@ -665,14 +664,16 @@ Form
 		}
 	}
 
-
 	Section
 	{
 		title: qsTr("Output Options")
 		info: qsTr("Select additional output tables and parameter estimates to display.")
+		columns: 2
 
 		Group
 		{
+			Layout.row: 0
+			Layout.column: 0
 			title: qsTr("Parameter Estimates")
 			info: qsTr("Select which measurement model parameter estimates to display in the output.")
 			// The confidence level is 1 - alpha, so alpha must lie strictly between 0 and 1.
@@ -711,6 +712,8 @@ Form
 
 		Group
 		{
+			Layout.row: 1
+			Layout.column: 0
 			CheckBox { label: qsTr("Show syntax")   ; name: "showSyntax"; info: qsTr("Show R code that fits each model with the MoFIA package outside JASP.") }
 			CheckBox { label: qsTr("Show warnings") ; name: "warnings"  ; info: qsTr("List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.") }
 		}
@@ -718,6 +721,10 @@ Form
 		// EAP or WLE scores of the selected model are saved as columns owned by the analysis.
 		CheckBox
 		{
+			Layout.row: 0
+			Layout.column: 1
+			Layout.rowSpan: 2
+			Layout.alignment: Qt.AlignTop
 			name: "factorScoreSavedToData"
 			label: qsTr("Save factor scores to data")
 			checked: false
@@ -744,19 +751,28 @@ Form
 			TextField
 			{
 				name: "factorScoreColumnPrefix"
-				label: qsTr("Column name prefix")
+				label: qsTr("Prefix")
 				// Column name = prefix + factor title, default prefix "FS_".
 				defaultValue: "FS_"
+				fieldWidth: 80
 				info: qsTr("Text placed before each factor title in the saved score column names.")
 			}
 
-			// Column name = prefix + factor title + "_SE".
 			CheckBox
 			{
 				name: "factorScoreStandardErrorSavedToData"
 				label: qsTr("Also save standard errors")
 				checked: false
-				info: qsTr("Also save the standard error of each score, one column per factor named like the score column with \"_SE\" appended: for EAP the posterior standard deviation, for WLE 1/√I with I the test information at the score. Neither includes the uncertainty of the parameter estimates.")
+				info: qsTr("Save one standard error column per factor. EAP uses the posterior standard deviation. WLE uses 1/√I, where I is the test information at the score. Neither includes the uncertainty of the parameter estimates.")
+
+				TextField
+				{
+					name: "factorScoreStandardErrorColumnPostfix"
+					label: qsTr("Postfix")
+					defaultValue: "_SE"
+					fieldWidth: 80
+					info: qsTr("Text added after the score column name to name its standard error column.")
+				}
 			}
 		}
 

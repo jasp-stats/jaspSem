@@ -19,17 +19,15 @@
 # rows by JASP's own row mask. The columns are owned by the
 # analysis: rewritten when the model or data change, removed when the option is switched off or no longer applies.
 
-# The score output depends on the model definitions and link (through the display dependencies) and the five score
+# The score output depends on the model definitions and link (through the display dependencies) and the score
 # options; never on anything that refits.
 .mnlfaScoreDeps <- function() {
   c(.mnlfaMofiaDisplayDeps, "factorScoreSavedToData", "factorScoreModel", "factorScoreMethod",
-    "factorScoreColumnPrefix", "factorScoreStandardErrorSavedToData")
+    "factorScoreColumnPrefix", "factorScoreStandardErrorSavedToData", "factorScoreStandardErrorColumnPostfix")
 }
 
-# Column name = prefix + factor title (the default prefix "FS_" is the form's default); its standard error column
-# appends "_SE".
+# Column name = prefix + factor title (the default prefix "FS_" is the form's default).
 .mnlfaScoreColumnNames <- function(prefix, titles) paste0(prefix, titles)
-.mnlfaScoreSeColumnNames <- function(prefix, titles) paste0(.mnlfaScoreColumnNames(prefix, titles), "_SE")
 
 # Whether a data column of this name may be written: it does not exist or this analysis created it. A seam for
 # tests; production asks JASP.
@@ -192,11 +190,13 @@
   titles  <- spec[["factorTitles"]]
   prefix  <- .mnlfaPlotValue(options[["factorScoreColumnPrefix"]])
   columns <- .mnlfaScoreColumnNames(prefix, titles)
-  seNames <- .mnlfaScoreSeColumnNames(prefix, titles)
-  if (saveSe)
+  if (saveSe) {
+    postfix <- options[["factorScoreStandardErrorColumnPostfix"]]
+    seNames <- paste0(columns, postfix)
     columns <- c(columns, seNames)
+  }
   clash   <- if (anyDuplicated(columns) > 0)
-    gettextf("The factor scores cannot be saved: two columns would get the same name (%s). Change the factor titles or the prefix.",
+    gettextf("The factor scores cannot be saved: two columns would get the same name (%s). Check the factor titles and the standard error postfix.",
              paste(unique(columns[duplicated(columns)]), collapse = ", "))
   else if (!all(available <- vapply(columns, .mnlfaColumnAvailable, TRUE)))
     sprintf(ngettext(sum(!available),

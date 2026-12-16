@@ -39,7 +39,8 @@
 #' @param factorScoreModel, Model whose factor scores are saved (only if it converged).
 #' @param factorScoreSavedToData, Save factor scores (EAP or WLE) of the selected model, one column per factor.
 #'    Defaults to \code{FALSE}.
-#' @param factorScoreStandardErrorSavedToData, Also save the standard error of each score, one column per factor named like the score column with "_SE" appended: for EAP the posterior standard deviation, for WLE 1/√I with I the test information at the score. Neither includes the uncertainty of the parameter estimates.
+#' @param factorScoreStandardErrorColumnPostfix, Text added after the score column name to name its standard error column.
+#' @param factorScoreStandardErrorSavedToData, Save one standard error column per factor. EAP uses the posterior standard deviation. WLE uses 1/√I, where I is the test information at the score. Neither includes the uncertainty of the parameter estimates.
 #'    Defaults to \code{FALSE}.
 #' @param factors, Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.
 #' @param includeIndividualModerationsList, For each model, tick the parameters that depend on the moderators. With several moderators, the boxes next to a loading or intercept (thresholds) choose which of them apply. Squares and cubes follow their moderator. An interaction applies to an indicator only if both of its moderators are ticked. Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.
@@ -110,6 +111,7 @@ ModeratedNonLinearFactorAnalysis <- function(
           factorScoreMethod = "eap",
           factorScoreModel = "",
           factorScoreSavedToData = FALSE,
+          factorScoreStandardErrorColumnPostfix = "_SE",
           factorScoreStandardErrorSavedToData = FALSE,
           factors = list(list(indicators = list(), name = "Factor1", title = "Factor 1")),
           includeIndividualModerationsList = list(),
