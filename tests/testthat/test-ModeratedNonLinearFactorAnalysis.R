@@ -748,8 +748,8 @@ test_that("The residual-correlation options are read structurally; older files h
                    list(items = c("a", "b"), sign = 1))                  # encoded or display names
   expect_identical(read(residualCorrelationIndicator1 = "a", residualCorrelationIndicator2 = "b",
                         residualCorrelationSign = "negative")[["rescor"]][["sign"]], -1)
-  expect_match(read(residualCorrelationIndicator1 = "a", residualCorrelationIndicator2 = "c")[["errors"]],
-               "not a categorical")
+  expect_identical(read(residualCorrelationIndicator1 = "a", residualCorrelationIndicator2 = "c")[["rescor"]],
+                   list(items = c("a", "c"), sign = 1))                  # a continuous indicator is accepted
   expect_match(read(residualCorrelationIndicator1 = "a", residualCorrelationIndicator2 = "x")[["errors"]],
                "not an indicator")
 })
