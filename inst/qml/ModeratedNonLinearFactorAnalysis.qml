@@ -308,6 +308,7 @@ Form
 				title: qsTr("Interaction Terms")
 				name: "moderatorInteractionTerms"
 				id: interactions
+				depends: moderators
 				addItemManually: false
 				values: combinePairs(moderators.columnsNames)
 				headerLabels: [qsTr("Include")]
@@ -771,6 +772,8 @@ Form
 			values: invOpts.firstLayerValues
 			name: "plotModelList"
 			id: plotFirstLayer
+			// The plot rows bind saved selections as they are created, so their sources must be ready first.
+			depends: [moderators, interactions]
 			optionKey: "keyValue"
 			optionKeyLabel: "keyLabel"
 			addItemManually: false

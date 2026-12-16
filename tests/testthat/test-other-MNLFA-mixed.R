@@ -12,7 +12,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
 
   # Run analysis
   set.seed(1)
-  results <- jaspTools::runAnalysis("ModeratedNonLinearFactorAnalysis", dataset, opts)
+  results <- jaspTools::runAnalysis("ModeratedNonLinearFactorAnalysis", dataset, opts, view = FALSE)
 
   table <- results[["results"]][["mofiaFitTable"]][["data"]]
   jaspTools::expect_equal_tables(table,
@@ -29,7 +29,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.898596156792753, 21.5730832682409))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural_factorCorrelations"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline (Fisher z)", 0.319083929806277, "Factor 1 <unicode> Factor 2",
      0.0103588657770159, 0.0427926644067117, 0.157515682157654, 0.627808993835538,
      2.02572801282676, "Baseline (r)", 0.30867837084932, "Factor 1 <unicode> Factor 2",
@@ -50,7 +50,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.112506447129302, 0.173838810694616, -0.414818660602964))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural_factorMeans"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0, "Factor 1", "", "", "", "", "", "Age", 0.135874415733712,
      "Factor 1", -0.0313570789528139, 0.111282061646795, 0.0853237590106894,
      0.303105910420238, 1.59245698160919, "Male", 0.286556555408883,
@@ -79,7 +79,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.543299579351796, 2.32580964805869))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural_factorVariances"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 1, "Factor 1", "", "", "", "", "", "Age (ratio)",
      0.986694644936781, "Factor 1", 0.756809755362855, 0.921157913112457,
      0.133532799843118, 1.28640826237783, -0.0989752602307221, "Male (ratio)",
@@ -108,7 +108,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.249079660317683, 1.61252868474665, -0.0805924571237386))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural_intercepts"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", -0.0740693920092753, "y1", -0.32064575491318, 0.556024890836572,
      0.125806578513109, 0.17250697089463, -0.588756111840026, "Baseline",
      -0.151481269724473, "y2", -0.402048831669759, 0.236056468454636,
@@ -217,7 +217,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.384855825445508, 0.449753415326569, -0.791335668193445))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural_loadings"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0.88548231485224, "Factor 1", "y1", 0.701309219014304,
      4.37239512554808e-21, 0.0939675918999889, 1.06965541069018,
      9.42327346001025, "Baseline", 0.875614623575633, "Factor 1",
@@ -310,7 +310,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.431188370898931, 1.10281147181461, 0.597645511085933))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural"]][["collection"]][["mofiaParameterContainer_invarianceTestConfigural_residualVariances"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0.267657180860783, "y1", 0.160496165397511, "", 0.0698430018689714,
      0.446368087916029, "", "Age (ratio)", 0.848128838248518, "y1",
      0.63191416276393, 0.272601951026399, 0.127342389743145, 1.13832315946605,
@@ -368,7 +368,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.189176003099047, 1.51363865771682, 0.385792351946997))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric_factorCorrelations"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline (Fisher z)", 0.327706147507848, "Factor 1 <unicode> Factor 2",
      0.0222383680361506, 0.035496255461519, 0.155853771743353, 0.633173926979545,
      2.10265137533847, "Baseline (r)", 0.316458144905371, "Factor 1 <unicode> Factor 2",
@@ -389,7 +389,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.111206569558591, 0.167720455051754, -0.451775612958398))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric_factorMeans"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0, "Factor 1", "", "", "", "", "", "Age", 0.152517807863628,
      "Factor 1", -0.00817525871657251, 0.0628500466723469, 0.0819877650037075,
      0.313210874443828, 1.86025082958086, "Male", 0.276400557317318,
@@ -418,7 +418,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.515012237702933, 2.50753186656305))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric_factorVariances"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 1, "Factor 1", "", "", "", "", "", "Age (ratio)",
      0.955276790060983, "Factor 1", 0.771618208045409, 0.674479445160707,
      0.104064332569752, 1.18264931557384, -0.42000822496606, "Male (ratio)",
@@ -447,7 +447,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.192977922328821, 1.47318296621386, 0.0774291041433848))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric_intercepts"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", -0.0722986477465835, "y1", -0.317045280696588, 0.562604487403183,
      0.124873025668091, 0.172447985203421, -0.578977304023618, "Baseline",
      -0.161030081080837, "y2", -0.402418007987604, 0.191045141441518,
@@ -555,7 +555,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.296776489812281, 0.355184756136962, -0.763155044715927))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric_loadings"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0.897520255330918, "Factor 1", "y1", 0.736413903933508,
      9.36020917978293e-28, 0.0821986284789907, 1.05862660672833,
      10.9189200834454, "Baseline", 0.885415804365794, "Factor 1",
@@ -575,7 +575,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      3.22287675241773, 7.38145631304407))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric_residualVariances"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0.265434150452126, "y1", 0.164576045085627, "", 0.064733813674249,
      0.428101721545105, "", "Age (ratio)", 0.864908186196722, "y1",
      0.663956232495287, 0.282009688152502, 0.116679637679488, 1.12667994355398,
@@ -633,7 +633,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.153597246664168, 1.30212320609625, -0.330968158628729))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar_factorCorrelations"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline (Fisher z)", 0.326775834337579, "Factor 1 <unicode> Factor 2",
      0.0200449519171689, 0.0367934871679862, 0.156498223865267, 0.63350671675799,
      2.08804819803519, "Baseline (r)", 0.31562075236111, "Factor 1 <unicode> Factor 2",
@@ -654,7 +654,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.111556089873474, 0.165682493360904, -0.474769464466611))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar_factorMeans"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0, "Factor 1", "", "", "", "", "", "Age", 0.0765836391648514,
      "Factor 1", -0.061216232598777, 0.276035131645498, 0.0703073489362949,
      0.21438351092848, 1.08926933419497, "Male", 0.236117759974313,
@@ -683,7 +683,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
     ))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar_factorVariances"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 1, "Factor 1", "", "", "", "", "", "Age (ratio)",
      0.956288640105486, "Factor 1", 0.769962578071598, 0.68605147931941,
      0.105739108967999, 1.18770442777254, -0.404219277204842, "Male (ratio)",
@@ -712,7 +712,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.191450861559077, 1.46928341986808, 0.0805968453365489))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar_intercepts"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", -0.162416261891694, "y1", -0.392266240294619, 0.166068692994433,
      0.117272552055014, 0.0674337165112317, -1.3849469380994, "Baseline",
      -0.132414121334317, "y2", -0.359245450440241, 0.252565376599524,
@@ -747,7 +747,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.390526598101467, 3.90663963262842, 8.04355344966399))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar_loadings"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0.889499166005292, "Factor 1", "y1", 0.73048047629863,
      5.73018686371525e-28, 0.0811334753908648, 1.04851785571195,
      10.9634052001357, "Baseline", 0.888945910928244, "Factor 1",
@@ -767,7 +767,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      3.18059035777898, 7.39722491754059))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar"]][["collection"]][["mofiaParameterContainer_invarianceTestScalar_residualVariances"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0.296795786962422, "y1", 0.187410973209905, "", 0.0696181220059977,
      0.470024447607894, "", "Age (ratio)", 0.852482719319616, "y1",
      0.663177899794015, 0.212863529589078, 0.109219682796172, 1.09582479597751,
@@ -824,7 +824,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.159885549896611, 1.35315437420131, -0.098356313984886))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict_factorCorrelations"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline (Fisher z)", 0.344353502264126, "Factor 1 <unicode> Factor 2",
      0.0304580713697541, 0.0315438047145707, 0.160153672909471, 0.658248933158498,
      2.150144270864, "Baseline (r)", 0.331358463546682, "Factor 1 <unicode> Factor 2",
@@ -845,7 +845,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.11030873683945, 0.164352119652994, -0.470035585738776))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict_factorMeans"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0, "Factor 1", "", "", "", "", "", "Age", 0.0766248251897567,
      "Factor 1", -0.0612284668302414, 0.275963074478219, 0.0703346046699671,
      0.214478117209755, 1.08943279839711, "Male", 0.242551624172442,
@@ -874,7 +874,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
     ))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict_factorVariances"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 1, "Factor 1", "", "", "", "", "", "Age (ratio)",
      0.953508451750088, "Factor 1", 0.773537716333268, 0.6555404582401,
      0.101761585661628, 1.17535105058425, -0.446078616876793, "Male (ratio)",
@@ -903,7 +903,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.193137108702956, 1.48799519985197, 0.160716741068044))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict_intercepts"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", -0.170422053490141, "y1", -0.39923838860741, 0.144351054750549,
      0.116745173341012, 0.0583942816271291, -1.45977815281783, "Baseline",
      -0.140003366018295, "y2", -0.365932232555817, 0.22453835951389,
@@ -938,7 +938,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      0.389619030286587, 3.92039449074013, 8.10215871992964))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict_loadings"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0.894371935456317, "Factor 1", "y1", 0.73391363383661,
      8.79630495387513e-28, 0.0818679847616496, 1.05483023707602,
      10.9245627342629, "Baseline", 0.882563493931707, "Factor 1",
@@ -958,7 +958,7 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      3.17294836553596, 7.45165962183103))
 
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict"]][["collection"]][["mofiaParameterContainer_invarianceTestStrict_residualVariances"]][["data"]]
-  jaspTools::expect_equal_tables(table,
+  expect_mnlfa_parameter_table(table,
     list("Baseline", 0.270932469574066, "y1", 0.225646336216356, "", 0.0252829855922189,
      0.325307311877292, "", "Baseline", 0.225640484472073, "y2",
      0.184413710074239, "", 0.0232277314178254, 0.276083747853106,

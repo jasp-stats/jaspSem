@@ -70,7 +70,8 @@
       rowNote <- character(0)
       heywood <- fit[["pair_heywood"]]          # a continuous member at T = 0 that MoFIA's refits did not resolve
       if (length(heywood) > 0)
-        rowNote <- c(rowNote, sprintf(notes[["pairHeywood"]], paste(vapply(heywood, decode, ""), collapse = ", ")))
+        rowNote <- c(rowNote, gettextf("Not verified as a maximum: the residual variance of %1$s, an indicator of the pair, is practically 0 for some or all cases, where the residual correlation has no effect, and refits from other starting values did not resolve this. Comparisons with this model are not available.",
+                                      paste(vapply(heywood, decode, ""), collapse = ", ")))
       else if (identical(status, "boundary"))
         rowNote <- c(rowNote, notes[["boundary"]])
       else if (identical(status, "boundary_unverified"))
@@ -95,7 +96,6 @@
     general            = gettext("The correlation of the two indicators' residuals (for an ordinal indicator, its latent-response residual), conditional on the factors and moderators. It is part of each model's definition, not a hypothesis the model tests, so it is reported without standard error, test or interval."),
     boundary           = gettext("At its bound (0): the data show no dependence in the chosen direction. There may be little dependence, the opposite sign, or a small dependence that ends at 0 by sampling variation. At the bound the model equals the model without the pair."),
     boundaryUnverified = gettext("At its bound (0), but this solution is not verified as a maximum, so comparisons with this model are not available."),
-    pairHeywood        = gettext("Not verified as a maximum: the residual variance of %s, an indicator of the pair, is practically 0 for some or all cases, where the residual correlation has no effect, and refits from other starting values did not resolve this. Comparisons with this model are not available."),
     poorlyDetermined   = gettext("Poorly determined by these data: its internal standard error exceeds 0.10."),
     notConverged       = gettext("The model did not reach a verified maximum (see 'Global Invariance Fit'); the estimate is shown for information only."),
     none               = gettext("No estimate: the model was not fitted or not accepted (see 'Global Invariance Fit').")

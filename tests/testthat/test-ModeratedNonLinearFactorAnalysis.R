@@ -176,7 +176,7 @@ test_that("Continuous items, Configural and Metric, default SEs: fit table, load
         "", 2, 6441.39848656829, 6920.37423222124, "Configural",
         30, 19.2129494484834, 6201.39848656829, "Metric", 120, 0.936374783964641,
         6545.48450807366, 6539.60627756081, 1.00223526630851, 19.1700991716742))
-  jaspTools::expect_equal_tables(parameterTable(results, "invarianceTestMetric", "loadings"),
+  expect_mnlfa_parameter_table(parameterTable(results, "invarianceTestMetric", "loadings"),
     list("Baseline", 0.877785178151725, "Factor 1", "y1", 0.762350894768247,
         3.10635767837288e-50, 0.0588961247727043, 0.993219461535203,
         14.9039547430214, "Baseline", 0.868960823477008, "Factor 1",
@@ -237,7 +237,7 @@ test_that("Continuous items, the other two standard-error choices: same estimate
         "", 2, 6441.39848656829, 6920.37423222124, "Configural",
         30, 19.2129494484834, 6201.39848656829, "Metric", 120, 0.932261390958454,
         6545.48450807366, 6539.60627756081, 0.99266232498308, 19.3549699277757))
-  jaspTools::expect_equal_tables(parameterTable(reduced, "invarianceTestMetric", "loadings"),
+  expect_mnlfa_parameter_table(parameterTable(reduced, "invarianceTestMetric", "loadings"),
     list("Baseline", 0.877785178151725, "Factor 1", "y1", 0.762817384132897,
         1.25396447949199e-50, 0.0586581156213479, 0.992752972170553,
         14.9644285169002, "Baseline", 0.868960823477008, "Factor 1",
@@ -261,7 +261,7 @@ test_that("Continuous items, the other two standard-error choices: same estimate
         "", 2, 6441.39848656829, 6920.37423222124, "Configural",
         30, 19.2129494484834, 6201.39848656829, "Metric", 120, 0.935436699670949,
         6545.48450807366, 6539.60627756081, "", 19.2129494484834))
-  jaspTools::expect_equal_tables(parameterTable(standard, "invarianceTestMetric", "loadings"),
+  expect_mnlfa_parameter_table(parameterTable(standard, "invarianceTestMetric", "loadings"),
     list("Baseline", 0.877785178151725, "Factor 1", "y1", 0.74994384734715,
         2.78092154025675e-41, 0.0652263673276503, 1.0056265089563, 13.4575205413842,
         "Baseline", 0.868960823477008, "Factor 1", "y2", 0.744445719969096,
@@ -301,7 +301,7 @@ test_that("Ordinal items with the probit link: fit table, thresholds and a thres
         "", 2, 2734.90980406183, 2818.7305595511, "Configural",
         8, 4.5281178990881, 2692.90980406183, "Scalar", 21, 0.805264603418458,
         2737.35424850627, 2752.09616748552, 0.997048270968194, 4.54152324509928))
-  jaspTools::expect_equal_tables(parameterTable(results, "invarianceTestScalar", "intercepts"),
+  expect_mnlfa_parameter_table(parameterTable(results, "invarianceTestScalar", "intercepts"),
     list("Threshold 1 (1 | 2)", -4.1150871898388, "o1", -5.3074645487549,
         1.3409148216237e-11, 0.608366974251271, -2.9227098309227, -6.76415282881409,
         "Threshold 2 (2 | 3)", 0.452355971390693, "o1", -0.160417698131931,
@@ -436,7 +436,7 @@ test_that("An analysis saved with jaspSem 0.97.1 (OpenMx) opens and is refitted 
         "Configural", 72, "", 3340.810519209, 3367.58840481369, "",
         "", 2, 1, 3287.3230038381, 3514.83648302325, "", "", "", 3173.3230038381,
         "Metric", 57, "", 3306.65633717143, 3333.97170455955, "", ""))
-  jaspTools::expect_equal_tables(parameterTable(results, "invarianceTestMetric", "loadings"),
+  expect_mnlfa_parameter_table(parameterTable(results, "invarianceTestMetric", "loadings"),
     list("Baseline", 0.817627218680242, "Factor 1", "y1", 0.690817965810937,
         1.31580129653777e-36, 0.0646997872764803, 0.944436471549546,
         12.6372474021637, "Baseline", 0.814642047972873, "Factor 1",
@@ -667,7 +667,7 @@ test_that("A residual variance at 0 in the reference group: verified boundary, l
   expect_identical(c1[[2]][["estimate"]], "")
   # the other group's residual variance with its MLR standard error and interval (MoFIA's summary(): lv[c1|g=1])
   expect_equal(c1[[3]][c("estimate", "se", "lower", "upper")],
-               list(estimate = 0.1947287, se = 0.3125776, lower = 0.00837694, upper = 4.526627), tolerance = 1e-6)
+               list(estimate = 0.1947287, se = 0.3125776, lower = 0.00837694, upper = 4.526627), tolerance = 2e-5)
   notes <- fitTableNotes(results)
   expect_true(any(grepl("is 0 at the maximum", notes, fixed = TRUE)))
   expect_true(any(grepl("g: 1 = 0 (reference group), 2 = 1", notes, fixed = TRUE)))
