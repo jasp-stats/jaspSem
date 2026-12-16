@@ -299,11 +299,11 @@ Form
 
 		ColumnLayout
 		{
-			Layout.alignment: Qt.AlignTop | Qt.AlignRight
+			// Layout.alignment: Qt.AlignTop | Qt.AlignRight
 
 			Group
 			{
-				columns: 2
+				columns: 1
 				title: qsTr("Invariance Tests")
 				info: qsTr("Choose which models to fit. Use Moderation Options to customize the selected models. The presets are nested. Each preset keeps each anchor's loading and intercept constant across moderator values. For an ordinal anchor, the average threshold stays constant, but its threshold gaps can vary with Linear or Log-linear spacing.")
 				CheckBox { name: "invarianceTestConfigural" ; checked: false ; label: qsTr("Configural"); id: invarianceTestConfigural; info: qsTr("Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.") }
@@ -714,6 +714,7 @@ Form
 		{
 			Layout.row: 1
 			Layout.column: 0
+			title: qsTr("Advanced")
 			CheckBox { label: qsTr("Show syntax")   ; name: "showSyntax"; info: qsTr("Show R code that fits each model with the MoFIA package outside JASP.") }
 			CheckBox { label: qsTr("Show warnings") ; name: "warnings"  ; info: qsTr("List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.") }
 		}
