@@ -283,7 +283,7 @@ Form
 				label: qsTr("Check model fit per group");
 				id: fitPerGroup;
 				enabled: moderators.columnsNames != ""
-				info: qsTr("Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit. The fit per group is descriptive: in large groups, p < .05 is expected already for small misfit. A second table lists the three largest residual correlations of each group. The model absorbs part of a local dependence between two indicators into their loadings, so a listed pair need not be its source. With a residual correlation (section 'Residual Correlation'), each group's model includes it, and that pair is not listed.")
+				info: qsTr("Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit. The fit per group is descriptive: in large groups, p < .05 is expected already for small misfit. A second table lists the three largest residual correlations of each group. The model absorbs part of a local dependence between two indicators into their loadings, so a listed pair need not be its source. If you specify a residual correlation, each group's model includes it and the table omits that pair.")
 			}
 			IntegerField
 			{
@@ -358,8 +358,8 @@ Form
 		{
 			columns: 1
 			title: qsTr("Invariance Tests")
-			info: qsTr("Select the models to fit. Each starts from a preset of moderation settings (below) that you can change. The presets are nested, and each factor's anchor indicator keeps its loading and intercept (thresholds) unmoderated in all of them.")
-			CheckBox { name: "invarianceTestConfigural" ; checked: false ; label: qsTr("Configural"); id: invarianceTestConfigural; info: qsTr("Preset: every parameter depends on the moderators except the anchors' loadings and intercepts (thresholds); the factor correlation only with two factors.") }
+			info: qsTr("Choose which models to fit and use the settings below to customize them. The presets are nested. Each preset keeps each anchor's loading and intercept constant across moderator values. For an ordinal anchor, the average threshold stays constant, but its threshold gaps can vary with Linear or Log-linear spacing.")
+			CheckBox { name: "invarianceTestConfigural" ; checked: false ; label: qsTr("Configural"); id: invarianceTestConfigural; info: qsTr("Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.") }
 			CheckBox { name: "invarianceTestMetric" ; checked: false ; label: qsTr("Metric"); id: invarianceTestMetric; info: qsTr("Preset: as Configural, but no loading depends on the moderators.") }
 			CheckBox { name: "invarianceTestScalar" ; checked: false ; label: qsTr("Scalar"); id: invarianceTestScalar; info: qsTr("Preset: as Metric, but no intercept or threshold depends on the moderators.") }
 			CheckBox { name: "invarianceTestStrict" ; checked: false ; label: qsTr("Strict"); id: invarianceTestStrict; info: qsTr("Preset: as Scalar, but no residual variance depends on the moderators. With only ordinal indicators, Scalar and Strict are the same model.") }
@@ -566,7 +566,7 @@ Form
 
 		Group
 		{
-			info: qsTr("A residual correlation between two indicators of the same factor (continuous, ordinal, or one of each), added to every model. It is part of the model definition, not a hypothesis that is tested; candidates can come from the residuals of 'Check model fit per group'. It is estimated conditional on the factors and moderators (for an ordinal indicator on its latent-response scale) and is reported without standard error, test or interval. Each model takes longer to fit: about 3 times as long with two continuous indicators, and about 5 to 8 times as long with an ordinal one.")
+				info: qsTr("Add a residual correlation to all fitted models when two indicators may share an influence beyond their factor, for example when they use similar wording. JASP reports the correlation after accounting for the factors and moderators, on the latent-response scale for ordinal indicators. The results show the estimate without a standard error, confidence interval, or test. Adding a pair can slow fitting, especially with ordinal indicators.")
 
 			DropDown
 			{
@@ -576,7 +576,7 @@ Form
 				label:			qsTr("Indicator 1")
 				source:			[{ name: factors.name }]
 				addEmptyValue:	true
-				info:			qsTr("The first indicator of the pair. Leave empty for no residual correlation.")
+					info:			qsTr("Select a continuous or ordinal indicator that loads on just one factor. Leave both selectors empty to omit the residual correlation.")
 			}
 
 			DropDown
@@ -587,7 +587,7 @@ Form
 				label:			qsTr("Indicator 2")
 				source:			[{ name: factors.name }]
 				addEmptyValue:	true
-				info:			qsTr("The second indicator of the pair: on the same factor as the first, and different from it.")
+					info:			qsTr("Select a different continuous or ordinal indicator that loads only on the same factor as the first. At least one case must have observed responses for the pair and two other indicators that load only on that factor.")
 			}
 
 			RadioButtonGroup
@@ -597,10 +597,10 @@ Form
 				// only with a pair: otherwise the sign has no effect, and changing it would only refit the models
 				enabled:				factors.countVariables > 0 && residualCorrelationIndicator1.currentValue !== "" && residualCorrelationIndicator2.currentValue !== "" && residualCorrelationIndicator1.currentValue !== residualCorrelationIndicator2.currentValue
 				radioButtonsOnSameRow:	true
-				info:					qsTr("The direction of the residual correlation, chosen from the coding of the indicators and the expected dependence. If the data point to the other direction, the estimate is 0; with the logit link and an ordinal indicator it can instead be small but not 0, because the residual correlation also slightly changes the shape of that indicator's latent response. With a strong dependence declared in the wrong direction, the models can take very long to fit and end without a verified maximum; then check the coding of the indicators (reversing one indicator's coding reverses the sign).")
+					info:					qsTr("Choose the allowed direction using the expected dependence and the coding of the indicators. The estimate can be zero in either direction. With the logit link and an ordinal indicator, a small nonzero estimate can reflect the shape of the latent responses even when the data show little dependence in the chosen direction. Reversing the coding of one indicator reverses the direction to select.")
 
-				RadioButton { value: "positive"; label: qsTr("Positive"); checked: true }
-				RadioButton { value: "negative"; label: qsTr("Negative") }
+					RadioButton { value: "positive"; label: qsTr("Positive"); checked: true; info: qsTr("Allow correlations of zero or greater.") }
+					RadioButton { value: "negative"; label: qsTr("Negative"); info: qsTr("Allow correlations of zero or less.") }
 			}
 		}
 	}
@@ -616,24 +616,27 @@ Form
 			label: qsTr("Standard errors")
 			startValue: "robustHuberWhite"
 			values: [
-				{value: "robustHuberWhite", label: qsTr("Huber-White sandwich")},
-				{value: "robustHuberWhiteReducedInformation", label: qsTr("Huber-White sandwich (reduced)")},
-				{value: "standard", label: qsTr("Standard")}
+				{value: "robustHuberWhite", label: qsTr("Huber-White sandwich"), info: qsTr("Uses the full observed information for robust standard errors and scaled likelihood-ratio tests.")},
+				{value: "robustHuberWhiteReducedInformation", label: qsTr("Huber-White sandwich (reduced)"), info: qsTr("For comparison with software that omits curvature terms from the information matrix. Standard errors and test scaling rely on correct model specification.")},
+				{value: "standard", label: qsTr("Standard"), info: qsTr("Uses model-based standard errors and unscaled likelihood-ratio tests.")}
 			]
-			info: qsTr("Standard errors for the parameter tables, likelihood-ratio tests and plot bands; changing them does not refit the models. Huber-White sandwich (default) uses the exact information matrix and scaled likelihood-ratio tests: the Satorra-Bentler (2001) test, or its strictly positive 2010 version when the 2001 scaling factor is not positive. The reduced-information variant is for comparison with other MNLFA software and is not robust to misspecification. Standard uses the inverse observed information and the unscaled likelihood-ratio test.")
+			info: qsTr("All three choices use the same fitted estimates. This setting changes the standard errors, confidence intervals, plot bands, and likelihood-ratio tests comparing nested models. Huber-White sandwich is the default.")
 		}
 
 		DropDown
 		{
 			name: "categoricalIndicatorLink"
 			label: qsTr("Categorical indicator link")
-			values: [{value: "logit", label: qsTr("Logit")}, {value: "probit", label: qsTr("Probit")}]
+			values: [
+				{value: "logit", label: qsTr("Logit"), info: qsTr("Models the log-odds of responding in a category or above.")},
+				{value: "probit", label: qsTr("Probit"), info: qsTr("Uses a normal latent-response scale. Category probabilities come from the normal curve and the category thresholds.")}
+			]
 			startValue: "logit"
 			// Read the types from the per-factor lists. The FactorsForm's own columnsTypes is not set while
 			// a saved analysis is initialized (FactorsFormBase::termsChangedHandler returns early), which left
 			// the control disabled after reopening a file with ordinal indicators.
 			enabled: hasOrdinalIndicators
-			info: qsTr("Link function for ordinal and binary indicators: logit (default) or probit. Available only when an ordinal indicator is assigned.")
+			info: qsTr("Choose how the model turns the factors, moderators, and thresholds into response probabilities for binary or ordinal indicators. Logit is the default.")
 		}
 
 		DropDown
@@ -641,20 +644,20 @@ Form
 			name: "thresholdSpacing"
 			label: qsTr("Threshold spacing")
 			values: [
-				{value: "constant",  label: qsTr("Constant")},
-				{value: "linear",    label: qsTr("Linear")},
-				{value: "loglinear", label: qsTr("Log-linear")}
+				{value: "constant",  label: qsTr("Constant"), info: qsTr("When a moderator shifts an item's thresholds, they all move by the same amount and the gaps stay fixed.")},
+				{value: "linear",    label: qsTr("Linear"), info: qsTr("Moderators add to each gap. Fitting can fail if a gap reaches zero.")},
+				{value: "loglinear", label: qsTr("Log-linear"), info: qsTr("Moderators multiply each gap by a positive factor, keeping the thresholds ordered.")}
 			]
 			startValue: "constant"
 			enabled: hasOrdinalIndicators
-			info: qsTr("How the thresholds of ordinal indicators with three or more categories can depend on the moderators. Constant (default): a moderator shifts all thresholds of an indicator by the same amount. Linear or Log-linear: in every model whose intercepts (thresholds) depend on moderators, the distances between adjacent thresholds of all such indicators, anchors included, also depend on those moderators: additively (Linear) or by a factor (Log-linear). The intercept (thresholds) settings of an indicator then concern its average threshold. Each indicator gets one parameter per gap and moderator term, so squares, cubes and interactions add many; Log-linear keeps the thresholds ordered at all moderator values, while Linear can fail when a gap reaches zero. Binary indicators have no spacing. Available only when an ordinal indicator is assigned.")
+			info: qsTr("Thresholds are the cutoffs between response categories. Constant is the default. With Linear or Log-linear spacing, a term that moderates any intercept or threshold can change the gaps of every ordinal indicator with at least three observed categories, including anchors. The Intercepts settings then control each item's average threshold. Models without any moderated intercepts or thresholds keep their gaps fixed. Binary items have one threshold, so they have no gaps.")
 		}
 
 		RadioButtonGroup
 		{
 			name:  "indicatorPreprocessing"
 			title: qsTr("Indicator preprocessing")
-			info:  qsTr("Transformation of the continuous (scale) indicators before fitting, with the mean and standard deviation of the analysed cases. Ordinal indicators are never transformed.")
+			info:  qsTr("Choose the units for continuous indicators before fitting. Centering shifts zero to the sample mean. Z-standardizing also expresses values in sample standard deviation units. JASP uses the observed values in the analysed sample and keeps ordinal response categories as entered.")
 
 			RadioButton { value: "none";        label: qsTr("None");           checked: true;	info: qsTr("Use the continuous indicators as they are.")							}
 			RadioButton { value: "center";      label: qsTr("Center");							info: qsTr("Subtract the mean from each continuous indicator.")						}

@@ -12,6 +12,7 @@ ModeratedNonLinearFactorAnalysis(
   checkModelFitPerGroup = FALSE,
   errorCalculationMethod = "robustHuberWhite",
   factorScoreColumnPrefix = "FS_",
+  factorScoreMethod = "eap",
   factorScoreModel = "",
   factorScoreSavedToData = FALSE,
   factorScoreStandardErrorSavedToData = FALSE,
@@ -36,9 +37,13 @@ ModeratedNonLinearFactorAnalysis(
   plotHeight = 320,
   plotModelList = list(),
   plotWidth = 480,
+  residualCorrelationIndicator1 = list(types = "unknown", value = ""),
+  residualCorrelationIndicator2 = list(types = "unknown", value = ""),
+  residualCorrelationSign = "positive",
   showSyntax = FALSE,
   splitContinuousVariablesIntoGroups = 2,
   syncAnalysisBox = FALSE,
+  thresholdSpacing = "constant",
   warnings = FALSE,
   ...
 )
@@ -47,35 +52,46 @@ ModeratedNonLinearFactorAnalysis(
 \item{addGroupVariableToData, }{Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.
 Defaults to \code{FALSE}.}
 
-\item{categoricalIndicatorLink, }{Link function for ordinal and binary indicators: logit (default) or probit. Available only when an ordinal indicator is assigned.}
+\item{categoricalIndicatorLink, }{Choose how the model turns the factors, moderators, and thresholds into response probabilities for binary or ordinal indicators. Logit is the default.
+\itemize{
+  \item \code{"logit"} (default) : Models the log-odds of responding in a category or above.
+  \item \code{"probit"}: Uses a normal latent-response scale. Category probabilities come from the normal curve and the category thresholds.
+}}
 
-\item{checkModelFitPerGroup, }{Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit.
+\item{checkModelFitPerGroup, }{Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit. The fit per group is descriptive: in large groups, p < .05 is expected already for small misfit. A second table lists the three largest residual correlations of each group. The model absorbs part of a local dependence between two indicators into their loadings, so a listed pair need not be its source. If you specify a residual correlation, each group's model includes it and the table omits that pair.
 Defaults to \code{FALSE}.}
 
-\item{errorCalculationMethod, }{Standard errors for the parameter tables, likelihood-ratio tests and plot bands; changing them does not refit the models. Huber-White sandwich (default) uses the exact information matrix and scaled likelihood-ratio tests: the Satorra-Bentler (2001) test, or its strictly positive 2010 version when the 2001 scaling factor is not positive. The reduced-information variant is for comparison with other MNLFA software and is not robust to misspecification. Standard uses the inverse observed information and the unscaled likelihood-ratio test.}
+\item{errorCalculationMethod, }{All three choices use the same fitted estimates. This setting changes the standard errors, confidence intervals, plot bands, and likelihood-ratio tests comparing nested models. Huber-White sandwich is the default.
+\itemize{
+  \item \code{"robustHuberWhite"} (default) : Uses the full observed information for robust standard errors and scaled likelihood-ratio tests.
+  \item \code{"robustHuberWhiteReducedInformation"}: For comparison with software that omits curvature terms from the information matrix. Standard errors and test scaling rely on correct model specification.
+  \item \code{"standard"}: Uses model-based standard errors and unscaled likelihood-ratio tests.
+}}
 
 \item{factorScoreColumnPrefix, }{Text placed before each factor title in the saved score column names.}
 
+\item{factorScoreMethod, }{EAP: expected a posteriori scores, which use the moderated factor means and variances as a prior and are shrunk towards them. WLE: Warm's weighted likelihood estimates, which use only the responses and the moderated indicator parameters and are not shrunk; with only continuous indicators they are maximum-likelihood (Bartlett) scores. WLE needs each indicator to load on one factor.}
+
 \item{factorScoreModel, }{Model whose factor scores are saved (only if it converged).}
 
-\item{factorScoreSavedToData, }{Save expected a posteriori factor scores from the selected model. Scores include moderated factor means and variances; posterior standard deviations do not include parameter uncertainty.
+\item{factorScoreSavedToData, }{Save factor scores (EAP or WLE) of the selected model, one column per factor.
 Defaults to \code{FALSE}.}
 
-\item{factorScoreStandardErrorSavedToData, }{Also save the posterior standard deviation of each score, one column per factor named like the score column with "_SE" appended. It does not include the uncertainty of the parameter estimates.
+\item{factorScoreStandardErrorSavedToData, }{Also save the standard error of each score, one column per factor named like the score column with "_SE" appended: for EAP the posterior standard deviation, for WLE 1/√I with I the test information at the score. Neither includes the uncertainty of the parameter estimates.
 Defaults to \code{FALSE}.}
 
 \item{factors, }{Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.}
 
 \item{includeIndividualModerationsList, }{For each model, tick the parameters that depend on the moderators. With several moderators, the boxes next to a loading or intercept (thresholds) choose which of them apply. Squares and cubes follow their moderator. An interaction applies to an indicator only if both of its moderators are ticked. Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.}
 
-\item{indicatorPreprocessing, }{Transformation of the continuous (scale) indicators before fitting, with the mean and standard deviation of the analysed cases. Ordinal indicators are never transformed.
+\item{indicatorPreprocessing, }{Choose the units for continuous indicators before fitting. Centering shifts zero to the sample mean. Z-standardizing also expresses values in sample standard deviation units. JASP uses the observed values in the analysed sample and keeps ordinal response categories as entered.
 \itemize{
   \item \code{"none"}: Use the continuous indicators as they are.
   \item \code{"center"}: Subtract the mean from each continuous indicator.
   \item \code{"standardize"}: Subtract the mean and divide by the standard deviation of each continuous indicator.
 }}
 
-\item{invarianceTestConfigural, }{Preset: every parameter depends on the moderators except the anchors' loadings and intercepts (thresholds); the factor correlation only with two factors.
+\item{invarianceTestConfigural, }{Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.
 Defaults to \code{FALSE}.}
 
 \item{invarianceTestCustom, }{Preset: nothing depends on the moderators; tick the parameters that should.
@@ -92,7 +108,7 @@ Defaults to \code{FALSE}.}
 
 \item{moderatorInteractionTerms, }{Include interactions between pairs of moderators.}
 
-\item{moderators, }{Variables that can moderate the measurement model. Scale moderators with more than two distinct values are standardized on the analysed cases (effects per standard deviation); with two values they are used as coded. Nominal moderators are dummy coded against their first level. Cases with a missing moderator value are excluded.}
+\item{moderators, }{Variables that can moderate the measurement model. Scale moderators with more than two distinct values are standardized on the analysed cases (effects per standard deviation); with two values they are coded 0 for the lower value (the reference group) and 1 for the higher value. Nominal moderators are dummy coded against their first level. Cases with a missing moderator value are excluded.}
 
 \item{parameterEstimatesAlphaLevel, }{Significance level alpha of the tests; confidence intervals and plot bands have level 1 - alpha.}
 
@@ -117,6 +133,16 @@ Defaults to \code{FALSE}.}
 \item{parameterEstimatesResidualVariances, }{Display the residual variances of continuous indicators; moderation effects are shown as variance ratios.
 Defaults to \code{FALSE}.}
 
+\item{residualCorrelationIndicator1, }{Select a continuous or ordinal indicator that loads on just one factor. Leave both selectors empty to omit the residual correlation.}
+
+\item{residualCorrelationIndicator2, }{Select a different continuous or ordinal indicator that loads only on the same factor as the first. At least one case must have observed responses for the pair and two other indicators that load only on that factor.}
+
+\item{residualCorrelationSign, }{Choose the allowed direction using the expected dependence and the coding of the indicators. The estimate can be zero in either direction. With the logit link and an ordinal indicator, a small nonzero estimate can reflect the shape of the latent responses even when the data show little dependence in the chosen direction. Reversing the coding of one indicator reverses the direction to select.
+\itemize{
+  \item \code{"positive"}: Allow correlations of zero or greater.
+  \item \code{"negative"}: Allow correlations of zero or less.
+}}
+
 \item{showSyntax, }{Show R code that fits each model with the MoFIA package outside JASP.
 Defaults to \code{FALSE}.}
 
@@ -124,6 +150,13 @@ Defaults to \code{FALSE}.}
 
 \item{syncAnalysisBox, }{Fit the models. While unchecked, they are not fitted (the fit per group still runs).
 Defaults to \code{FALSE}.}
+
+\item{thresholdSpacing, }{Thresholds are the cutoffs between response categories. Constant is the default. With Linear or Log-linear spacing, a term that moderates any intercept or threshold can change the gaps of every ordinal indicator with at least three observed categories, including anchors. The Intercepts settings then control each item's average threshold. Models without any moderated intercepts or thresholds keep their gaps fixed. Binary items have one threshold, so they have no gaps.
+\itemize{
+  \item \code{"constant"} (default) : When a moderator shifts an item's thresholds, they all move by the same amount and the gaps stay fixed.
+  \item \code{"linear"}: Moderators add to each gap. Fitting can fail if a gap reaches zero.
+  \item \code{"loglinear"}: Moderators multiply each gap by a positive factor, keeping the thresholds ordered.
+}}
 
 \item{warnings, }{List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.
 Defaults to \code{FALSE}.}
