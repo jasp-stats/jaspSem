@@ -599,6 +599,24 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
 }
 
 
+.lavaanOrderedArgument <- function(estimator) {
+  # lavaan 0.7-2 requires an explicit ordered argument for these estimators
+  # on continuous data. FALSE still lets lavaan detect ordered columns and thresholds.
+  if (estimator %in% c("dwls", "wlsm", "wlsmv")) FALSE
+}
+
+.lavaanFitMeasures <- function(fit) {
+  measures <- lavaan::fitMeasures(fit)
+  # lavaan 0.7-2 uses gfi for a new index. Some estimators, including PML,
+  # omit the LISREL GFI, so keep the reported value missing for those models.
+  if ("gfi_lisrel" %in% names(measures)) {
+    measures["gfi"] <- measures[["gfi_lisrel"]]
+  } else if (utils::packageVersion("lavaan") >= "0.7-2") {
+    measures["gfi"] <- NA_real_
+  }
+  return(measures)
+}
+
 .additionalFitTables <- function(modelContainer, dataset, options, ready) {
 
   fitinds <- createJaspTable(gettext("Fit Indices"))
@@ -612,7 +630,7 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
 
   # actually compute the fit measures
   fit <- modelContainer[["model"]][["object"]]
-  fm <- lavaan::fitmeasures(fit)
+  fm <- .lavaanFitMeasures(fit)
   indexStrings <- c(gettext("Comparative Fit Index (CFI)"),
                     gettext("Tucker-Lewis Index (TLI)"),
                     gettext("Bentler-Bonett Non-normed Fit Index (NNFI)"),

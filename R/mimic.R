@@ -121,6 +121,7 @@ MIMICInternal <- function(jaspResults, dataset, options, ...) {
     se              = ifelse(options$errorCalculationMethod == "bootstrap", "standard", options$errorCalculationMethod),
     mimic           = options$emulation,
     estimator       = options$estimator,
+    ordered         = .lavaanOrderedArgument(options$estimator),
     missing         = miss,
     std.lv          = TRUE,
     fixed.x         = options[["fixPredictorVariancesAndCovariances"]]
