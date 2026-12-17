@@ -1,0 +1,59 @@
+{
+  "casesAcrossColumns": false,
+  "citation": [
+    "Rosseel, Y. (2012). lavaan: An R Package for Structural Equation Modeling. Journal of Statistical Software, 48(2), 1-36. URL http://www.jstatsoft.org/v48/i02/"
+  ],
+  "data": [
+    {
+      "Model": "Baseline model",
+      "chisq": 558.1915443518371,
+      "df": 36,
+      "pval": 0
+    },
+    {
+      "Model": "Factor model",
+      "chisq": 52.73919590793952,
+      "df": 24,
+      "pval": 0.0006260795444386069
+    }
+  ],
+  "footnotes": [
+    {
+      "cols": null,
+      "myOrder": 0,
+      "rows": null,
+      "symbol": "<em>Note.<\/em>",
+      "text": ""
+    }
+  ],
+  "name": "modelContainer_fittab",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "Model",
+        "title": "",
+        "type": "string"
+      },
+      {
+        "name": "df",
+        "title": "df",
+        "type": "integer"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "chisq",
+        "title": "&#967;&sup2;",
+        "type": "number"
+      },
+      {
+        "format": "dp:3;p:.001",
+        "name": "pval",
+        "title": "p",
+        "type": "pvalue"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Chi-Square Test"
+}

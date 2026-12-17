@@ -1,0 +1,48 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "chisq": 843.9841995526656,
+      "df": 27,
+      "mod": "Baseline model",
+      "pvalue": ""
+    },
+    {
+      "chisq": 47.968827662027635,
+      "df": 24,
+      "mod": "Growth curve model",
+      "pvalue": 0.002546655182766755
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_maintab_chisqtab",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "name": "mod",
+        "title": "Model",
+        "type": "string"
+      },
+      {
+        "format": "dp:3",
+        "name": "chisq",
+        "title": "Χ²",
+        "type": "number"
+      },
+      {
+        "name": "df",
+        "title": "df",
+        "type": "integer"
+      },
+      {
+        "format": "dp:3;p:.001",
+        "name": "pvalue",
+        "title": "p",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Chi-Square Test"
+}

@@ -49,7 +49,8 @@ LatentGrowthCurve(
   syntax = FALSE,
   threshold = TRUE,
   timings = list(optionKey = "variable", types = list(), value = list()),
-  variables = list(types = list(), value = list())
+  variables = list(types = list(), value = list()),
+  ...
 )
 }
 \arguments{
@@ -154,6 +155,9 @@ Defaults to \code{FALSE}.}
 \item{timings, }{Variable timing}
 
 \item{variables, }{Variables to include in the latent growth curve model}
+
+\item{...}{options that are not an argument of this function: the options of an older version of the
+analysis, to be used together with `version`. They are upgraded to the options of this version.}
 }
 \description{
 Latent Growth

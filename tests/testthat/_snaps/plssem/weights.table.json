@@ -1,0 +1,97 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "col3": "",
+      "est": 0.3784640817292334,
+      "lhs": "ind60",
+      "rhs": "x1"
+    },
+    {
+      "col3": "",
+      "est": 0.36704182067677515,
+      "lhs": "ind60",
+      "rhs": "x2"
+    },
+    {
+      "col3": "",
+      "est": 0.3080221830702273,
+      "lhs": "ind60",
+      "rhs": "x3"
+    },
+    {
+      "col3": "",
+      "est": 0.3140317760230846,
+      "lhs": "dem60",
+      "rhs": "y1"
+    },
+    {
+      "col3": "",
+      "est": 0.26937970004249273,
+      "lhs": "dem60",
+      "rhs": "y2"
+    },
+    {
+      "col3": "",
+      "est": 0.25738622430475383,
+      "lhs": "dem60",
+      "rhs": "y3"
+    },
+    {
+      "col3": "",
+      "est": 0.33243848796529996,
+      "lhs": "dem60",
+      "rhs": "y4"
+    },
+    {
+      "col3": "",
+      "est": 0.2975241580613037,
+      "lhs": "dem65",
+      "rhs": "y5"
+    },
+    {
+      "col3": "",
+      "est": 0.2757197739038622,
+      "lhs": "dem65",
+      "rhs": "y6"
+    },
+    {
+      "col3": "",
+      "est": 0.2922839859357006,
+      "lhs": "dem65",
+      "rhs": "y7"
+    },
+    {
+      "col3": "",
+      "est": 0.29412845879786337,
+      "lhs": "dem65",
+      "rhs": "y8"
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_params_weight",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "combine": true,
+        "name": "lhs",
+        "title": "Construct",
+        "type": "string"
+      },
+      {
+        "name": "rhs",
+        "title": "Indicator",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "est",
+        "title": "Estimate",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Weights"
+}
