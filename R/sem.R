@@ -292,7 +292,7 @@ checkLavaanModel <- function(model, availableVars) {
     if(options[["group"]] == "")
       syntaxTable <- lavaan::lavaanify(originalSyntax)
     if (options[["group"]] != "") {
-      fit <- lavaan::sem(model = originalSyntax, data = dataset, group = options[["group"]])
+      fit <- .semLavaanFit(model = originalSyntax, data = dataset, group = options[["group"]])
       syntaxTable <- lavaan::parTable(fit)
     }
 
@@ -325,11 +325,11 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
     # Since lavaan 0.7-2, lavaan() forces a mean structure when either intercept
     # option is free. sem() leaves mean-structure selection to the model options.
-    fit <- try(.withWarnings(do.call(lavaan::sem, lavArgs)))
+    fit <- try(.withWarnings(do.call(.semLavaanFit, lavArgs)))
 
     if (isTryError(fit)) { # if try-error, fit original model
       lavArgs[["model"]] <- originalSyntax
-      fit <- try(.withWarnings(do.call(lavaan::sem, lavArgs)))
+      fit <- try(.withWarnings(do.call(.semLavaanFit, lavArgs)))
     }
 
 
