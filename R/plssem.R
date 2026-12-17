@@ -829,7 +829,7 @@ checkCSemModel <- function(model, availableVars) {
         weightEstimates[[i]][["group"]] <- rep(i, length(weightEstimates[[i]][["rhs"]]))
       }
       weightEstimates <- as.data.frame(Reduce(function(...) merge(..., all=T), weightEstimates))
-      weightEstimates <- weightEstimates[order(weightEstimates[["group"]], weightEstimates[["lhs"]]),]
+      weightEstimates <- .plsSemOrderIndicatorEstimates(weightEstimates)
     }
   }
 
@@ -871,7 +871,7 @@ checkCSemModel <- function(model, availableVars) {
         parameterEstimatesLoadings[[i]][["group"]] <- rep(i, length(parameterEstimatesLoadings[[i]][["rhs"]]))
       }
       parameterEstimatesLoadings <- as.data.frame(Reduce(function(...) merge(..., all=T), parameterEstimatesLoadings))
-      parameterEstimatesLoadings <- parameterEstimatesLoadings[order(parameterEstimatesLoadings[["group"]], parameterEstimatesLoadings[["lhs"]]),]
+      parameterEstimatesLoadings <- .plsSemOrderIndicatorEstimates(parameterEstimatesLoadings)
     }
   }
 
@@ -1036,6 +1036,12 @@ checkCSemModel <- function(model, availableVars) {
       resCorTab[["ci.upper"]] <- resCorEstimates[["ciUpper"]]
     }
   }
+}
+
+.plsSemOrderIndicatorEstimates <- function(estimates) {
+  # Native column IDs can sort differently from the displayed indicator names.
+  indicators <- jaspBase::decodeColNames(estimates[["rhs"]])
+  estimates[order(estimates[["group"]], estimates[["lhs"]], indicators), , drop = FALSE]
 }
 
 # help function to extract data for parameter tables
