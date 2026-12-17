@@ -38,6 +38,7 @@
 
 ## Changed
 * MNLFA: removed dead dependencies (`factorsUncorrelated`, `interceptsFixedToZero`, `packageMimiced`, `estimator`, `naAction`) from the main container — they were listed but never read anywhere in MNLFA code.
+* Updated `semTools` from 0.5-8 to 0.5-10 and `lavaan` from 0.6-21 to 0.7-2 in the lockfile (`semTools` 0.5-10 requires `lavaan >= 0.7-2`). Fixes `compRelSEM()` failing when the first composite has ordinal indicators. SEM, LGCM, and MIMIC continue to report the LISREL goodness-of-fit index (GFI) where available. Robust RMSEA can change slightly for ordinal WLSMV models. Multigroup SEM standardized residuals use lavaan’s updated standard errors.
 
 
 ---
