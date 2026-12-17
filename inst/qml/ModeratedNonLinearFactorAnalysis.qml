@@ -622,14 +622,14 @@ Form
 			RadioButtonGroup
 			{
 				name:					"residualCorrelationSign"
-				title:					qsTr("Sign")
+				title:					qsTr("Direction constraint")
 				// only with a pair: otherwise the sign has no effect, and changing it would only refit the models
 				enabled:				factors.countVariables > 0 && residualCorrelationIndicator1.currentValue !== "" && residualCorrelationIndicator2.currentValue !== "" && residualCorrelationIndicator1.currentValue !== residualCorrelationIndicator2.currentValue
 				radioButtonsOnSameRow:	true
 					info:					qsTr("Choose the allowed direction using the expected dependence and the coding of the indicators. The estimate can be zero in either direction. With the logit link and an ordinal indicator, a small nonzero estimate can reflect the shape of the latent responses even when the data show little dependence in the chosen direction. Reversing the coding of one indicator reverses the direction to select.")
 
-					RadioButton { value: "positive"; label: qsTr("Positive"); checked: true; info: qsTr("Allow correlations of zero or greater.") }
-					RadioButton { value: "negative"; label: qsTr("Negative"); info: qsTr("Allow correlations of zero or less.") }
+					RadioButton { value: "positive"; label: qsTr("Nonnegative (≥ 0)"); checked: true; info: qsTr("Allow correlations of zero or greater.") }
+					RadioButton { value: "negative"; label: qsTr("Nonpositive (≤ 0)"); info: qsTr("Allow correlations of zero or less.") }
 			}
 		}
 	}
