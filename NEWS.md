@@ -67,6 +67,7 @@
   * pairs of models that are not nested, such as Configural vs Metric with the boxes of the earlier version: no test is shown (before: a test);
   * plots, syntax, warnings and convergence notes look different.
 * MNLFA: analyses saved with an earlier version open with **Standard** errors (from the inverse observed information), the type that version reported; new analyses default to Huber-White sandwich. Choose under Estimation Options → **Standard errors**. The estimates, −2LL and information criteria do not depend on this choice; standard errors, confidence intervals, p-values and the fit-table tests do.
+* Updated `semTools` from 0.5-8 to 0.5-10 and `lavaan` from 0.6-21 to 0.7-2 in the lockfile (`semTools` 0.5-10 requires `lavaan >= 0.7-2`). Fixes `compRelSEM()` failing when the first composite has ordinal indicators. SEM, LGCM, and MIMIC continue to report the LISREL goodness-of-fit index (GFI) where available. Robust RMSEA can change slightly for ordinal WLSMV models. Multigroup SEM standardized residuals use lavaan’s updated standard errors.
 
 ## Removed
 * MNLFA: the OpenMx/mxsem code and its versions of the **Global Invariance Fit** table, the parameter tables, plots and syntax (replaced by the MoFIA output); OpenMx and mxsem are no longer direct dependencies of jaspSem (OpenMx is still installed with semPlot, which the path diagrams of other analyses use).

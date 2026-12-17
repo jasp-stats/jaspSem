@@ -292,7 +292,7 @@ checkLavaanModel <- function(model, availableVars) {
     if(options[["group"]] == "")
       syntaxTable <- lavaan::lavaanify(originalSyntax)
     if (options[["group"]] != "") {
-      fit <- lavaan::sem(model = originalSyntax, data = dataset, group = options[["group"]])
+      fit <- .semLavaanFit(model = originalSyntax, data = dataset, group = options[["group"]])
       syntaxTable <- lavaan::parTable(fit)
     }
 
@@ -323,12 +323,13 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
       lavArgs[["sample.nobs"]] <- options[["sampleSize"]]
     }
 
-    # fit the enriched model
-    fit <- try(.withWarnings(do.call(lavaan::lavaan, lavArgs)))
+    # Since lavaan 0.7-2, lavaan() forces a mean structure when either intercept
+    # option is free. sem() leaves mean-structure selection to the model options.
+    fit <- try(.withWarnings(do.call(.semLavaanFit, lavArgs)))
 
     if (isTryError(fit)) { # if try-error, fit original model
       lavArgs[["model"]] <- originalSyntax
-      fit <- try(.withWarnings(do.call(lavaan::lavaan, lavArgs)))
+      fit <- try(.withWarnings(do.call(.semLavaanFit, lavArgs)))
     }
 
 
@@ -451,6 +452,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
   # estimation options
   lavOptions[["estimator"]]   <- options[["estimator"]]
+  lavOptions[["ordered"]]     <- .lavaanOrderedArgument(options[["estimator"]])
   lavOptions[["se"]]        <- switch(options[["errorCalculationMethod"]],
                                    "default" = "default",
                                    "bootstrap" = "standard",
@@ -749,15 +751,14 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
     lrt <- lavaan::lavTestLRT(semResults[[1]], type = "Chisq")[-1, ]
     rownames(lrt) <- options[["models"]][[1]][["name"]]
   } else {
-    lrt_args <- semResults
-    names(lrt_args) <- "object" # (the first result is object, the others NA, so rename)
-    lrt_args[["model.names"]] <- vapply(options[["models"]], getElement, name = "name", "")
-    lrt_args[["type"]] <- "Chisq"
-    lrt <- do.call(lavaan::lavTestLRT, lrt_args)
+    modelNames <- vapply(options[["models"]], getElement, name = "name", "")
+    # Pass fits positionally so lavaan does not receive missing argument names.
+    lrtArgs <- c(unname(semResults), list(model.names = modelNames, type = "Chisq"))
+    lrt <- do.call(lavaan::lavTestLRT, lrtArgs)
 
     # lavaan orders the comparison rows by df. Align all statistics, including
     # sample sizes and parameter counts, without changing the cached fit order.
-    semResults <- semResults[match(rownames(lrt), lrt_args[["model.names"]])]
+    semResults <- semResults[match(rownames(lrt), modelNames)]
   }
 
   tests <- lapply(semResults, function(fit) lavaan::lavInspect(fit, "test")[[testName]])
@@ -2978,7 +2979,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
 .computeFitMeasures <- function(fit, alpha = 0.05, standard = TRUE) {
 
-  fm <- lavaan::fitMeasures(fit, fit.measures = "all")
+  fm <- .lavaanFitMeasures(fit)
 
   # lavaan only produces '*.scaled' fit measures for genuinely scaled test statistics
   # (satorra.bentler, scaled.shifted, mean.var.adjusted, yuan.bentler, ...). For residual-based
