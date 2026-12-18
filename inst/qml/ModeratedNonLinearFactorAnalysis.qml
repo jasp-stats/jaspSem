@@ -838,6 +838,11 @@ Form
 
 								addEmptyValue: true
 								info: qsTr("Moderator on the x-axis. An included interaction term A:B puts A on the x-axis with lines for B; then leave Moderator 2 empty.")
+								// The empty choice is first. Only clear the checkbox on user activation, so saved options can restore independently.
+								onActivated: (index) => {
+									if (index === 0 && !plotMod2.currentValue)
+										displayPlot.checked = false;
+								}
 							}
 							DropDown
 							{
@@ -847,9 +852,19 @@ Form
 								source: plotMod1
 								// source: [{id: plotMod1, discard: {values: [plotMod1.currentValue]}}]
 								info: qsTr("Optional second moderator: lines for its values or levels (continuous: mean - 1 SD, mean, mean + 1 SD). Other moderators are held at their mean, 0 or reference level.")
+								onActivated: (index) => {
+									if (index === 0 && !plotMod1.currentValue)
+										displayPlot.checked = false;
+								}
 							}
 
-							CheckBox { name: "includePlot"; enabled: plotMod1.currentValue !== "" || plotMod2.currentValue !== ""; info: qsTr("Draw this plot.") }
+							CheckBox
+							{
+								id: displayPlot
+								name: "includePlot"
+								enabled: checked || !!plotMod1.currentValue || !!plotMod2.currentValue
+								info: qsTr("Draw this plot.")
+							}
 						}
 					}
 				}

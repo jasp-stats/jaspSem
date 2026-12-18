@@ -80,7 +80,7 @@
   return(if (is.na(value)) "" else value)
 }
 
-#' The plot requests: every row of `plotModelList` with "Display plot" checked, read by name
+#' The plot requests: rows of `plotModelList` with "Display plot" checked and at least one moderator, read by name
 #'
 #' A list of requests with `model` (keyValue of level 1), `type` (`indicators`/`factors`), `parameter`, `value` (the
 #' row's item or factor), `moderator1`, `moderator2` (dropdown values, "" when empty).
@@ -93,13 +93,17 @@
         for (row in parameterBlock[["plotItemList"]]) {
           if (!isTRUE(.mnlfaFlag(row[["includePlot"]])))
             next
+          moderator1 <- .mnlfaPlotValue(row[["plotModerator1"]])
+          moderator2 <- .mnlfaPlotValue(row[["plotModerator2"]])
+          if (!nzchar(moderator1) && !nzchar(moderator2))
+            next
           requests[[length(requests) + 1]] <- list(
             model      = .mnlfaPlotValue(model[["keyValue"]]),
             type       = .mnlfaPlotValue(typeBlock[["keyValue"]]),
             parameter  = .mnlfaPlotValue(parameterBlock[["keyValue"]]),
             value      = .mnlfaPlotValue(row[["value"]]),
-            moderator1 = .mnlfaPlotValue(row[["plotModerator1"]]),
-            moderator2 = .mnlfaPlotValue(row[["plotModerator2"]]))
+            moderator1 = moderator1,
+            moderator2 = moderator2)
         }
       }
     }
@@ -683,7 +687,7 @@
 
   notes <- character(0)
   if (band) {
-    notes <- c(notes, gettextf("Pointwise %s%% confidence bands; they are not invariance tests.", format(100 * (1 - alpha))))
+    notes <- c(notes, gettextf("Pointwise %1$s%% confidence bands.", format(100 * (1 - alpha))))
     if (data[["transform"]] == "exp")
       notes <- c(notes, gettext("The band is computed on the log scale and exponentiated."))
     if (data[["transform"]] == "tanh")
