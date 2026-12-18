@@ -49,6 +49,8 @@ Form
 	property bool	hasOrdinalIndicators:	factors.countVariables > 0 && factors.factorsItems.some(function(item) {
 		return item && item.columnsTypes && item.columnsTypes.indexOf("ordinal") !== -1;
 	})
+	readonly property string interceptsLabel: !hasOrdinalIndicators ? qsTr("Intercepts")
+		: hasScaleIndicators ? qsTr("Intercepts/Thresholds") : qsTr("Thresholds")
 
 	function rememberRow(key, value, preset, exclusions = [])
 	{
@@ -158,10 +160,10 @@ Form
 
 	function getValuesModOptions(type, factorCount, hasScale, bindingRevision) {
 		if (type === "indicators") {
-			const indicatorValues = [{value: "loadings", label: qsTr("Loadings")}, {value: "intercepts", label: qsTr("Intercepts")}];
+			const indicatorValues = [{value: "loadings", label: qsTr("Loadings")}, {value: "intercepts", label: interceptsLabel}];
 			if (hasScale)
 				indicatorValues.push({value: "residualVariances", label: qsTr("Residual variances")});
-			return indicatorValues;
+			return sourceRows(indicatorValues, bindingRevision);
 		}
 		const values = [{value: "variances", label: qsTr("Variances")}, {value: "means", label: qsTr("Means")}];
 		if (factorCount === 2)
@@ -422,9 +424,9 @@ Form
 					optionKey: "keyValue"
 					optionKeyLabel: "keyLabel"
 					property int bindingRevision: 0
-					// JASP binds saved tabs verbatim. Refresh the factor source after each bind to remove
-					// obsolete tabs and label valid ones while keeping the options for matching keys.
-					onInitializedChanged: if (initialized && moderationTypeValue === "factors") bindingRevision++;
+					// Refresh saved tab labels and keep the options for matching keys.
+					onInitializedChanged: if (initialized) bindingRevision++;
+					tabButtonWidth: (moderationTypeValue === "indicators" && hasScaleIndicators ? 165 : 100) * jaspTheme.uiScale
 					values: getValuesModOptions(moderationTypeValue, factorCount, hasScaleIndicators, bindingRevision)
 					rowComponent: ComponentsList
 					{
@@ -591,7 +593,7 @@ Form
 			]
 			startValue: "constant"
 			enabled: hasOrdinalIndicators
-			info: qsTr("Thresholds are the cutoffs between response categories. Under Moderation Options, select moderators for each ordinal indicator on the Intercepts tab. With Constant spacing (the default), a selected moderator shifts all thresholds together. With Linear or Log-linear spacing, it can also change the gaps between thresholds. An unchecked moderator affects neither the thresholds nor their spacing for that indicator. Binary items have one threshold and no gaps.")
+			info: qsTr("Thresholds are the cutoffs between response categories. In Moderation Options, open Indicators and select moderators for each ordinal indicator under Thresholds or Intercepts/Thresholds. With Constant spacing (the default), a selected moderator shifts all thresholds together. With Linear or Log-linear spacing, it can also change the gaps between thresholds. An unchecked moderator affects neither the thresholds nor their spacing for that indicator. Binary items have one threshold and no gaps.")
 		}
 
 		// One residual correlation, part of every model's definition: two indicators (continuous, ordinal, or one of each)
@@ -695,7 +697,7 @@ Form
 				info: qsTr("Significance level alpha of the tests; confidence intervals and plot bands have level 1 - alpha.")
 			}
 			CheckBox { name: "parameterEstimatesLoadings"; label: qsTr("Loadings"); info: qsTr("Display the loadings: baseline and moderation effects.") }
-			CheckBox { name: "parameterEstimatesIntercepts"; label: qsTr("Intercepts"); info: qsTr("Display the intercepts of continuous indicators and the thresholds of ordinal indicators, with their moderation effects.") }
+			CheckBox { name: "parameterEstimatesIntercepts"; label: interceptsLabel; info: qsTr("Display the intercepts of continuous indicators and the thresholds of ordinal indicators, with their moderation effects.") }
 			CheckBox { name: "parameterEstimatesResidualVariances"; label: qsTr("Residual variances"); info: qsTr("Display the residual variances of continuous indicators; moderation effects are shown as variance ratios.") }
 			CheckBox { name: "parameterEstimatesFactorVariance"; label: qsTr("Factor variances"); info: qsTr("Display the moderation effects on the factor variances as variance ratios; the baseline variance is fixed at 1.") }
 			CheckBox
@@ -821,7 +823,8 @@ Form
 					name: "plotParameterList"
 					addItemManually: false
 					property int bindingRevision: 0
-					onInitializedChanged: if (initialized && plotTypeValue === "factors") bindingRevision++;
+					onInitializedChanged: if (initialized) bindingRevision++;
+					tabButtonWidth: (plotTypeValue === "indicators" && hasScaleIndicators ? 165 : 100) * jaspTheme.uiScale
 					values: getValuesModOptions(plotTypeValue, factorCount, hasScaleIndicators, bindingRevision)
 
 					rowComponent: ComponentsList

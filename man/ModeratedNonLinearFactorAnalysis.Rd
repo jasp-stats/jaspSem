@@ -156,7 +156,7 @@ Defaults to \code{FALSE}.}
 \item{syncAnalysisBox, }{Fit the models. While unchecked, they are not fitted (the fit per group still runs).
 Defaults to \code{FALSE}.}
 
-\item{thresholdSpacing, }{Thresholds are the cutoffs between response categories. Under Moderation Options, select moderators for each ordinal indicator on the Intercepts tab. With Constant spacing (the default), a selected moderator shifts all thresholds together. With Linear or Log-linear spacing, it can also change the gaps between thresholds. An unchecked moderator affects neither the thresholds nor their spacing for that indicator. Binary items have one threshold and no gaps.
+\item{thresholdSpacing, }{Thresholds are the cutoffs between response categories. In Moderation Options, open Indicators and select moderators for each ordinal indicator under Thresholds or Intercepts/Thresholds. With Constant spacing (the default), a selected moderator shifts all thresholds together. With Linear or Log-linear spacing, it can also change the gaps between thresholds. An unchecked moderator affects neither the thresholds nor their spacing for that indicator. Binary items have one threshold and no gaps.
 \itemize{
   \item \code{"constant"} (default) : When a moderator shifts an item's thresholds, they all move by the same amount and the gaps stay fixed.
   \item \code{"linear"}: Moderators add to each gap. Fitting can fail if a gap reaches zero.
