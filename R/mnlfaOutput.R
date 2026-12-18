@@ -280,7 +280,7 @@
   if (!options[["showSyntax"]] || !is.null(jaspResults[["mofiaSyntaxContainer"]]))
     return()
 
-  syntaxContainer <- createJaspContainer(gettext("Model Syntax"), initCollapsed = TRUE)
+  syntaxContainer <- createJaspContainer(gettext("Syntax"), initCollapsed = TRUE)
   syntaxContainer$dependOn(c(.mnlfaMofiaDisplayDeps, "showSyntax", "errorCalculationMethod"))
   syntaxContainer$position <- 103
   jaspResults[["mofiaSyntaxContainer"]] <- syntaxContainer
@@ -299,8 +299,8 @@
       code    <- .mnlfaSyntax(spec, prepared, key, fit = !refused)
       # JASP's results page typesets with MathJax, which turns "\\" into "\"
       # and reads "$...$" as math; "mathjax_ignore" keeps the code exactly as generated, so it stays runnable as shown.
-      html    <- createJaspHtml(text = .mnlfaHtmlEscape(code), class = "jasp-code mathjax_ignore",
-                                title = .mnlfaModelLabel(key))
+      html    <- createJaspHtml(text = .mnlfaHtmlEscape(code), elementType = "pre",
+                                class = "jasp-code mathjax_ignore", title = .mnlfaModelLabel(key))
     }
     html$position <- k
     syntaxContainer[[paste0(key, "Syntax")]] <- html

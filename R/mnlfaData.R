@@ -226,13 +226,16 @@
 
 # The moderator formula in this order: base moderators, squares, cubes, interactions.
 # `rename` maps the internal (encoded) names to the names used in the formula.
-.mnlfaFormulaText <- function(parts, rename) {
+.mnlfaFormulaText <- function(parts, rename, wrap = FALSE) {
   q <- function(x) .mnlfaFormulaName(rename(x))
   terms <- c(q(parts[["base"]]),
              if (length(parts[["square"]])) paste0("I(", q(parts[["square"]]), "^2)"),
              if (length(parts[["cube"]]))   paste0("I(", q(parts[["cube"]]), "^3)"),
              vapply(parts[["interactions"]], function(pair) paste(q(pair), collapse = ":"), ""))
-  return(paste("~", paste(terms, collapse = " + ")))
+  formula <- paste("~", paste(terms, collapse = " + "))
+  if (wrap && nchar(formula) > 60L)
+    return(paste("~", paste(terms, collapse = " +\n  ")))
+  return(formula)
 }
 
 .mnlfaFormula <- function(parts, rename) {
