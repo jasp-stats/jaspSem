@@ -43,7 +43,7 @@
 #' @param factorScoreStandardErrorSavedToData, Save one standard error column per factor. EAP uses the posterior standard deviation. WLE uses 1/√I, where I is the test information at the score. Neither includes the uncertainty of the parameter estimates.
 #'    Defaults to \code{FALSE}.
 #' @param factors, Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.
-#' @param includeIndividualModerationsList, For each model, tick the parameters that depend on the moderators. With several moderators, the boxes next to a loading or intercept (thresholds) choose which of them apply. Squares and cubes follow their moderator. An interaction applies to an indicator only if both of its moderators are ticked. Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.
+#' @param includeIndividualModerationsList, For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or average thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept are unticked by default.
 #' @param indicatorPreprocessing, Choose the units for continuous indicators before fitting. Centering shifts zero to the sample mean. Z-standardizing also expresses values in sample standard deviation units. JASP uses the observed values in the analysed sample and keeps ordinal response categories as entered.
 #' \itemize{
 #'   \item \code{"none"}: Use the continuous indicators as they are.
@@ -52,7 +52,7 @@
 #' }
 #' @param invarianceTestConfigural, Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.
 #'    Defaults to \code{FALSE}.
-#' @param invarianceTestCustom, Preset: nothing depends on the moderators; tick the parameters that should.
+#' @param invarianceTestCustom, The Custom preset starts with no moderation. In Moderation Options, open the Custom tab under Include Individual Moderations. Choose Indicators or Factors, then tick the moderator names for each parameter you want to moderate.
 #'    Defaults to \code{FALSE}.
 #' @param invarianceTestMetric, Preset: as Configural, but no loading depends on the moderators.
 #'    Defaults to \code{FALSE}.

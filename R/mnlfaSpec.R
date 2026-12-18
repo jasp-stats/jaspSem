@@ -385,8 +385,8 @@
 
 # Indicator rows: each eligible indicator exactly once; only stale residual-variance rows of
 # assigned categorical indicators are tolerated (unchecked: no effect; checked: footnote).
-# `excluded`: per checked indicator, the moderators that do not moderate it (loadings and intercepts; nothing for an
-# indicator that all moderators moderate). An exclusion can still apply when only one moderator is left.
+# `excluded`: per checked indicator, the moderators that do not moderate it. An exclusion can still apply
+# when only one moderator is left.
 .mnlfaReadIndicatorRows <- function(rows, parameter, label, spec) {
   errors   <- character(0)
   eligible <- if (parameter == "residualVariances") spec[["continuous"]] else spec[["indicators"]]
@@ -395,8 +395,6 @@
   checked  <- character(0)
   ignored  <- character(0)
   excluded <- list()
-  variables <- spec[["moderatorVariables"]]
-  allowsExclusions <- parameter %in% c("loadings", "intercepts")
 
   for (row in rows) {
     value <- .mnlfaScalar(row[["value"]])
@@ -427,14 +425,12 @@
       }
       next
     }
-    names <- if (allowsExclusions) .mnlfaExcludedModerators(row[["excludedModerators"]]) else character(0)
-    if (is.null(names)) {
+    without <- .mnlfaResolveExcludedModerators(row[["excludedModerators"]], spec)
+    if (is.null(without)) {
       errors <- c(errors, gettextf("Model %1$s: the moderators of the %2$s setting of '%3$s' cannot be read.", label, parLabel, name))
       next
     }
-    displayed <- spec[["decoded"]][variables]        # the form stores displayed names
-    without   <- variables[displayed %in% names | variables %in% setdiff(names, displayed)]
-    if (flag && length(without) < length(variables)) {
+    if (flag && length(without) < length(spec[["moderatorVariables"]])) {
       checked <- c(checked, item)
       if (length(without) > 0)
         excluded[[item]] <- without
@@ -461,11 +457,22 @@
   return(if (valid) as.character(unlist(names)))
 }
 
+# Match current moderators in design order. The form stores display names; accept encoded names too.
+.mnlfaResolveExcludedModerators <- function(x, spec) {
+  names <- .mnlfaExcludedModerators(x)
+  if (is.null(names))
+    return(NULL)
+  variables <- spec[["moderatorVariables"]]
+  displayed <- spec[["decoded"]][variables]
+  return(variables[displayed %in% names | variables %in% setdiff(names, displayed)])
+}
+
 .mnlfaReadFactorRows <- function(rows, parameter, label, spec) {
   errors   <- character(0)
   parLabel <- .mnlfaParameterLabel(parameter)
   seen     <- character(0)
   checked  <- character(0)
+  excluded <- list()
   for (row in rows) {
     value  <- .mnlfaScalar(row[["value"]])
     flag   <- .mnlfaFlag(row[["includeIndividualModeration"]])
@@ -485,21 +492,31 @@
       errors <- c(errors, gettextf("Model %1$s: the %2$s setting of '%3$s' is not a checkbox value.", label, parLabel, title))
       next
     }
-    if (flag)
+    without <- .mnlfaResolveExcludedModerators(row[["excludedModerators"]], spec)
+    if (is.null(without)) {
+      errors <- c(errors, gettextf("Model %1$s: the moderators of the %2$s setting of '%3$s' cannot be read.", label, parLabel, title))
+      next
+    }
+    if (flag && length(without) < length(spec[["moderatorVariables"]])) {
       checked <- c(checked, factor)
+      if (length(without) > 0)
+        excluded[[factor]] <- without
+    }
   }
   for (factor in setdiff(spec[["factorNames"]], seen))
     errors <- c(errors, gettextf("Model %1$s: the %2$s settings have no row for factor '%3$s'. Settings are never filled in from defaults.",
                                  label, parLabel, spec[["factorTitles"]][spec[["factorNames"]] == factor]))
   order <- spec[["factorNames"]]
-  return(list(errors = errors, checked = order[order %in% checked]))
+  return(list(errors = errors, checked = order[order %in% checked], excluded = excluded[order[order %in% names(excluded)]]))
 }
+
+.mnlfaFactorPairKey <- function(spec) paste(spec[["factorNames"]], collapse = ":")
 
 # The single correlation row of a two-factor model. The form keys it by the factor names ("Factor1:Factor2"), which a
 # rename never changes; the title form "Factor 1:Factor 2" of files saved before is
 # still accepted when it matches the current titles. Anything else (e.g. a stale title after a rename) is an error.
 .mnlfaReadCovarianceRows <- function(rows, label, spec) {
-  byName  <- paste(spec[["factorNames"]], collapse = ":")
+  byName  <- .mnlfaFactorPairKey(spec)
   byTitle <- paste(spec[["factorTitles"]], collapse = ":")
   if (length(rows) != 1)
     return(list(errors = gettextf("Model %1$s: there must be exactly one factor correlation setting ('%2$s').", label, byTitle),
@@ -512,5 +529,11 @@
                 checked = FALSE))
   if (is.na(flag))
     return(list(errors = gettextf("Model %s: the factor correlation setting is not a checkbox value.", label), checked = FALSE))
-  return(list(errors = character(0), checked = flag))
+  without <- .mnlfaResolveExcludedModerators(rows[[1]][["excludedModerators"]], spec)
+  if (is.null(without))
+    return(list(errors = gettextf("Model %1$s: the moderators of the %2$s setting of '%3$s' cannot be read.",
+                                  label, .mnlfaParameterLabel("covariances"), byTitle), checked = FALSE))
+  checked <- flag && length(without) < length(spec[["moderatorVariables"]])
+  excluded <- if (checked && length(without) > 0) stats::setNames(list(without), byName)
+  return(list(errors = character(0), checked = checked, excluded = excluded))
 }

@@ -23,13 +23,9 @@
 #' var_moderation are TRUE). Names are the internal (encoded) column names.
 #' @noRd
 .mnlfaModelArgs <- function(spec, prepared, model) {
-  m <- spec[["models"]][[model]]
-  factorList <- function(factors) {
-    if (length(factors) == 0)
-      return(list())
-    return(stats::setNames(as.list(rep(TRUE, length(factors))), factors))
-  }
-  thresholdModeration <- .mnlfaItemModeration(m, "intercepts", .mnlfaPreparedDesign(prepared))
+  m      <- spec[["models"]][[model]]
+  design <- .mnlfaPreparedDesign(prepared)
+  thresholdModeration <- .mnlfaItemModeration(m, "intercepts", design)
   args <- list(
     data                 = prepared[["data"]],
     items                = spec[["indicators"]],
@@ -37,12 +33,12 @@
     moderators           = prepared[["formula"]],
     standardize          = TRUE,
     continuous           = spec[["continuous"]],
-    loading_moderation   = .mnlfaItemModeration(m, "loadings",   .mnlfaPreparedDesign(prepared)),
+    loading_moderation   = .mnlfaItemModeration(m, "loadings", design),
     threshold_moderation = thresholdModeration,
-    resvar_moderation    = m[["residualVariances"]],
-    mean_moderation      = factorList(m[["means"]]),
-    var_moderation       = factorList(m[["variances"]]),
-    cor_moderation       = length(spec[["factors"]]) == 2 && isTRUE(m[["covariances"]]),
+    resvar_moderation    = .mnlfaItemModeration(m, "residualVariances", design),
+    mean_moderation      = .mnlfaModerationList(m, "means", design),
+    var_moderation       = .mnlfaModerationList(m, "variances", design),
+    cor_moderation       = .mnlfaCorrelationModeration(spec, m, design),
     identification       = "variance",
     cov_param            = "fisherz",
     sparse               = 5,
@@ -73,22 +69,40 @@
   return(stats::setNames(rep(list(columns), length(eligible)), eligible))
 }
 
-#' The moderated loadings or intercepts (thresholds) of a model, as mofia_model() takes them
+#' The moderated loadings, intercepts (thresholds), or residual variances as mofia_model() takes them
 #'
 #' The ticked indicators, if every moderator moderates them. Otherwise a list with the moderator columns per indicator
 #' (TRUE: all). An indicator has a term if all moderators of the term moderate it: squares and cubes follow their
 #' moderator, an interaction needs both. `columns`: the names to use, one per column of `design`.
 #' @noRd
 .mnlfaItemModeration <- function(m, parameter, design, columns = design[["columns"]]) {
-  items    <- m[[parameter]]
+  if (length(m[["excluded"]][[parameter]]) == 0)
+    return(m[[parameter]])
+  return(.mnlfaModerationList(m, parameter, design, columns))
+}
+
+# For item or factor moderation, a named list maps each checked row to its moderator columns.
+.mnlfaModerationList <- function(m, parameter, design, columns = design[["columns"]]) {
+  rows <- m[[parameter]]
+  if (length(rows) == 0)
+    return(list())
   excluded <- m[["excluded"]][[parameter]]
-  if (length(excluded) == 0)
-    return(items)
-  return(lapply(stats::setNames(items, items), function(item) {
-    if (is.null(excluded[[item]]))
-      return(TRUE)
-    columns[!vapply(design[["variables"]], function(v) any(v %in% excluded[[item]]), TRUE)]
+  return(lapply(stats::setNames(rows, rows), function(row) {
+    .mnlfaModerationColumns(excluded[[row]], design, columns)
   }))
+}
+
+.mnlfaCorrelationModeration <- function(spec, m, design, columns = design[["columns"]]) {
+  if (length(spec[["factors"]]) != 2 || !m[["covariances"]])
+    return(FALSE)
+  excluded <- m[["excluded"]][["covariances"]][[.mnlfaFactorPairKey(spec)]]
+  return(.mnlfaModerationColumns(excluded, design, columns))
+}
+
+.mnlfaModerationColumns <- function(excluded, design, columns) {
+  if (length(excluded) == 0)
+    return(TRUE)
+  return(columns[!vapply(design[["variables"]], function(v) any(v %in% excluded), TRUE)])
 }
 
 #' Build the MoFIA model and collect its conditions
@@ -307,7 +321,8 @@
 
     # Every text names the moderator terms of its issue row, with their display labels.
     terms <- .mnlfaIssueTerms(field("moderators", i), spec[["decoded"]], labels)
-    about <- data.frame(factor = factor, moderator = .mnlfaIssueModerators(field("moderators", i), variables))
+    issueModerators <- .mnlfaIssueModerators(field("moderators", i), variables)
+    about <- data.frame(factor = rep(factor, length(issueModerators)), moderator = issueModerators)
     if (parameter == "mean") {
       reported[["means"]] <- rbind(reported[["means"]], about)
       if (status == "not_identified") {
@@ -334,12 +349,13 @@
   return(list(errors = unique(errors), warnings = unique(warnings), reported = reported))
 }
 
-# The moderators one MoFIA issue row is about; NA (any) if its columns cannot be read. A column of several moderators
-# (an interaction) is listed only together with the columns of these moderators.
+# The single-variable terms of one MoFIA issue row. NA (any) if its columns cannot be read.
+# An interaction-only report does not cover the single-variable terms of its constituents.
 .mnlfaIssueModerators <- function(terms, variables) {
   columns <- if (!is.null(variables) && !is.na(terms)) .mnlfaSplitColumns(terms, names(variables))
-  found   <- unique(unlist(Filter(function(v) length(v) == 1, variables[columns])))
-  return(if (length(found) > 0) found else NA_character_)
+  if (is.null(columns))
+    return(NA_character_)
+  return(unique(as.character(unlist(Filter(function(v) length(v) == 1, variables[columns]), use.names = FALSE))))
 }
 
 # The moderator terms of one MoFIA issue row for display. MoFIA lists its model-matrix columns (comma separated);
@@ -362,8 +378,9 @@
 # connected groups (factors linked through shared eligible anchors); each group is judged on its own,
 # so a moderated loading on an unrelated factor cannot soften the verdict for another group.
 # Factors already reported by a per-factor rule for the same parameter (and moderator) are reported only there.
-# With moderators excluded for single indicators, every moderator is checked on its own. Squares, cubes and interactions
-# need no check: an indicator that is not moderated by a moderator is not moderated by them either.
+# With moderators excluded for an anchor or factor parameter, every moderator is checked on its own.
+# A square or cube has the same eligible anchors as its main effect; an interaction needs both constituents,
+# so it can have more eligible anchors and fewer affected factors than either constituent.
 .mnlfaDistinctAnchorMessages <- function(spec, model, reported) {
   m        <- spec[["models"]][[model]]
   label    <- m[["label"]]
@@ -371,18 +388,19 @@
   warnings <- character(0)
   indicatorsOf <- stats::setNames(lapply(spec[["factors"]], `[[`, "indicators"), spec[["factorNames"]])
 
-  moderators <- if (length(m[["excluded"]]) == 0) NA_character_ else spec[["moderatorVariables"]]
-  free       <- function(parameter, v) {
-    setdiff(spec[["indicators"]], Filter(function(item) !v %in% m[["excluded"]][[parameter]][[item]], m[[parameter]]))
+  anchorParameters <- c("loadings", "intercepts", "means", "variances")
+  moderators <- if (any(lengths(m[["excluded"]][anchorParameters]) > 0)) spec[["moderatorVariables"]] else NA_character_
+  moderated <- function(parameter, v) {
+    Filter(function(row) !v %in% m[["excluded"]][[parameter]][[row]], m[[parameter]])
   }
   alreadyReported <- function(x, v) x[["factor"]][is.na(v) | is.na(x[["moderator"]]) | x[["moderator"]] == v]
   found      <- list()                                # per message and severity: the moderators
   for (v in moderators) {
     checks <- list(
-      list(factors = m[["means"]],     free = free("intercepts", v),
+      list(factors = moderated("means", v),     free = setdiff(spec[["indicators"]], moderated("intercepts", v)),
            reported = alreadyReported(reported[["means"]], v),     what = gettext("means"),     anchorPar = gettext("intercepts"),
            isMeans = TRUE),
-      list(factors = m[["variances"]], free = free("loadings", v),
+      list(factors = moderated("variances", v), free = setdiff(spec[["indicators"]], moderated("loadings", v)),
            reported = alreadyReported(reported[["variances"]], v), what = gettext("variances"), anchorPar = gettext("loadings"),
            isMeans = FALSE))
 
@@ -398,6 +416,7 @@
         if (length(report) == 0)
           next
         sharedAnchors <- spec[["indicators"]][spec[["indicators"]] %in% unlist(eligible[group], use.names = FALSE)]
+        # A loading can distinguish a mean through products with its moderator terms.
         loadingMod    <- any(unique(unlist(indicatorsOf[group], use.names = FALSE)) %in% m[["loadings"]])
         reportTitles  <- spec[["factorTitles"]][match(report, spec[["factorNames"]])]
         isError <- check[["isMeans"]] && !loadingMod

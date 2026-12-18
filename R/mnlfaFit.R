@@ -320,15 +320,20 @@
   }, ""))
 }
 
-#' Moderator columns far from 0 relative to their spread
+#' Moderator columns used by the fit and far from 0 relative to their spread
 #'
 #' MoFIA's rule (mofia_model(): |mean| > 10 SD over the model's moderator matrix), by display label. With standardized
 #' continuous moderators and 0/1 dummies only a binary numeric moderator coded far from 0 (e.g. two years) qualifies.
 #' @noRd
 .mnlfaFarModerators <- function(fit, columnLabel) {
-  X <- fit[["model"]][["X"]]
+  model <- fit[["model"]]
+  X <- model[["X"]]
   if (is.null(X) || NCOL(X) == 0)
     return(character(0))
+  used <- sort(unique(stats::na.omit(model[["par"]][["mod"]])))
+  if (length(used) == 0)
+    return(character(0))
+  X <- X[, used, drop = FALSE]
   far <- colnames(X)[apply(X, 2, function(x) {
     s <- stats::sd(x)
     is.finite(s) && s > 0 && abs(mean(x)) > 10 * s

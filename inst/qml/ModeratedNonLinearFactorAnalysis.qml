@@ -34,11 +34,10 @@ Form
 
 	// JASP 0.98.1 keeps the values a generated row had when its list was bound and pushes them back onto the row
 	// whenever the list's source is reset (a factor renamed, an indicator removed or added); a re-added indicator's new
-	// row starts from them as well (observed in JASP Desktop). The form therefore remembers, per box, the value it should
-	// have together with its preset default at that moment, and restores that value after such a push (checked in JASP
+	// row starts from them as well (observed in JASP Desktop). The form therefore remembers each row's selection and
+	// its preset default at that moment, and restores the selection after such a push (checked in JASP
 	// Desktop 0.98.1). Memory of this form only, not saved: a saved file keeps the values themselves.
 	property var	rowMemory:		({})
-	property var	excludedMemory:	({})	// the same for the excluded moderators of a row
 	// The number of factors as an int: a rename does not change it, so the parameter lists are not rebuilt on a rename.
 	property int	factorCount:	factors.factorsTitles.length
 	// Residual variances exist only for continuous (scale) indicators: without one, the "Residual variances" tabs are left
@@ -51,12 +50,12 @@ Form
 		return item && item.columnsTypes && item.columnsTypes.indexOf("ordinal") !== -1;
 	})
 
-	function rememberRow(key, value, preset)
+	function rememberRow(key, value, preset, exclusions = [])
 	{
-		rowMemory[key] = {value: value, preset: preset};
+		rowMemory[key] = {value: value, preset: preset, exclusions: exclusions};
 	}
 
-	// The stored exclusions of a row; anything else than an array of names counts as none (R refuses the model).
+	// The stored exclusions of a row are a JSON array of moderator names.
 	function parseExcluded(text)
 	{
 		try { var x = JSON.parse(text); return Array.isArray(x) && x.every(y => typeof y === "string") ? x : []; } catch (e) { return []; }
@@ -64,10 +63,9 @@ Form
 
 	function forgetModel(model)
 	{
-		for (const memory of [rowMemory, excludedMemory])
-			for (var key in memory)
-				if (key.indexOf(model + "|") === 0)
-					delete memory[key];
+		for (var key in rowMemory)
+			if (key.indexOf(model + "|") === 0)
+				delete rowMemory[key];
 	}
 
 	// An interaction row is remembered by its unordered pair, so that "Male:Age" finds the choice made for "Age:Male".
@@ -144,14 +142,15 @@ Form
 		return anchors;
 	}
 
-	function defaultModeration(model, parameter, item, anchors)
+	function defaultModeration(model, parameter, item)
 	{
 		if (model === "invarianceTestCustom")
 			return false;
 		if (parameter === "loadings")
-			return model === "invarianceTestConfigural" && anchors.indexOf(item) === -1;
+			return model === "invarianceTestConfigural" && defaultAnchorIndicators.indexOf(item) === -1;
 		if (parameter === "intercepts")
-			return (model === "invarianceTestConfigural" || model === "invarianceTestMetric") && anchors.indexOf(item) === -1;
+			return (model === "invarianceTestConfigural" || model === "invarianceTestMetric") &&
+				defaultAnchorIndicators.indexOf(item) === -1;
 		if (parameter === "residualVariances")
 			return model !== "invarianceTestStrict";
 		return true;
@@ -367,7 +366,7 @@ Form
 					CheckBox { name: "invarianceTestMetric" ; checked: false ; label: qsTr("Metric"); id: invarianceTestMetric; info: qsTr("Preset: as Configural, but no loading depends on the moderators.") }
 					CheckBox { name: "invarianceTestScalar" ; checked: false ; label: qsTr("Scalar"); id: invarianceTestScalar; info: qsTr("Preset: as Metric, but no intercept or threshold depends on the moderators.") }
 					CheckBox { name: "invarianceTestStrict" ; checked: false ; label: qsTr("Strict"); id: invarianceTestStrict; info: qsTr("Preset: as Scalar, but no residual variance depends on the moderators. With only ordinal indicators, Scalar and Strict are the same model.") }
-					CheckBox { name: "invarianceTestCustom" ; checked: false;  label: qsTr("Custom"); id: invarianceTestCustom; info: qsTr("Preset: nothing depends on the moderators; tick the parameters that should.") }
+					CheckBox { name: "invarianceTestCustom" ; checked: false;  label: qsTr("Custom"); id: invarianceTestCustom; info: qsTr("The Custom preset starts with no moderation. In Moderation Options, open the Custom tab under Include Individual Moderations. Choose Indicators or Factors, then tick the moderator names for each parameter you want to moderate.") }
 				}
 			}
 		}
@@ -377,6 +376,7 @@ Form
 	{
 		id: invOpts
 		title: qsTr("Moderation Options")
+		columns: 1
 		info: qsTr("Customize which parameters depend on the moderators for each model selected under Moderation.")
 
 		property var firstLayerValues: [invarianceTestConfigural, invarianceTestMetric, invarianceTestScalar, invarianceTestStrict, invarianceTestCustom].filter(x => x.checked).map(x => ({value: x.name, label: x.label}))
@@ -391,7 +391,6 @@ Form
 
 		TabView
 		{
-			Layout.columnSpan: 1
 			preferredWidth: 100
 			Layout.fillWidth: true
 			values: invOpts.firstLayerValues
@@ -401,7 +400,7 @@ Form
 			optionKeyLabel: "keyLabel"
 			id: modFirstLayer
 			addItemManually: false
-			info: qsTr("For each model, tick the parameters that depend on the moderators. With several moderators, the boxes next to a loading or intercept (thresholds) choose which of them apply. Squares and cubes follow their moderator. An interaction applies to an indicator only if both of its moderators are ticked. Each factor's default anchor is its first indicator that loads on that factor only; its loading and intercept are unticked by default. Residual variances exist only for continuous (scale) indicators, and the factor correlation can be moderated only with two factors.")
+			info: qsTr("For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or average thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept are unticked by default.")
 			rowComponent: TabView
 			{
 				id: modSecondLayer
@@ -430,7 +429,7 @@ Form
 						name: "moderationItemList"
 						implicitWidth: modThirdLayer.width - 2
 						addItemManually: false
-						headerLabels: [qsTr("Include")]
+						info: moderationParamValue === "covariances" ? qsTr("Selected moderators affect the factor correlation on the Fisher z scale. With no moderators selected, the correlation is constant, but the covariance can still vary with the factor variances.") : ""
 						// Indicator rows come from the factors form (a live source; categorical indicators have no residual-variance
 						// rows). Factor rows come from the factor titles through `values`, which is re-evaluated when a factor is
 						// added or removed; a `source: {values: ...}` object was read only when the tab was created, so a factor added
@@ -446,121 +445,107 @@ Form
 									   factors.factorsTitles.length > 0 && modFourthLayer.initialized)
 						rowComponent: RowLayout
 						{
-							Text { text: rowLabel ; Layout.preferredWidth: 200*jaspTheme.uiScale }
-							CheckBox {
-								name: "includeIndividualModeration";
-								id: includeIndividualModeration
-								info: modFourthLayer.moderationParamValue == "covariances" ? qsTr("Allow the Fisher z-transformed factor correlation to depend on the moderators. When unchecked, the correlation is constant, but the covariance can still vary with the factor variances.") : ""
-								// Anchored, nested preset defaults (strict within scalar within metric within configural; custom: none ticked).
-								// Anchor changes must not reapply factor or residual defaults.
-								// A new anchor array must not reapply an unchanged row default.
-								property bool presetDefaultChecked: defaultModeration(modSecondLayer.moderationInvValue,
-									modFourthLayer.moderationParamValue, rowValue,
-									(modFourthLayer.moderationParamValue === "loadings" ||
-									 modFourthLayer.moderationParamValue === "intercepts") ? defaultAnchorIndicators : [])
-								checked: presetDefaultChecked
-								// The value this box should have is remembered (rowMemory) and restored after
-								// JASP pushes cached values onto the row. When the box's preset default changes (the factor's anchor
-								// moved: only the loading and intercept boxes of the old and the new anchor), the box takes the new
-								// default; every other box keeps its value. A rebuilt row (an indicator assigned again) gets back
-								// its last value, or its preset if that changed in the meantime.
-								property string	memoryKey:	modSecondLayer.moderationInvValue + "|" + modFourthLayer.moderationParamValue + "|" + rowValue
-								property bool	settled:	false
-								function settle()
-								{
-									var m = rowMemory[memoryKey];
-									if (m === undefined)
-										rememberRow(memoryKey, checked, presetDefaultChecked);
-									else
-									{
-										var wanted = m.preset === presetDefaultChecked ? m.value : presetDefaultChecked;
-										rememberRow(memoryKey, wanted, presetDefaultChecked);
-										if (checked !== wanted)
-											checked = wanted;
-									}
-									settled = true;
-								}
-								function restore()
-								{
-									var m = rowMemory[memoryKey];
-									if (m !== undefined && checked !== m.value)
-										checked = m.value;
-								}
-								Component.onCompleted:			Qt.callLater(settle)
-								onClicked:						{ rememberRow(memoryKey, checked, presetDefaultChecked); excludedModerators.store([]) }
-								onCheckedChanged:				if (settled) { if (control.activeFocus) { rememberRow(memoryKey, checked, presetDefaultChecked); excludedModerators.store([]) } else Qt.callLater(restore) }
-								onPresetDefaultCheckedChanged:	if (settled) { rememberRow(memoryKey, presetDefaultChecked, presetDefaultChecked); excludedModerators.store([]); Qt.callLater(restore) }
+							id: moderationRow
+
+							property var moderatorNames: moderators.columnsNames
+							property string memoryKey: modSecondLayer.moderationInvValue + "|" + modFourthLayer.moderationParamValue + "|" + rowValue
+							property bool presetDefaultChecked: defaultModeration(modSecondLayer.moderationInvValue,
+								modFourthLayer.moderationParamValue, rowValue)
+							readonly property bool controlsInitialized: boundControlsReady()
+							property bool settled: false
+
+							function boundControlsReady()
+							{
+								return !!includeIndividualModeration && includeIndividualModeration.initialized &&
+									!!excludedModerators && excludedModerators.initialized;
 							}
-							// The moderators that do NOT moderate this parameter, as a JSON array of their names ("[]": all moderators do). One field
-							// per row holds the choice; the boxes beside it only show and edit it.
+
+							function applySelection(include, exclusions, keepAbsentSelection = false)
+							{
+								if (!boundControlsReady())
+									return;
+
+								const activeExclusions = moderatorNames.filter(name => exclusions.indexOf(name) !== -1);
+								const hasSelection = include && (moderatorNames.length === 0 ||
+									activeExclusions.length < moderatorNames.length);
+
+								// Temporarily removing a selected moderator can leave the row off. Preserve its
+								// remembered selection in that case so re-adding the moderator restores it.
+								const rememberInclude = keepAbsentSelection ? include : hasSelection;
+								rememberRow(memoryKey, rememberInclude, presetDefaultChecked, rememberInclude ? exclusions : []);
+								const value = JSON.stringify(hasSelection ? activeExclusions : []);
+								// Install exclusions before turning a row on, and clear them after turning it off.
+								if (!hasSelection && includeIndividualModeration.checked)
+									includeIndividualModeration.checked = false;
+								if (excludedModerators.value !== value)
+									excludedModerators.value = value;
+								if (hasSelection && !includeIndividualModeration.checked)
+									includeIndividualModeration.checked = true;
+							}
+
+							function restore()
+							{
+								// JASP can uninitialize and delete the bound controls before the layout.
+								if (!boundControlsReady())
+									return;
+
+								const remembered = rowMemory[memoryKey];
+								if (remembered === undefined)
+									applySelection(includeIndividualModeration.checked, excludedModerators.names, true);
+								else if (remembered.preset !== presetDefaultChecked)
+									applySelection(presetDefaultChecked, []);
+								else
+									applySelection(remembered.value, remembered.exclusions, true);
+								settled = true;
+							}
+
+							function selectModerator(moderator, checked)
+							{
+								const remembered = rowMemory[memoryKey];
+								const exclusions = remembered.value ? remembered.exclusions : moderatorNames;
+								applySelection(true, checked ? exclusions.filter(name => name !== moderator) : exclusions.concat([moderator]));
+							}
+
+							// Read both bound options after the row is built. Later option pushes restore the
+							// remembered choice. Only user activation or a changed preset edits that choice.
+							onControlsInitializedChanged: if (controlsInitialized) Qt.callLater(restore)
+							onPresetDefaultCheckedChanged: if (settled) Qt.callLater(restore)
+							onModeratorNamesChanged: if (settled) Qt.callLater(restore)
+
+							Text { text: rowLabel ; Layout.preferredWidth: 200*jaspTheme.uiScale }
+							CheckBox
+							{
+								id: includeIndividualModeration
+								name: "includeIndividualModeration"
+								visible: false
+								checked: moderationRow.presetDefaultChecked
+								onCheckedChanged: if (moderationRow.settled) Qt.callLater(moderationRow.restore)
+							}
+							// Named boxes edit the same saved include flag and JSON exclusion list.
 							TextField
 							{
-								id:				excludedModerators
-								name:			"excludedModerators"
-								visible:		false
-								defaultValue:	"[]"
-								property var	names:	parseExcluded(value)
-								property string	memoryKey:	includeIndividualModeration.memoryKey
-								// Show a lone moderator if it is still excluded, so the exclusion can be cleared.
-								property bool	allowsExclusions:	modFourthLayer.moderationParamValue === "loadings" || modFourthLayer.moderationParamValue === "intercepts"
-								property bool	eligible:	allowsExclusions && (moderators.columnsNames.length > 1 ||
-									(moderators.columnsNames.length === 1 && remaining === 0))
-								property bool	settled:	false
-								function settle()
-								{
-									if (excludedMemory[memoryKey] === undefined)
-										excludedMemory[memoryKey] = value;
-									else
-										restore();
-									settled = true;
-									checkLeft();
-								}
-								function restore()	{ var m = excludedMemory[memoryKey]; if (m !== undefined && value !== m) value = m; }
-								// When all of several moderators are excluded, clear Include and reset the exclusions.
-								property int	remaining:	moderators.columnsNames.filter(x => names.indexOf(x) === -1).length
-								function store(list)
-								{
-									excludedMemory[memoryKey] = JSON.stringify(list);
-									value = JSON.stringify(list);
-								}
-								function toggle(moderator, wanted)
-								{
-									if (wanted !== undefined && wanted === (names.indexOf(moderator) === -1))
-										return;
-									store(names.indexOf(moderator) === -1 ? names.concat([moderator]) : names.filter(x => x !== moderator));
-									checkLeft();
-								}
-								function checkLeft()
-								{
-									if (!settled || !allowsExclusions || moderators.columnsNames.length < 2 || remaining > 0 || !includeIndividualModeration.checked)
-										return;
-									rememberRow(includeIndividualModeration.memoryKey, false, includeIndividualModeration.presetDefaultChecked);
-									includeIndividualModeration.checked = false;
-									store([]);
-								}
-								onRemainingChanged:	if (settled) Qt.callLater(checkLeft)
-								Component.onCompleted:	Qt.callLater(settle)
-								onValueChanged:			if (settled) Qt.callLater(restore)
+								id: excludedModerators
+								name: "excludedModerators"
+								visible: false
+								defaultValue: "[]"
+								property var names: parseExcluded(value)
+								onValueChanged: if (moderationRow.settled) Qt.callLater(moderationRow.restore)
 							}
-							// Greyed and unticked while Include is unticked.
 							Repeater
 							{
-								model: excludedModerators.eligible ? moderators.columnsNames : []
+								model: moderationRow.moderatorNames
 								CheckBox
 								{
-									isBound:	false
-									label:		modelData
-									enabled:	includeIndividualModeration ? includeIndividualModeration.checked : false
-									// What the box should show. Every change by the user counts (mouse, space, enter): a box that differs from it.
-									property bool stored: enabled && !!excludedModerators && excludedModerators.names.indexOf(modelData) === -1
-									checked:	stored
-									onCheckedChanged:
-									{
-										var field = excludedModerators, moderator = modelData, wanted = checked;
-										if (field && enabled && wanted !== stored)
-											Qt.callLater(function() { field.toggle(moderator, wanted) });
-									}
-									onStoredChanged: if (checked !== stored) checked = Qt.binding(() => stored)
+									isBound: false
+									label: modelData
+									enabled: moderationRow.settled && moderationRow.controlsInitialized
+									checked: !!includeIndividualModeration && includeIndividualModeration.checked &&
+										!!excludedModerators && excludedModerators.names.indexOf(modelData) === -1
+									// JASP forwards Return and Enter so programmatic checked changes stay display-only.
+									forwardKeys: true
+									onClicked: moderationRow.selectModerator(modelData, checked)
+									Keys.onReturnPressed: moderationRow.selectModerator(modelData, !checked)
+									Keys.onEnterPressed: moderationRow.selectModerator(modelData, !checked)
 								}
 							}
 						}
