@@ -156,25 +156,27 @@ Form
 		return true;
 	}
 
-	// function for getting the values for the plots
-	function getValuesModOptions(rwValue, factorCount, hasScale) {
-		if (rwValue == "indicators") {
-			var values = [{value: "loadings", label: qsTr("Loadings")}, {value: "intercepts", label: qsTr("Intercepts")}];
+	function getValuesModOptions(type, factorCount, hasScale, bindingRevision) {
+		if (type === "indicators") {
+			const indicatorValues = [{value: "loadings", label: qsTr("Loadings")}, {value: "intercepts", label: qsTr("Intercepts")}];
 			if (hasScale)
-				values.push({value: "residualVariances", label: qsTr("Residual variances")});
-			return values;
+				indicatorValues.push({value: "residualVariances", label: qsTr("Residual variances")});
+			return indicatorValues;
 		}
-		if (factorCount == 2) {
-			return [{value: "variances", label: qsTr("Variances")}, {value: "means", label: qsTr("Means")}, {value: "covariances", label: qsTr("Correlations")}];
-		}
-		return [{value: "variances", label: qsTr("Variances")}, {value: "means", label: qsTr("Means")}];
+		const values = [{value: "variances", label: qsTr("Variances")}, {value: "means", label: qsTr("Means")}];
+		if (factorCount === 2)
+			values.push({value: "covariances", label: qsTr("Correlations")});
+		return sourceRows(values, bindingRevision);
 	}
 
 	// The correlation row is keyed by the factor names ("Factor1:Factor2"), which a
 	// rename never changes (as the variance and mean rows are); it shows the titles. JASP does not rebuild a title key
 	// after a rename, so a title key went stale.
-	function factorPairRow(factorTitles)
+	function factorPairRow(factorTitles, useTitles = false)
 	{
+		if (factorTitles.length !== 2)
+			return [];
+
 		var names	= [];
 		var titles	= [];
 		for (var i = 0; i < factorTitles.length; i++)
@@ -182,17 +184,14 @@ Form
 			names.push(factorTitles[i].value);
 			titles.push(factorTitles[i].label);
 		}
-		return [{value: names.join(":"), label: titles.join(":")}];
+		const label = titles.join(":");
+		return [{value: useTitles ? label : names.join(":"), label: label}];
 	}
 
-	// The factor rows of the moderation settings, with a marker that changes once the list has loaded. When a file is
-	// opened, JASP restores a list's saved rows as they were (ComponentsListBase::bindTo) and rebuilds them from the
-	// source only when the source changes; so a file saved while a factor had no row (the earlier binding read the
-	// factors only once) stayed without it. JASP reads only value and label of a row, but any change of `values` makes
-	// it rebuild the rows from the current factors, keeping the values of the existing rows (ListModel::sourceTermsReset).
-	function factorRows(rows, loaded)
+	// JASP reads only value and label, but a change to the revision refreshes the list from its source.
+	function sourceRows(rows, revision)
 	{
-		return rows.map(function(row) { return {value: row.value, label: row.label, loaded: loaded}; });
+		return rows.map(function(row) { return {value: row.value, label: row.label, revision: revision}; });
 	}
 
 	function combinePairs(values) {
@@ -399,6 +398,8 @@ Form
 			optionKey: "keyValue"
 			optionKeyLabel: "keyLabel"
 			id: modFirstLayer
+			// Bind the factor titles before reconciling the saved factor tabs.
+			depends: [factors]
 			addItemManually: false
 			info: qsTr("For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or average thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept are unticked by default.")
 			rowComponent: TabView
@@ -420,7 +421,11 @@ Form
 					addItemManually: false
 					optionKey: "keyValue"
 					optionKeyLabel: "keyLabel"
-					values: getValuesModOptions(rowValue, factorCount, hasScaleIndicators)
+					property int bindingRevision: 0
+					// JASP binds saved tabs verbatim. Refresh the factor source after each bind to remove
+					// obsolete tabs and label valid ones while keeping the options for matching keys.
+					onInitializedChanged: if (initialized && moderationTypeValue === "factors") bindingRevision++;
+					values: getValuesModOptions(moderationTypeValue, factorCount, hasScaleIndicators, bindingRevision)
 					rowComponent: ComponentsList
 					{
 						id: modFourthLayer
@@ -434,14 +439,14 @@ Form
 						// rows). Factor rows come from the factor titles through `values`, which is re-evaluated when a factor is
 						// added or removed; a `source: {values: ...}` object was read only when the tab was created, so a factor added
 						// later had no variance and mean rows and the models were refused. The rows are rebuilt once after loading
-						// (factorRows), so that files saved with such missing rows get them back.
+						// (sourceRows), so that files saved with such missing rows get them back.
 						source: modThirdLayer.moderationTypeValue == "indicators" ?
 							[{name: factors.name, use: rowValue == "residualVariances" ? "type=scale" : ""}] : []
 						values: modThirdLayer.moderationTypeValue == "indicators" ? [] :
 							// `initialized` only once the factor titles exist: jaspSyntax 1.4.8 (JASP's CI) binds the options
 							// repeatedly before the titles arrive, and each re-evaluation then set an empty row list, which
 							// JASP took as a changed source and so dropped the rows the options had given.
-							factorRows(rowValue == "covariances" ? factorPairRow(factors.factorsTitles) : factors.factorsTitles,
+							sourceRows(rowValue === "covariances" ? factorPairRow(factors.factorsTitles) : factors.factorsTitles,
 									   factors.factorsTitles.length > 0 && modFourthLayer.initialized)
 						rowComponent: RowLayout
 						{
@@ -793,7 +798,7 @@ Form
 			name: "plotModelList"
 			id: plotFirstLayer
 			// The plot rows bind saved selections as they are created, so their sources must be ready first.
-			depends: [moderators, interactions]
+			depends: [factors, moderators, interactions]
 			optionKey: "keyValue"
 			optionKeyLabel: "keyLabel"
 			addItemManually: false
@@ -815,19 +820,31 @@ Form
 					optionKeyLabel: "keyLabel"
 					name: "plotParameterList"
 					addItemManually: false
-
-					values: getValuesModOptions(rowValue, factorCount, hasScaleIndicators)
+					property int bindingRevision: 0
+					onInitializedChanged: if (initialized && plotTypeValue === "factors") bindingRevision++;
+					values: getValuesModOptions(plotTypeValue, factorCount, hasScaleIndicators, bindingRevision)
 
 					rowComponent: ComponentsList
 					{
+						id: plotItemList
 						name: "plotItemList"
+						readonly property bool isCorrelation: rowValue === "covariances"
+						property var factorPair: isCorrelation ? factorPairRow(factors.factorsTitles) : []
+						property var correlationBinding: ({revision: 0, useTitles: true})
 						addItemManually: false
 						headerLabels: [qsTr("Moderator 1"), qsTr("Moderator 2"), qsTr("Display plot")]
-						rSource: "plotOptionsForQml." + plotSecondLayer.plotInvValue + "." + plotThirdLayer.plotTypeValue + "." + rowValue
+						rSource: isCorrelation ? "" :
+							"plotOptionsForQml." + plotSecondLayer.plotInvValue + "." + plotThirdLayer.plotTypeValue + "." + rowValue
+						// Plot rows normally use titles. R also accepts factor names, so keep that key if it was saved.
+						onInitializedChanged: if (initialized && isCorrelation && factorPair.length === 1)
+							correlationBinding = {revision: correlationBinding.revision + 1,
+								useTitles: columnsNames.indexOf(factorPair[0].value) === -1};
+						values: isCorrelation ? sourceRows(correlationBinding.useTitles ?
+							factorPairRow(factors.factorsTitles, true) : factorPair, correlationBinding.revision) : []
 
 						rowComponent: RowLayout
 						{
-							Text { text: rowValue ; Layout.preferredWidth: 150*jaspTheme.uiScale }
+							Text { text: plotItemList.isCorrelation ? rowLabel : rowValue ; Layout.preferredWidth: 150*jaspTheme.uiScale }
 							DropDown
 							{
 								name: "plotModerator1"
