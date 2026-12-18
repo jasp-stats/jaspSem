@@ -434,8 +434,8 @@
 
 #' General footnotes of the fit table
 #'
-#' Exact likelihood integration for continuous-only fits, exclusions, moderator coding (only the moderator classes
-#' present), the scalar = strict note for categorical-only models, and the meaning of the difference column with the
+#' Exact likelihood integration for continuous-only fits, exclusions, binary and nominal moderator coding,
+#' the scalar = strict note for categorical-only models, and the meaning of the difference column with the
 #' test of the SE choice `seChoice` (the rows that use the 2010 version or have no test say so in their own notes).
 #' @noRd
 .mnlfaFitTableNotes <- function(spec, prepared, hasFit, anyComparison, seChoice) {
@@ -451,7 +451,7 @@
       "%1$d cases were excluded: %2$d with a missing moderator value and %3$d without any observed indicator."),
       excluded, prepared[["nExcludedModerator"]], prepared[["nExcludedResponse"]]))
 
-  coding <- .mnlfaModeratorCodingNote(spec, prepared)
+  coding <- .mnlfaModeratorCodingNote(spec, prepared, includeContinuous = FALSE)
   if (nzchar(coding))
     notes <- c(notes, coding)
 
@@ -474,11 +474,11 @@
 .mnlfaFormatValue <- function(x) format(signif(x, 6), trim = TRUE)
 
 # How the moderators enter the model, for the classes present.
-.mnlfaModeratorCodingNote <- function(spec, prepared) {
+.mnlfaModeratorCodingNote <- function(spec, prepared, includeContinuous = TRUE) {
   info    <- prepared[["moderatorInfo"]]
   classes <- vapply(info, function(x) x[["class"]], "")
   parts   <- character(0)
-  if (any(classes == "continuous"))
+  if (includeContinuous && any(classes == "continuous"))
     parts <- c(parts, gettext("Continuous moderators were standardized on the analysed sample; their effects are per standard deviation."))
   if (any(classes == "binary")) {
     codes <- vapply(info[classes == "binary"], function(x)
@@ -490,7 +490,7 @@
   nominal <- info[classes == "nominal"]
   twoLevels <- vapply(nominal, function(x) length(x[["levels"]]) == 2L, TRUE)
   for (x in nominal[twoLevels]) {
-    parts <- c(parts, gettextf("Effects for %1$s compare %2$s with %3$s (reference).",
+    parts <- c(parts, gettextf("Estimates involving %1$s compare the group with %1$s = %2$s to the reference group (%1$s = %3$s).",
                                spec[["decoded"]][[x[["variable"]]]], x[["levels"]][2], x[["levels"]][1]))
   }
   if (any(!twoLevels)) {
