@@ -516,17 +516,28 @@ test_that("Fit per group: Age split at its median and detrended within groups; l
 })
 
 test_that("Fit per group with ordinal items: WLSMV with the regression on Age in the model, RMSEA and CFI empty", {
-  options <- mnlfaOptions(factors        = list(mnlfaFactor(1, paste0("o", 1:5), type = "ordinal")),
+  items <- paste0("o", 1:5)
+  data <- ordinalData()
+  options <- mnlfaOptions(factors        = list(mnlfaFactor(1, items, type = "ordinal")),
                           moderators     = list(mnlfaModerator("Age")),
                           moderatorTypes = "scale",
                           models         = character(0),
                           checkModelFitPerGroup = TRUE)
-  results <- runMnlfa(ordinalData(), options)
+  results <- runMnlfa(data, options)
   table   <- results[["results"]][["groupContainer"]][["collection"]][["groupContainer_checkModelFitPerGroupTable"]]
+
+  # SRMR differs between lavaan versions for ordinal fits with covariates.
+  groupData <- split(data, data$Age > stats::median(data$Age))
+  referenceModel <- "Factor1 =~ o1 + o2 + o3 + o4 + o5\no1 + o2 + o3 + o4 + o5 ~ Age"
+  referenceSrmr <- vapply(groupData, function(group) {
+    fit <- lavaan::cfa(referenceModel, data = group, ordered = items, estimator = "WLSMV")
+    lavaan::fitMeasures(fit, "srmr")[["srmr"]]
+  }, numeric(1L))
+
   jaspTools::expect_equal_tables(table[["data"]],
     list(2, 2, 201, "", 3.87866153046427, 5, "Age_nominal_1", 0.567014798566186,
-         "", 0.00592771796009747, 2, 2, 199, "", 1.57970033479403, 5,
-         "Age_nominal_2", 0.903693210819401, "", 0.00314814898554184))
+         "", referenceSrmr[[1]], 2, 2, 199, "", 1.57970033479403, 5,
+         "Age_nominal_2", 0.903693210819401, "", referenceSrmr[[2]]))
   notes <- vapply(table[["footnotes"]], `[[`, "", "text")
   expect_true("RMSEA and CFI are not available for ordinal indicators with moderators in the model, and uncorrected ones overstate fit." %in% notes)
   # the note marks the empty RMSEA and CFI cells of every group
