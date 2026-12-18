@@ -13,14 +13,15 @@ ModeratedNonLinearFactorAnalysis(
   errorCalculationMethod = "robustHuberWhite",
   factorScoreColumnPrefix = "FS_",
   factorScoreMethod = "eap",
-  factorScoreModel = "",
+  factorScoreModel = "invarianceTestConfigural",
   factorScoreSavedToData = FALSE,
   factorScoreStandardErrorColumnPostfix = "_SE",
   factorScoreStandardErrorSavedToData = FALSE,
   factors = list(list(indicators = list(), name = "Factor1", title = "Factor 1")),
-  includeIndividualModerationsList = list(),
+  includeIndividualModerationsList = list(list(keyLabel = "Configural", keyValue =
+    "invarianceTestConfigural")),
   indicatorPreprocessing = "none",
-  invarianceTestConfigural = FALSE,
+  invarianceTestConfigural = TRUE,
   invarianceTestCustom = FALSE,
   invarianceTestMetric = FALSE,
   invarianceTestScalar = FALSE,
@@ -36,7 +37,8 @@ ModeratedNonLinearFactorAnalysis(
   parameterEstimatesLoadings = FALSE,
   parameterEstimatesResidualVariances = FALSE,
   plotHeight = 320,
-  plotModelList = list(),
+  plotModelList = list(list(keyLabel = "Configural", keyValue =
+    "invarianceTestConfigural")),
   plotWidth = 480,
   residualCorrelationIndicator1 = list(types = "unknown", value = ""),
   residualCorrelationIndicator2 = list(types = "unknown", value = ""),
@@ -95,7 +97,7 @@ Defaults to \code{FALSE}.}
 }}
 
 \item{invarianceTestConfigural, }{Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.
-Defaults to \code{FALSE}.}
+Defaults to \code{TRUE}.}
 
 \item{invarianceTestCustom, }{The Custom preset starts with no moderation. In Moderation Options, open the Custom tab under Include Individual Moderations. Choose Indicators or Factors, then tick the moderator names for each parameter you want to moderate.
 Defaults to \code{FALSE}.}
