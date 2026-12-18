@@ -42,16 +42,12 @@
 
 #' The empty fit table
 #'
-#' Shown from the start, as other JASP analyses show their main table: before indicators and moderators are assigned
-#' (as the legacy OpenMx version of this table was), with Sync off, and while the models are fitted. It has
-#' the columns and one row per selected model. A table created in a run that fits or uses cached fits is replaced by the
-#' filled table at the end of that run (`.mnlfaMofiaFitTable`). With `waitForSync` (Sync off and no valid output of an
-#' earlier synchronized run) it also depends on the Sync box, so that checking the box rebuilds and fills it.
-#' Returns TRUE when the table was created in this run, FALSE when the table of an earlier run is kept.
+#' Shown when the analysis cannot yet fit any model. It has one row per selected model.
+#' With `waitForSync` it also depends on the Sync box, so that checking the box rebuilds and fills it.
 #' @noRd
 .mnlfaEmptyFitTable <- function(jaspResults, options, waitForSync = FALSE) {
   if (!is.null(jaspResults[["mofiaFitTable"]]))
-    return(FALSE)
+    return()
   modelKeys <- .mnlfaModelKeys[vapply(.mnlfaModelKeys, function(key) options[[key]], logical(1))]
   showComparisons <- length(modelKeys) > 1L
   table <- createJaspTable(gettext("Global Invariance Fit"))
@@ -61,7 +57,7 @@
   for (key in modelKeys)
     table$addRows(.mnlfaEmptyFitRow(.mnlfaModelLabel(key), showComparisons), rowNames = key)
   jaspResults[["mofiaFitTable"]] <- table
-  return(TRUE)
+  return()
 }
 
 #' The fit table
@@ -70,15 +66,14 @@
 #' every fitted model; information criteria only for converged and not-converged fits; refused models show their
 #' refusal messages and every model its identification warnings as footnotes of its row. Comparisons: see
 #' `.mnlfaComparisonPartners()` and `.mnlfaSelectTest()`. The table is rebuilt from the cached fits when the SE choice
-#' or a display option changes; it never fits. It replaces the empty table that `.mnlfaEmptyFitTable()` created earlier
-#' in the same run; the caller builds it only then.
+#' or a display option changes; it never fits. While any models are pending, it displays available fits,
+#' marks the first pending model as in progress, and leaves comparisons blank until all fits are available.
 #' @noRd
-.mnlfaMofiaFitTable <- function(jaspResults, spec, prepared, models, fits, options) {
+.mnlfaMofiaFitTable <- function(jaspResults, spec, prepared, models, fits, options, pending = character(0)) {
   showComparisons <- length(models) > 1L
   table <- createJaspTable(gettext("Global Invariance Fit"))
   table$dependOn(.mnlfaFitTableDeps())
   table$position <- 101
-  jaspResults[["mofiaFitTable"]] <- table
   .mnlfaFitTableColumns(table, showComparisons)
 
   seChoice <- options[["errorCalculationMethod"]]
@@ -91,6 +86,8 @@
     note  <- character(0)
     if (length(models[[key]][["errors"]]) > 0) {
       note <- models[[key]][["errors"]]
+    } else if (key %in% pending) {
+      note <- if (key == pending[1L]) gettext("Fit in progress.") else gettext("Waiting to fit.")
     } else if (is.null(fits[[key]])) {
       note <- gettext("Not fitted: check 'Start/Sync Analysis' to fit this model.")
     } else {
@@ -112,8 +109,8 @@
     notes[[key]] <- c(note, models[[key]][["warnings"]])
   }
 
-  # Comparisons: converged fits only.
-  converged  <- names(outcomes)[vapply(outcomes, identical, TRUE, "converged")]
+  # A pending fit can change the choice of comparison partner.
+  converged  <- if (length(pending) == 0) names(outcomes)[vapply(outcomes, identical, TRUE, "converged")]
   candidates <- lapply(stats::setNames(converged, converged), function(key) {
     fit <- fits[[key]][["fit"]]
     list(npar = fit[["npar"]], names = names(fit[["coefficients"]]))
@@ -157,6 +154,7 @@
   for (note in .mnlfaFitTableNotes(spec, prepared, hasFit = length(outcomes) > 0L,
                                    anyComparison = any(!is.na(partners)), seChoice))
     table$addFootnote(note)
+  jaspResults[["mofiaFitTable"]] <- table
   return()
 }
 

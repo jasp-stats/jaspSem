@@ -52,13 +52,12 @@
   if (!is.null(jaspResults[["mofiaEstimatesContainer"]]))
     jaspResults[["mofiaEstimatesContainer"]] <- NULL
 
-  # The fit table is shown from the start, empty until it is filled at the end of this run. With Sync off and no valid
-  # output of an earlier synchronized run, nothing is shown from the cached states, so it stays empty until Sync is on.
-  notReady     <- list(ready = FALSE)
-  waitForSync  <- !fitModels && is.null(jaspResults[["mofiaContainer"]])
-  fillFitTable <- .mnlfaEmptyFitTable(jaspResults, options, waitForSync)
-  if (waitForSync)
+  notReady    <- list(ready = FALSE)
+  waitForSync <- !fitModels && is.null(jaspResults[["mofiaContainer"]])
+  if (waitForSync) {
+    .mnlfaEmptyFitTable(jaspResults, options, waitForSync = TRUE)
     return(notReady)
+  }
 
   container <- jaspResults[["mofiaContainer"]]
   if (is.null(container)) {
@@ -75,6 +74,7 @@
   prepared <- if (length(spec[["errors"]]) == 0) .mnlfaMofiaPreparedState(jaspResults, spec, dataset)
   errors   <- c(spec[["errors"]], prepared[["errors"]])
   if (length(errors) > 0) {
+    .mnlfaEmptyFitTable(jaspResults, options)
     if (is.null(container[["specificationError"]])) {
       errorHtml <- createJaspHtml(text = paste(.mnlfaHtmlEscape(errors), collapse = "<br>"),
                                   title = gettext("The model specification cannot be used"))
@@ -98,6 +98,7 @@
   }
 
   if (length(spec[["models"]]) == 0) {
+    .mnlfaEmptyFitTable(jaspResults, options)
     if (is.null(container[["noModels"]]))
       container[["noModels"]] <- createJaspHtml(text = gettext("Select at least one invariance model."))
     return(notReady)
@@ -105,17 +106,30 @@
 
   models <- lapply(stats::setNames(names(spec[["models"]]), names(spec[["models"]])),
                    function(key) .mnlfaMofiaModelState(jaspResults, spec, prepared, key))
-  fits   <- .mnlfaMofiaFitStates(jaspResults, spec, models, fitModels)
   # the original values of the two-valued moderators (they enter the model coded 0/1), for the labels of groups
   binary <- lapply(Filter(function(info) identical(info[["class"]], "binary"), prepared[["moderatorInfo"]]),
                    `[[`, "binaryValues")
-  for (key in names(fits))
-    if (!is.null(fits[[key]][["fit"]]))
-      attr(fits[[key]][["fit"]], "jaspBinaryValues") <- binary
+  cached  <- .mnlfaMofiaCachedFits(jaspResults, spec, models, binary)
+  fits    <- cached[["fits"]]
+  pending <- if (fitModels) cached[["toFit"]] else character(0)
+  nPending <- length(pending)
+  if (nPending > 0L) {
+    label <- if (nPending == 1L) gettextf("Fitting the %1$s model", .mnlfaModelLabel(pending[1L]))
+             else gettext("Fitting invariance models")
+    # Starting the progress bar also sends the initial fit table to Desktop.
+    .mnlfaMofiaFitTable(jaspResults, spec, prepared, models, fits, options, pending)
+    jaspBase::startProgressbar(nPending, label = label)
+    for (i in seq_along(pending)) {
+      key <- pending[i]
+      fits[[key]] <- .mnlfaMofiaFitState(jaspResults, spec, models[[key]], key, binary)
+      .mnlfaMofiaFitTable(jaspResults, spec, prepared, models, fits, options, pending[-seq_len(i)])
+      jaspBase::progressbarTick()
+    }
+  }
 
   for (k in seq_along(models))
     .mnlfaMofiaModelMessages(container, models[[k]], fits[[names(models)[k]]], names(models)[k], k, options)
-  if (fillFitTable)
+  if (is.null(jaspResults[["mofiaFitTable"]]))
     .mnlfaMofiaFitTable(jaspResults, spec, prepared, models, fits, options)
   .mnlfaRescorTable(jaspResults, spec, models, fits)
   .mnlfaMofiaParameterTables(jaspResults, spec, prepared, models, fits, options)
@@ -198,39 +212,39 @@
   return(result)
 }
 
-#' The fit state of every accepted model
+#' Reusable fits and the keys of accepted models that still need to be fitted
 #'
-#' One mofia() call per accepted model whose cached fit is missing or stale; refused models are never
-#' fitted. A fit state depends on the base options, the model's switch and the link, plus its own
-#' settings through `signature`; never on the SE choice, alpha or display options. Nothing is fitted
-#' with Sync off.
+#' A fit state's dependencies handle shared changes. Its signature handles changes to its own
+#' moderation settings without invalidating sibling fits.
 #' @noRd
-.mnlfaMofiaFitStates <- function(jaspResults, spec, models, fitModels) {
+.mnlfaMofiaCachedFits <- function(jaspResults, spec, models, binary) {
   fits  <- stats::setNames(vector("list", length(models)), names(models))
   toFit <- character(0)
   for (key in names(models)) {
     if (length(models[[key]][["errors"]]) > 0 || is.null(models[[key]][["mofiaModel"]]))
       next
     cached <- jaspResults[[paste0("mofiaFitState_", key)]]
-    if (!is.null(cached) && identical(cached$object[["signature"]], .mnlfaFitSignature(spec, key)))
-      fits[[key]] <- cached$object
-    else
+    result <- cached$object
+    if (!is.null(result) && identical(result[["signature"]], .mnlfaFitSignature(spec, key))) {
+      if (!is.null(result[["fit"]]))
+        attr(result[["fit"]], "jaspBinaryValues") <- binary
+      fits[[key]] <- result
+    } else {
       toFit <- c(toFit, key)
+    }
   }
-  if (length(toFit) == 0 || !fitModels)
-    return(fits)
+  return(list(fits = fits, toFit = toFit))
+}
 
-  jaspBase::startProgressbar(length(toFit), label = gettext("Fitting the MNLFA models"))
-  for (key in toFit) {
-    result <- .mnlfaFitModel(models[[key]][["mofiaModel"]], spec[["link"]])
-    result[["signature"]] <- .mnlfaFitSignature(spec, key)
-    state <- createJaspState(result)
-    state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, .mnlfaSpacingDeps, key, "categoricalIndicatorLink"))
-    jaspResults[[paste0("mofiaFitState_", key)]] <- state
-    fits[[key]] <- result
-    jaspBase::progressbarTick()
-  }
-  return(fits)
+.mnlfaMofiaFitState <- function(jaspResults, spec, model, key, binary) {
+  result <- .mnlfaFitModel(model[["mofiaModel"]], spec[["link"]])
+  result[["signature"]] <- .mnlfaFitSignature(spec, key)
+  if (!is.null(result[["fit"]]))
+    attr(result[["fit"]], "jaspBinaryValues") <- binary
+  state <- createJaspState(result)
+  state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, .mnlfaSpacingDeps, key, "categoricalIndicatorLink"))
+  jaspResults[[paste0("mofiaFitState_", key)]] <- state
+  return(result)
 }
 
 .mnlfaFitSignature <- function(spec, key) list(model = spec[["models"]][[key]], link = spec[["link"]],
