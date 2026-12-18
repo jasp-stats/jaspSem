@@ -3,6 +3,60 @@ import JASP.Module
 
 Upgrades
 {
+	// MNLFA: the earlier version (OpenMx) had no standard-error choice and reported standard errors from the inverse
+	// observed information. Its analyses open with that type ("standard") instead of the new default (Huber-White
+	// sandwich), so that a reopened analysis shows standard errors, intervals, p-values and tests of the kind it showed
+	// before. An analysis that already has the choice keeps it.
+	Upgrade
+	{
+		functionName:		"ModeratedNonLinearFactorAnalysis"
+		fromVersion:		"0.97.1"
+		toVersion:			"0.98.0"
+
+		ChangeSetValue
+		{
+			name:		"errorCalculationMethod"
+			condition:	function(options) { return options["errorCalculationMethod"] === undefined; }
+			jsonValue:	"standard"
+		}
+
+		ChangeJS
+		{
+			name:		"includeIndividualModerationsList"
+			condition:	function(options)
+			{
+				return Array.isArray(options["factors"]) && options["factors"].length === 2 &&
+					Array.isArray(options["includeIndividualModerationsList"]);
+			}
+			jsFunction:	function(options)
+			{
+				// Correlation rows used the editable titles as their key. Store the stable factor names.
+				const factors = options["factors"];
+				const titleKey = factors.map(factor => factor.title).join(":");
+				const nameKey = factors.map(factor => factor.name).join(":");
+				const models = options["includeIndividualModerationsList"];
+				const scalar = value => Array.isArray(value) && value.length === 1 ? value[0] : value;
+
+				for (const model of models)
+					for (const type of (model.moderationTypeList || []))
+					{
+						if (scalar(type.keyValue) !== "factors")
+							continue;
+						for (const parameter of (type.moderationParameterList || []))
+						{
+							if (scalar(parameter.keyValue) !== "covariances")
+								continue;
+							for (const row of (parameter.moderationItemList || []))
+								if (scalar(row.value) === titleKey)
+									row.value = Array.isArray(row.value) ? [nameKey] : nameKey;
+						}
+					}
+
+				return models;
+			}
+		}
+	}
+
 	Upgrade
 	{
 		functionName: 		"SEMSimple"
