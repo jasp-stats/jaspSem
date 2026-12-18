@@ -52,7 +52,7 @@
 #' `outcome` is one of "error", "converged", "notConverged", "saddle", "singular", "failed" (factor correlation
 #' matrix not positive definite) or "unknown". `estimates`: estimates and -2LL can be shown; `inference`: standard
 #' errors, intervals, p-values and tests can be shown. `footnotes` are always shown: the status, the correlation-matrix
-#' check, the notes on separation and Heywood cases, the quadrature footnote and MoFIA's quadrature warnings.
+#' check, the notes on separation and Heywood cases, and model-specific quadrature notes and warnings.
 #' `statusFootnotes` are only the status and the correlation-matrix notes, i.e. why inference is withheld (the
 #' parameter tables carry these). A singular fit is explained by a Heywood case (MoFIA's `fit$heywood`), else by
 #' separation (`fit$separation`), else as not identified; a moderator far from 0 is named. `decoded`: display names.
@@ -367,22 +367,22 @@
   return(min(eigen(R, symmetric = TRUE, only.values = TRUE)[["values"]]) > 1e-8)
 }
 
-#' The quadrature footnote
+#' The model-specific quadrature footnote for ordinal and mixed fits
 #'
 #' Refits = position of the fitted node count in the recorded sequence minus one; 0 when no check was
-#' recorded. Models with only continuous indicators use an exact rule.
+#' recorded. The fit table reports exact integration for continuous-only fits in a general note.
 #' @noRd
 .mnlfaQuadratureFootnote <- function(fit) {
   if (all(fit[["model"]][["cont"]]))
-    return(gettext("Quadrature: exact (continuous indicators)."))
+    return(character(0))
   quadrature <- fit[["quadrature"]]
   refits <- if (is.null(quadrature) || NROW(quadrature) == 0) 0L else match(fit[["nq"]], quadrature[["nq"]]) - 1L
   if (is.na(refits))
-    return(gettextf("Quadrature: %d nodes per factor; the number of refits after the accuracy check could not be determined.",
+    return(gettextf("The model log-likelihood was approximated using %d quadrature points per factor. The number of refits after the accuracy check could not be determined.",
                     as.integer(fit[["nq"]])))
   return(sprintf(ngettext(as.integer(refits),
-                          "Quadrature: %1$d nodes per factor; %2$d refit after the accuracy check.",
-                          "Quadrature: %1$d nodes per factor; %2$d refits after the accuracy check."),
+                          "The model log-likelihood was approximated using %1$d quadrature points per factor. The model was refitted %2$d time after the accuracy check.",
+                          "The model log-likelihood was approximated using %1$d quadrature points per factor. The model was refitted %2$d times after the accuracy check."),
                  as.integer(fit[["nq"]]), as.integer(refits)))
 }
 
@@ -399,7 +399,15 @@
   last   <- if (NROW(checks) > 0) checks[NROW(checks), , drop = FALSE]
   if (is.null(last) || !isTRUE(is.finite(last[["abs_change"]])))
     return(gettext("The quadrature check failed at its limit, so the estimates may miss the maximum; standard errors and tests are not shown. Very discriminating indicators can cause this."))
-  return(gettextf("The quadrature check failed at its limit: with %1$d instead of %2$d nodes per factor, the log-likelihood changes by %3$s summed over the cases in absolute value (allowed: 0.005). The estimates may therefore miss the maximum, so standard errors and tests are not shown. Very discriminating indicators can cause this.",
+  # MoFIA checks the total log-likelihood with an intermediate rule when the finer rule passes.
+  if (last[["abs_change"]] <= 0.005 && isTRUE(is.finite(last[["nq_mid"]]))) {
+    if (!isTRUE(is.finite(last[["change_mid"]])))
+      return(gettextf("The quadrature check failed at its limit. The log-likelihood could not be evaluated with the intermediate rule of %d quadrature points per factor. The estimates may therefore miss the maximum, so standard errors and tests are not shown. Very discriminating indicators can cause this.",
+                      as.integer(last[["nq_mid"]])))
+    return(gettextf("The quadrature check failed at its limit. Using %1$d instead of %2$d quadrature points per factor changed the total log-likelihood by %3$s in absolute value (allowed maximum 0.005). The estimates may therefore miss the maximum, so standard errors and tests are not shown. Very discriminating indicators can cause this.",
+                    as.integer(last[["nq_mid"]]), as.integer(last[["nq"]]), format(signif(abs(last[["change_mid"]]), 2))))
+  }
+  return(gettextf("The quadrature check failed at its limit. Using %1$d instead of %2$d quadrature points per factor changed the log-likelihood by %3$s, summed over cases in absolute value (allowed maximum 0.005). The estimates may therefore miss the maximum, so standard errors and tests are not shown. Very discriminating indicators can cause this.",
                   as.integer(last[["nq_finer"]]), as.integer(last[["nq"]]), format(signif(last[["abs_change"]], 2))))
 }
 

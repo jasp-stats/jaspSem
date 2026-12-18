@@ -19,7 +19,7 @@
 # compared pairs and the test selection are pure functions on fit objects; tests call them via jaspSem:::.
 
 # The columns of the fit table, in order.
-.mnlfaFitTableColumns <- function(table) {
+.mnlfaFitTableColumns <- function(table, showComparisons) {
   table$addColumnInfo(name = "model",         title = gettext("Model"),          type = "string")
   table$addColumnInfo(name = "npar",          title = gettext("n(par)"),         type = "integer")
   table$addColumnInfo(name = "minus2LL",      title = "\u22122LL",               type = "number")
@@ -27,6 +27,8 @@
   table$addColumnInfo(name = "saaic",         title = gettext("SAAIC"),          type = "number")
   table$addColumnInfo(name = "bic",           title = gettext("BIC"),            type = "number")
   table$addColumnInfo(name = "sabic",         title = gettext("SABIC"),          type = "number")
+  if (!showComparisons)
+    return()
   table$addColumnInfo(name = "comparedWith",  title = gettext("Compared with"),  type = "string")
   table$addColumnInfo(name = "deltaMinus2LL", title = "\u0394(\u22122LL)",       type = "number")
   table$addColumnInfo(name = "deltaDf",       title = "\u0394df",                type = "integer")
@@ -50,12 +52,14 @@
 .mnlfaEmptyFitTable <- function(jaspResults, options, waitForSync = FALSE) {
   if (!is.null(jaspResults[["mofiaFitTable"]]))
     return(FALSE)
+  modelKeys <- .mnlfaModelKeys[vapply(.mnlfaModelKeys, function(key) options[[key]], logical(1))]
+  showComparisons <- length(modelKeys) > 1L
   table <- createJaspTable(gettext("Global Invariance Fit"))
   table$dependOn(c(.mnlfaFitTableDeps(), if (waitForSync) "syncAnalysisBox"))
   table$position <- 101
-  .mnlfaFitTableColumns(table)
-  for (key in .mnlfaModelKeys[vapply(.mnlfaModelKeys, function(key) options[[key]], logical(1))])
-    table$addRows(.mnlfaEmptyFitRow(.mnlfaModelLabel(key)), rowNames = key)
+  .mnlfaFitTableColumns(table, showComparisons)
+  for (key in modelKeys)
+    table$addRows(.mnlfaEmptyFitRow(.mnlfaModelLabel(key), showComparisons), rowNames = key)
   jaspResults[["mofiaFitTable"]] <- table
   return(TRUE)
 }
@@ -70,11 +74,12 @@
 #' in the same run; the caller builds it only then.
 #' @noRd
 .mnlfaMofiaFitTable <- function(jaspResults, spec, prepared, models, fits, options) {
+  showComparisons <- length(models) > 1L
   table <- createJaspTable(gettext("Global Invariance Fit"))
   table$dependOn(.mnlfaFitTableDeps())
   table$position <- 101
   jaspResults[["mofiaFitTable"]] <- table
-  .mnlfaFitTableColumns(table)
+  .mnlfaFitTableColumns(table, showComparisons)
 
   seChoice <- options[["errorCalculationMethod"]]
   rows     <- list()
@@ -82,7 +87,7 @@
   outcomes <- list()
   for (key in names(models)) {
     label <- .mnlfaModelLabel(key)
-    row   <- .mnlfaEmptyFitRow(label)
+    row   <- .mnlfaEmptyFitRow(label, showComparisons)
     note  <- character(0)
     if (length(models[[key]][["errors"]]) > 0) {
       note <- models[[key]][["errors"]]
@@ -149,15 +154,19 @@
       table$addFootnote(note, colNames = "comparedWith", rowNames = key)
   }
 
-  for (note in .mnlfaFitTableNotes(spec, prepared, anyComparison = any(!is.na(partners)), seChoice))
+  for (note in .mnlfaFitTableNotes(spec, prepared, hasFit = length(outcomes) > 0L,
+                                   anyComparison = any(!is.na(partners)), seChoice))
     table$addFootnote(note)
   return()
 }
 
-.mnlfaEmptyFitRow <- function(label) {
-  list(model = label, npar = NA_integer_, minus2LL = NA_real_, aic = NA_real_, saaic = NA_real_, bic = NA_real_,
-       sabic = NA_real_, comparedWith = "", deltaMinus2LL = NA_real_, deltaDf = NA_integer_, scalingFactor = NA_real_,
-       statistic = NA_real_, p = NA_real_)
+.mnlfaEmptyFitRow <- function(label, showComparisons) {
+  row <- list(model = label, npar = NA_integer_, minus2LL = NA_real_, aic = NA_real_, saaic = NA_real_,
+              bic = NA_real_, sabic = NA_real_)
+  if (showComparisons)
+    row <- c(row, list(comparedWith = "", deltaMinus2LL = NA_real_, deltaDf = NA_integer_, scalingFactor = NA_real_,
+                       statistic = NA_real_, p = NA_real_))
+  return(row)
 }
 
 #' Information criteria (formulas of the old `.mxSummaryFixed`)
@@ -376,20 +385,18 @@
   if (identical(bound, "both"))
     notes <- c(notes, gettext("In both models the residual correlation is at its bound (0), so the comparison corresponds to that of the models without it; whether the models end at the bound depends on the data, so the test is conditional on that event."))
   warnings   <- result[["warnings"]]
-  # Different numbers of quadrature nodes: each fit passed MoFIA's accuracy check (default accuracy 0.005 in the
-  # log-likelihood), so Delta(-2LL) is accurate to about 0.02: a note, not a problem. Other quadrature warnings keep
-  # their wording.
+  # The finer-rule check measures sensitivity at the fitted estimates, not error against the true integral.
   nodes      <- grepl("use different numbers of quadrature nodes", warnings, fixed = TRUE)
   quadrature <- grepl("quadrature", warnings, ignore.case = TRUE) & !nodes
   if (any(nodes))
-    notes <- c(notes, gettextf("%1$s and %2$s were integrated with different numbers of quadrature nodes, each chosen by the accuracy check (the log-likelihood changes by less than 0.005 with a finer rule); \u0394(\u22122LL) is therefore accurate to about 0.02.",
+    notes <- c(notes, gettextf("The log-likelihoods for %1$s and %2$s were approximated using different numbers of quadrature points. For each model, a finer rule changed the log-likelihood by at most 0.005 at the fitted estimates. Changes of this size can shift \u0394(\u22122LL) by up to 0.02.",
                                label, largerLabel))
   if (any(quadrature))
     notes <- c(notes, gettextf("Test of %1$s (fit0) against %2$s (fit1): MoFIA reported a quadrature problem: %3$s",
                                label, largerLabel, warnings[quadrature]))
   if (isTRUE(showWarnings) && any(!quadrature & !nodes))
     notes <- c(notes, gettextf("Test of %1$s (fit0) against %2$s (fit1): MoFIA warning: %3$s",
-                               label, largerLabel, warnings[!quadrature]))
+                               label, largerLabel, warnings[!quadrature & !nodes]))
   return(notes)
 }
 
@@ -429,12 +436,16 @@
 
 #' General footnotes of the fit table
 #'
-#' Exclusions, the moderator coding (only the sentences of the moderator classes present), the scalar = strict note
-#' for categorical-only models, and the meaning of the difference column with the test of the SE choice `seChoice`
-#' (the rows that use the 2010 version or have no test say so in their own notes).
+#' Exact likelihood integration for continuous-only fits, exclusions, moderator coding (only the moderator classes
+#' present), the scalar = strict note for categorical-only models, and the meaning of the difference column with the
+#' test of the SE choice `seChoice` (the rows that use the 2010 version or have no test say so in their own notes).
 #' @noRd
-.mnlfaFitTableNotes <- function(spec, prepared, anyComparison, seChoice) {
+.mnlfaFitTableNotes <- function(spec, prepared, hasFit, anyComparison, seChoice) {
   notes    <- character(0)
+  # With continuous indicators, the factor posterior is normal and MoFIA checks its adapted rule against the closed form.
+  if (hasFit && length(spec[["categorical"]]) == 0L)
+    notes <- gettext("With only continuous indicators, the model log-likelihood is calculated by integrating over the factors exactly, up to rounding.")
+
   excluded <- prepared[["nExcludedModerator"]] + prepared[["nExcludedResponse"]]
   if (length(excluded) == 1 && excluded > 0)
     notes <- c(notes, sprintf(ngettext(excluded,

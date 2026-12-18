@@ -172,9 +172,9 @@ test_that("Continuous items, Configural and Metric, default SEs: fit table, load
   results <- runMnlfa(data, options)
   expect_identical(results[["status"]], "complete")
   jaspTools::expect_equal_tables(fitTable(results),
-    list(2, 6482.1855371198, 7080.905219186, "", "", "", 6182.1855371198,
+    list(6482.1855371198, 7080.905219186, "", "", "", 6182.1855371198,
         "Configural", 150, "", 6664.11324796318, 6604.94527586046, "",
-        "", 2, 6441.39848656829, 6920.37423222124, "Configural",
+        "", 6441.39848656829, 6920.37423222124, "Configural",
         30, 19.2129494484834, 6201.39848656829, "Metric", 120, 0.936374783964641,
         6545.48450807366, 6539.60627756081, 1.00223526630851, 19.1700991716742))
   expect_mnlfa_parameter_table(parameterTable(results, "invarianceTestMetric", "loadings"),
@@ -233,9 +233,9 @@ test_that("Continuous items, the other two standard-error choices: same estimate
   standard <- runMnlfa(data, continuousOptions(models, parameterEstimatesLoadings = TRUE,
                                                errorCalculationMethod = "standard"))
   jaspTools::expect_equal_tables(fitTable(reduced),
-    list(2, 6482.1855371198, 7080.905219186, "", "", "", 6182.1855371198,
+    list(6482.1855371198, 7080.905219186, "", "", "", 6182.1855371198,
         "Configural", 150, "", 6664.11324796318, 6604.94527586046, "",
-        "", 2, 6441.39848656829, 6920.37423222124, "Configural",
+        "", 6441.39848656829, 6920.37423222124, "Configural",
         30, 19.2129494484834, 6201.39848656829, "Metric", 120, 0.932261390958454,
         6545.48450807366, 6539.60627756081, 0.99266232498308, 19.3549699277757))
   expect_mnlfa_parameter_table(parameterTable(reduced, "invarianceTestMetric", "loadings"),
@@ -257,9 +257,9 @@ test_that("Continuous items, the other two standard-error choices: same estimate
         "Factor 2", "y8", 0.575619366594657, 5.60090620099372e-47, 0.0462918961309292,
         0.757080264980038, 14.3945241279961))
   jaspTools::expect_equal_tables(fitTable(standard),
-    list(2, 6482.1855371198, 7080.905219186, "", "", "", 6182.1855371198,
+    list(6482.1855371198, 7080.905219186, "", "", "", 6182.1855371198,
         "Configural", 150, "", 6664.11324796318, 6604.94527586046, "",
-        "", 2, 6441.39848656829, 6920.37423222124, "Configural",
+        "", 6441.39848656829, 6920.37423222124, "Configural",
         30, 19.2129494484834, 6201.39848656829, "Metric", 120, 0.935436699670949,
         6545.48450807366, 6539.60627756081, "", 19.2129494484834))
   expect_mnlfa_parameter_table(parameterTable(standard, "invarianceTestMetric", "loadings"),
@@ -356,8 +356,8 @@ test_that("Nominal moderator and missing moderator values: cases excluded with a
                           parameterEstimatesFactorMeans = TRUE)
   results <- runMnlfa(data, options)
   jaspTools::expect_equal_tables(fitTable(results),
-    list(2, 6351.60508420933, 6606.57700617331, "", "", "", 6223.60508420933,
-        "Scalar", 64, "", 6376.66532517319, 6403.50316974801, "", ""))
+    list(6351.60508420933, 6606.57700617331, 6223.60508420933,
+        "Scalar", 64, 6376.66532517319, 6403.50316974801))
   jaspTools::expect_equal_tables(parameterTable(results, "invarianceTestScalar", "factorMeans"),
     list("Baseline", 0, "Factor 1", "", "", "", "", "", "Age", 0.101873902825831,
         "Factor 1", -0.00292031570678503, 0.0567351897381743, 0.0534674205032439,
@@ -389,8 +389,8 @@ test_that("Custom model: the ticked boxes are fitted; a model that is not identi
   fitted <- runMnlfa(data, custom(customModel(items, loadings = "y2", intercepts = "y3", means = TRUE,
                                               variances = TRUE)))
   jaspTools::expect_equal_tables(fitTable(fitted),
-    list(1, 3241.21488059776, 3305.07831335149, "", "", "", 3209.21488059776,
-        "Custom", 16, "", 3242.63524613301, 3254.3092527301, "", ""))
+    list(3241.21488059776, 3305.07831335149, 3209.21488059776,
+        "Custom", 16, 3242.63524613301, 3254.3092527301))
   jaspTools::expect_equal_tables(parameterTable(fitted, "invarianceTestCustom", "loadings"),
     list("Baseline", 0.812634741136868, "Factor 1", "y1", 0.738589862902537,
         1.2443132851639e-102, 0.0377786932915032, 0.886679619371199,
@@ -407,7 +407,7 @@ test_that("Custom model: the ticked boxes are fitted; a model that is not identi
   refused <- runMnlfa(data, custom(customModel(items, loadings = character(0), intercepts = items, means = TRUE,
                                                variances = FALSE)))
   jaspTools::expect_equal_tables(fitTable(refused),
-    list(1, "", "", "", "", "", "", "Custom", "", "", "", "", "", ""))
+    list(1, "", "", "", "Custom", "", "", ""))
   reason <- paste("Model Custom is not identified: the mean of factor 'Factor 1' and the intercepts or thresholds",
                   "of all its indicators depend on the moderators (Age), and a shift of the mean is offset exactly by",
                   "shifts of the intercepts or thresholds. Keep at least one anchor indicator (leave its intercepts",
@@ -439,9 +439,9 @@ test_that("An analysis saved with jaspSem 0.97.1 (OpenMx) opens and is refitted 
   results  <- runMnlfa(dataset, options)
   expect_identical(results[["status"]], "complete")
   jaspTools::expect_equal_tables(fitTable(results),
-    list(1, 3308.66373021817, 3596.04917760995, "", "", "", 3164.66373021817,
+    list(3308.66373021817, 3596.04917760995, "", "", "", 3164.66373021817,
         "Configural", 72, "", 3340.810519209, 3367.58840481369, "",
-        "", 2, 1, 3287.3230038381, 3514.83648302325, "", "", "", 3173.3230038381,
+        "", 2, 3287.3230038381, 3514.83648302325, "", "", "", 3173.3230038381,
         "Metric", 57, "", 3306.65633717143, 3333.97170455955, "", ""))
   expect_mnlfa_parameter_table(parameterTable(results, "invarianceTestMetric", "loadings"),
     list("Baseline", 0.817627218680242, "Factor 1", "y1", 0.690817965810937,
