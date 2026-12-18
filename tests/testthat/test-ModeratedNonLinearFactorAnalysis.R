@@ -302,9 +302,9 @@ test_that("Ordinal items with the probit link: fit table, thresholds and a thres
   expect_equal(fit[[2]][["p"]], referenceP, tolerance = 5e-5)
   fit[[2]][["p"]] <- referenceP
   jaspTools::expect_equal_tables(fit,
-    list(2, 2746.38168616274, 2862.13415802887, "", "", "", 2688.38168616274,
+    list(1, 2746.38168616274, 2862.13415802887, "", "", "", 2688.38168616274,
         "Configural", 29, "", 2751.08438886544, 2770.1152356526, "",
-        "", 2, 2734.90980406183, 2818.7305595511, "Configural",
+        "", 1, 2734.90980406183, 2818.7305595511, "Configural",
         8, 4.5281178990881, 2692.90980406183, "Scalar", 21, referenceP,
         2737.35424850627, 2752.09616748552, 0.997048270968194, 4.54152324509928))
   expect_mnlfa_parameter_table(parameterTable(results, "invarianceTestScalar", "intercepts"),
@@ -429,7 +429,7 @@ test_that("Custom model: the ticked boxes are fitted; a model that is not identi
   refused <- runMnlfa(data, custom(customModel(items, loadings = character(0), intercepts = items, means = TRUE,
                                                variances = FALSE)))
   jaspTools::expect_equal_tables(fitTable(refused),
-    list(1, "", "", "", "Custom", "", "", ""))
+    list(0, "", "", "", "Custom", "", "", ""))
   reason <- paste("Model Custom is not identified: the mean of factor 'Factor 1' and the intercepts or thresholds",
                   "of all its indicators depend on the moderators (Age), and a shift of the mean is offset exactly by",
                   "shifts of the intercepts or thresholds. Keep at least one anchor indicator (leave its intercepts",
