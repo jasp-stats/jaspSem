@@ -19,13 +19,12 @@
 
 #' The exact argument list of mofia_model() for one enabled model
 #'
-#' All six moderation arguments are always explicit (MoFIA's defaults for mean_moderation and
-#' var_moderation are TRUE). Names are the internal (encoded) column names.
+#' MoFIA derives spacing moderation from each item's threshold moderation by default.
+#' Names are the internal (encoded) column names.
 #' @noRd
 .mnlfaModelArgs <- function(spec, prepared, model) {
   m      <- spec[["models"]][[model]]
   design <- .mnlfaPreparedDesign(prepared)
-  thresholdModeration <- .mnlfaItemModeration(m, "intercepts", design)
   args <- list(
     data                 = prepared[["data"]],
     items                = spec[["indicators"]],
@@ -34,7 +33,7 @@
     standardize          = TRUE,
     continuous           = spec[["continuous"]],
     loading_moderation   = .mnlfaItemModeration(m, "loadings", design),
-    threshold_moderation = thresholdModeration,
+    threshold_moderation = .mnlfaItemModeration(m, "intercepts", design),
     resvar_moderation    = .mnlfaItemModeration(m, "residualVariances", design),
     mean_moderation      = .mnlfaModerationList(m, "means", design),
     var_moderation       = .mnlfaModerationList(m, "variances", design),
@@ -44,29 +43,9 @@
     sparse               = 5,
     rescor               = spec[["rescor"]]
   )
-  if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant")) {
-    args[["threshold_spacing"]]  <- spec[["thresholdSpacing"]]
-    args[["spacing_moderation"]] <- .mnlfaSpacingModeration(spec, prepared, thresholdModeration)
-  }
+  if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant"))
+    args[["threshold_spacing"]] <- spec[["thresholdSpacing"]]
   return(args)
-}
-
-#' The spacing moderation of a model with Linear or Log-linear threshold spacing
-#'
-#' One setting for all ordinal indicators: every ordinal indicator with at least three observed categories, anchors
-#' included, gets gap effects for the moderator columns that any intercept or threshold of the model depends on (TRUE:
-#' all columns). FALSE if no intercept or threshold of the model is moderated (e.g. Scalar): then all thresholds are
-#' invariant. The intercept (thresholds) settings of an indicator then concern its average threshold (MoFIA centres
-#' the gap effects on it). `thresholdModeration` as returned by .mnlfaItemModeration(); binary indicators have no gaps.
-#' @noRd
-.mnlfaSpacingModeration <- function(spec, prepared, thresholdModeration) {
-  ordinal  <- setdiff(spec[["indicators"]], spec[["continuous"]])
-  eligible <- ordinal[vapply(ordinal, function(item) length(unique(stats::na.omit(prepared[["data"]][[item]]))) >= 3, TRUE)]
-  if (length(thresholdModeration) == 0 || length(eligible) == 0)
-    return(FALSE)
-  columns <- if (!is.list(thresholdModeration) || any(vapply(thresholdModeration, isTRUE, TRUE))) TRUE
-             else unique(unlist(thresholdModeration, use.names = FALSE))
-  return(stats::setNames(rep(list(columns), length(eligible)), eligible))
 }
 
 #' The moderated loadings, intercepts (thresholds), or residual variances as mofia_model() takes them

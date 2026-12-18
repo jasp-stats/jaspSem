@@ -552,7 +552,7 @@
 
   table$addFootnote(gettext("Each row is the factor-mean effect in the fitted model if the intercept or thresholds of that indicator are taken as invariant for this effect. The data cannot show for which indicator this holds: rows can differ by sampling error alone, and similar rows can share the same bias. Intervals are pointwise. The loading decisions are taken as given."))
   if (any(model[["par"]][["block"]] == "gap"))
-    table$addFootnote(gettext("With threshold spacing, the average threshold of an indicator is taken as invariant; the spacing of its thresholds can still depend on the moderators."))
+    table$addFootnote(gettext("For ordinal indicators, this calculation holds the average threshold constant and retains the fitted threshold gaps. Changing the anchor in Moderation Options can also change which gaps vary, so refitting may give different results."))
   for (d in names(built[["moderated"]]))
     table$addFootnote(gettextf("Not shown for factor '%1$s' because their loadings are moderated: %2$s. Refitting the model with another anchor for this factor can change the fit, the estimates, their signs and their intervals.",
                                factor(as.integer(d)), paste(item(built[["moderated"]][[d]]), collapse = ", ")))

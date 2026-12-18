@@ -344,6 +344,28 @@ test_that("Ordinal items with the probit link: fit table, thresholds and a thres
   expect_s3_class(results[["state"]][["figures"]][[plot[["data"]]]][["obj"]], "ggplot")
 })
 
+test_that("Threshold spacing follows the moderators selected for each indicator", {
+  data <- ordinalData()
+  data$Male <- mnlfaData("continuous.csv")$Male
+  key <- "invarianceTestMetric"
+  options <- mnlfaOptions(factors        = list(mnlfaFactor(1, c("o1", "o2", "o4", "o5"), type = "ordinal")),
+                          moderators     = list(mnlfaModerator("Age"), mnlfaModerator("Male")),
+                          moderatorTypes = c("scale", "scale"),
+                          models         = key)
+  # o1 is the anchor. Untick Age for o2, leaving Male checked and both moderators checked for o4 and o5.
+  indicators <- options$includeIndividualModerationsList[[1]]$moderationTypeList[[1]]
+  indicators$moderationParameterList[[2]]$moderationItemList[[2]]$excludedModerators <- '["Age"]'
+  options$includeIndividualModerationsList[[1]]$moderationTypeList[[1]] <- indicators
+  for (spacing in c("linear", "loglinear")) {
+    options$thresholdSpacing <- spacing
+    spec     <- jaspSem:::.mnlfaReadSpec(options, decode = identity)
+    prepared <- jaspSem:::.mnlfaPrepareData(spec, data)
+    model    <- do.call(MoFIA::mofia_model, jaspSem:::.mnlfaModelArgs(spec, prepared, key))
+    expect_identical(model$spacing_mod[, "Age"], c(o1 = FALSE, o2 = FALSE, o4 = TRUE, o5 = TRUE))
+    expect_identical(model$spacing_mod[, "Male"], c(o1 = FALSE, o2 = TRUE, o4 = TRUE, o5 = TRUE))
+  }
+})
+
 test_that("Nominal moderator and missing moderator values: cases excluded with a note, dummy-coded effects", {
   data <- mnlfaData("continuous.csv")
   data$Region <- factor(data$Region, levels = c("south", "north", "east"))

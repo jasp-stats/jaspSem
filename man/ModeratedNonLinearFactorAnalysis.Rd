@@ -87,7 +87,7 @@ Defaults to \code{FALSE}.}
 
 \item{factors, }{Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.}
 
-\item{includeIndividualModerationsList, }{For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or average thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept are unticked by default.}
+\item{includeIndividualModerationsList, }{For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept or thresholds are unticked by default.}
 
 \item{indicatorPreprocessing, }{Choose the units for continuous indicators before fitting. Centering shifts zero to the sample mean. Z-standardizing also expresses values in sample standard deviation units. JASP uses the observed values in the analysed sample and keeps ordinal response categories as entered.
 \itemize{
@@ -96,7 +96,7 @@ Defaults to \code{FALSE}.}
   \item \code{"standardize"}: Subtract the mean and divide by the standard deviation of each continuous indicator.
 }}
 
-\item{invarianceTestConfigural, }{Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.
+\item{invarianceTestConfigural, }{Allows moderation of non-anchor loadings and intercepts or thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.
 Defaults to \code{TRUE}.}
 
 \item{invarianceTestCustom, }{The Custom preset starts with no moderation. In Moderation Options, open the Custom tab under Include Individual Moderations. Choose Indicators or Factors, then tick the moderator names for each parameter you want to moderate.
@@ -156,7 +156,7 @@ Defaults to \code{FALSE}.}
 \item{syncAnalysisBox, }{Fit the models. While unchecked, they are not fitted (the fit per group still runs).
 Defaults to \code{FALSE}.}
 
-\item{thresholdSpacing, }{Thresholds are the cutoffs between response categories. Constant is the default. With Linear or Log-linear spacing, a term that moderates any intercept or threshold can change the gaps of every ordinal indicator with at least three observed categories, including anchors. The Intercepts settings then control each item's average threshold. Models without any moderated intercepts or thresholds keep their gaps fixed. Binary items have one threshold, so they have no gaps.
+\item{thresholdSpacing, }{Thresholds are the cutoffs between response categories. Under Moderation Options, select moderators for each ordinal indicator on the Intercepts tab. With Constant spacing (the default), a selected moderator shifts all thresholds together. With Linear or Log-linear spacing, it can also change the gaps between thresholds. An unchecked moderator affects neither the thresholds nor their spacing for that indicator. Binary items have one threshold and no gaps.
 \itemize{
   \item \code{"constant"} (default) : When a moderator shifts an item's thresholds, they all move by the same amount and the gaps stay fixed.
   \item \code{"linear"}: Moderators add to each gap. Fitting can fail if a gap reaches zero.

@@ -140,7 +140,6 @@
   itemMod <- function(parameter) .mnlfaItemModeration(m, parameter, design, columns)
   itemModText <- function(x) if (is.character(x)) itemText(x) else .mnlfaModerationText(x, dec)
   factorMod <- function(parameter) .mnlfaModerationText(.mnlfaModerationList(m, parameter, design, columns))
-  thresholdMod <- itemMod("intercepts")
   corMod <- .mnlfaCorrelationModeration(spec, m, design, columns)
 
   arguments <- c(
@@ -151,14 +150,10 @@
     paste("moderators =", formula),
     "standardize = TRUE",
     paste("loading_moderation =", itemModText(itemMod("loadings"))),
-    paste("threshold_moderation =", itemModText(thresholdMod))
+    paste("threshold_moderation =", itemModText(itemMod("intercepts")))
   )
-  if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant")) {
-    spacing <- .mnlfaSpacingModeration(spec, prepared, thresholdMod)
-    arguments <- c(arguments,
-                   paste("threshold_spacing =", .mnlfaQuote(spec[["thresholdSpacing"]])),
-                   paste("spacing_moderation =", .mnlfaModerationText(spacing, dec)))
-  }
+  if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant"))
+    arguments <- c(arguments, paste("threshold_spacing =", .mnlfaQuote(spec[["thresholdSpacing"]])))
   arguments <- c(arguments,
                  paste("resvar_moderation =", itemModText(itemMod("residualVariances"))),
                  paste("mean_moderation =", factorMod("means")),
