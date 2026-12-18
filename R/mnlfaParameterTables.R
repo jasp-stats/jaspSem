@@ -78,7 +78,8 @@
     }
     fit            <- fits[[key]][["fit"]]
     standardErrors <- .mnlfaStandardErrors(fits[[key]], outcome, options[["errorCalculationMethod"]])
-    labels         <- .mnlfaTermLabels(fit[["model"]][["design"]], colnames(fit[["model"]][["X"]]), spec[["decoded"]])
+    labels         <- .mnlfaTermLabels(fit[["model"]][["design"]], colnames(fit[["model"]][["X"]]), spec[["decoded"]],
+                                       compactBinary = TRUE)
     built          <- .mnlfaParameterRows(fit, standardErrors, alpha, labels, titles, spec[["decoded"]],
                                           prepared[["categoryLevels"]])
     modelNotes     <- c(outcome[["statusFootnotes"]], standardErrors[["footnotes"]])
@@ -226,8 +227,9 @@
     if (!is.null(labels) && cn %in% names(labels)) labels[[cn]] else name(cn)
   }
 
-  notes     <- .mnlfaParameterNotes(fit)
-  noteTexts <- .mnlfaParameterNoteTexts(fit, notes, .mnlfaColumnLabeller(fit, decoded))
+  columnLabel <- .mnlfaColumnLabeller(fit, decoded)
+  notes       <- .mnlfaParameterNotes(fit)
+  noteTexts   <- .mnlfaParameterNoteTexts(fit, notes, columnLabel)
 
   out <- list()
   add <- function(table, kind, effect, i = NA_integer_, factorLabel = "", indicatorLabel = "", fixed = NA_real_) {
@@ -334,7 +336,7 @@
   # Residual variances (continuous items): baseline exp(omega0), moderation rows as ratios exp(omega); at a verified
   # boundary in one group whose other group is not the reference, that group's variance (no parameter of the model).
   groupRows  <- .mnlfaBoundaryGroupRows(fit, standardErrors)
-  groupLabel <- .mnlfaGroupLabeller(fit, function(column) term(match(column, columns)))
+  groupLabel <- .mnlfaGroupLabeller(fit, columnLabel)
   for (j in seq_along(model[["items"]]))
     for (i in rowsOf("omega0", item = j)) {
       add("residualVariances", "baseline", gettext("Baseline"), i, indicatorLabel = item(j))
@@ -691,6 +693,7 @@
 
 #' Display labels of the moderator terms
 #'
+#' Parameter tables use `compactBinary` to show the sole contrast of a two-level factor in the coding footnote.
 #' `Age`, `Age` squared and cubed (superscripts), `Gender (female)`, `Age x Gender (female)`, derived structurally from
 #' a design (`terms`, `xlevels`, `contrasts`, as in `fit$model$design`). Per term: the
 #' model matrix of the terms is evaluated on a grid of the level combinations of the nominal moderators of that term
@@ -703,16 +706,16 @@
 #' `.mnlfaMofiaColumnNames`, must equal them in order. Returns the labels named by `columns`; NULL when the columns
 #' differ or a column cannot be labelled (callers then show the decoded column names).
 #' @noRd
-.mnlfaTermLabels <- function(design, columns, decoded) {
+.mnlfaTermLabels <- function(design, columns, decoded, compactBinary = FALSE) {
   if (length(columns) == 0)
     return(stats::setNames(character(0), character(0)))
-  out <- tryCatch(.mnlfaTermLabelsImpl(design, columns, decoded), error = function(e) NULL)
+  out <- tryCatch(.mnlfaTermLabelsImpl(design, columns, decoded, compactBinary), error = function(e) NULL)
   if (is.null(out) || !identical(names(out), columns) || anyNA(out))
     return(NULL)
   return(out)
 }
 
-.mnlfaTermLabelsImpl <- function(design, columns, decoded) {
+.mnlfaTermLabelsImpl <- function(design, columns, decoded, compactBinary) {
   tt      <- stats::delete.response(design[["terms"]])
   factors <- attr(tt, "factors")
   exprs   <- as.list(attr(tt, "variables"))[-1]
@@ -726,7 +729,7 @@
   variableLabel <- function(expr, values, nonZero) {
     if (is.symbol(expr)) {
       v <- as.character(expr)
-      if (!v %in% names(xlev))
+      if (!v %in% names(xlev) || (compactBinary && length(xlev[[v]]) == 2L))
         return(name(v))
       level <- unique(as.character(values[[v]])[nonZero])
       if (length(level) != 1)

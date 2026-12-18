@@ -487,8 +487,14 @@
     parts <- c(parts, gettextf("Two-valued moderators are coded 0 for the lower value (the reference group: the baselines refer to it) and 1 for the higher value (%s).",
                                paste(codes, collapse = "; ")))
   }
-  if (any(classes == "nominal")) {
-    references <- vapply(info[classes == "nominal"], function(x)
+  nominal <- info[classes == "nominal"]
+  twoLevels <- vapply(nominal, function(x) length(x[["levels"]]) == 2L, TRUE)
+  for (x in nominal[twoLevels]) {
+    parts <- c(parts, gettextf("Effects for %1$s compare %2$s with %3$s (reference).",
+                               spec[["decoded"]][[x[["variable"]]]], x[["levels"]][2], x[["levels"]][1]))
+  }
+  if (any(!twoLevels)) {
+    references <- vapply(nominal[!twoLevels], function(x)
       gettextf("%1$s: %2$s", spec[["decoded"]][[x[["variable"]]]], x[["levels"]][1]), "")
     parts <- c(parts, gettextf("Nominal moderators are dummy-coded against the reference level (%s).",
                                paste(references, collapse = "; ")))
