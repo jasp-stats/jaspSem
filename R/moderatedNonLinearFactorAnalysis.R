@@ -264,8 +264,14 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
 # Fits the groups; the state holds the rows and notes of the table.
 .mnlfaFitPerGroup <- function(jaspResults, dataset, options) {
 
-  if (!is.null(jaspResults[["mainContainer"]][["checkModelFitPerGroupState"]])) return()
   if (!options[["checkModelFitPerGroup"]]) return()
+
+  # The group CFAs use only the completed pair. A partial selection and the MoFIA sign leave them unchanged.
+  pair   <- .mnlfaGroupRescorPair(options, .mnlfaGroupIndicators(options)[["all"]])
+  cached <- jaspResults[["mainContainer"]][["checkModelFitPerGroupState"]]
+  if (!is.null(cached) && identical(cached$object[["pair"]], pair)) return()
+  if (!is.null(jaspResults[["groupContainer"]]))
+    jaspResults[["groupContainer"]] <- NULL
 
   options[["factors"]] <- Filter(function(factor) length(factor[["indicators"]]) > 0, options[["factors"]])
   cases    <- .mnlfaGroupCases(dataset, options)
@@ -287,7 +293,6 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   if (ordinal)
     fitArgs[["ordered"]] <- cases[["ordinal"]]
   # the residual correlation of the MNLFA models, in each group's model too
-  pair <- .mnlfaGroupRescorPair(options, names(cases[["data"]]))
   if (!is.null(pair))
     fitArgs[["model"]] <- paste0(fitArgs[["model"]], "\n", pair[1], " ~~ ", pair[2])
 
@@ -376,14 +381,15 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
       "%d case with a missing indicator value is left out of its group (listwise deletion).",
       "%d cases with a missing indicator value are left out of their groups (listwise deletion)."), incomplete))
 
-  state <- createJaspState(list(rows         = do.call(rbind, unname(rows)),
+  state <- createJaspState(list(pair         = pair,
+                                rows         = do.call(rbind, unname(rows)),
                                 residuals    = do.call(rbind, unname(residuals)),
                                 notes        = notes,
                                 detrended    = jaspBase::decodeColNames(detrended),
                                 ordinal      = ordinal,
                                 robust       = robust,
                                 notAvailable = notAvailable))
-  state$dependOn(options = c("splitContinuousVariablesIntoGroups", "checkModelFitPerGroup", .mnlfaRescorDeps))
+  state$dependOn(options = c("splitContinuousVariablesIntoGroups", "checkModelFitPerGroup"))
   jaspResults[["mainContainer"]][["checkModelFitPerGroupState"]] <- state
 
   return()

@@ -22,7 +22,7 @@
 # Options that define the data and the moderator design of every MoFIA model.
 .mnlfaBaseDeps <- c("factors", "moderators", "moderatorInteractionTerms", "indicatorPreprocessing")
 
-# The residual correlation: part of every model's definition (not of the prepared data).
+# Refresh the display for a partial selection, but only the resolved pair and sign enter the model and fit signatures.
 .mnlfaRescorDeps <- c("residualCorrelationIndicator1", "residualCorrelationIndicator2", "residualCorrelationSign")
 
 # The threshold spacing: part of every model's definition.
@@ -182,10 +182,8 @@
 
 #' The state of one model: specification, pre-checks and the MoFIA model
 #'
-#' The state depends on the base options, the residual correlation and the model's own switch. Its own subtree of
-#' `includeIndividualModerationsList` enters through `signature`, the model's specification as read from
-#' that subtree: a stale signature rebuilds the state, while changes to other models' settings leave it
-#' alone (the tree holds one entry per enabled model, so a positional nested dependency would shift).
+#' The signature tracks the complete residual correlation and this model's own moderation settings.
+#' A partial pair and changes to other models' settings leave the model unchanged.
 #' @noRd
 .mnlfaMofiaModelState <- function(jaspResults, spec, prepared, key) {
   stateKey  <- paste0("mofiaModelState_", key)
@@ -207,15 +205,14 @@
     result[["args"]]          <- args[names(args) != "data"]
   }
   state <- createJaspState(result)
-  state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, .mnlfaSpacingDeps, key))
+  state$dependOn(c(.mnlfaBaseDeps, .mnlfaSpacingDeps, key))
   jaspResults[[stateKey]] <- state
   return(result)
 }
 
 #' Reusable fits and the keys of accepted models that still need to be fitted
 #'
-#' A fit state's dependencies handle shared changes. Its signature handles changes to its own
-#' moderation settings without invalidating sibling fits.
+#' The signature handles changes to the residual correlation and the model's own moderation settings.
 #' @noRd
 .mnlfaMofiaCachedFits <- function(jaspResults, spec, models, binary) {
   fits  <- stats::setNames(vector("list", length(models)), names(models))
@@ -242,7 +239,7 @@
   if (!is.null(result[["fit"]]))
     attr(result[["fit"]], "jaspBinaryValues") <- binary
   state <- createJaspState(result)
-  state$dependOn(c(.mnlfaBaseDeps, .mnlfaRescorDeps, .mnlfaSpacingDeps, key, "categoricalIndicatorLink"))
+  state$dependOn(c(.mnlfaBaseDeps, .mnlfaSpacingDeps, key, "categoricalIndicatorLink"))
   jaspResults[[paste0("mofiaFitState_", key)]] <- state
   return(result)
 }
