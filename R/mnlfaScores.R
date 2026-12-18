@@ -221,20 +221,24 @@
   columnContainer <- createJaspContainer()
   columnContainer$dependOn(.mnlfaScoreDeps())
   jaspResults[["mofiaFactorScoreColumns"]] <- columnContainer
-  rows <- list()
-  for (d in seq_along(spec[["factorNames"]])) {
-    column <- columns[d]
-    scores <- values[["scores"]][, spec[["factorNames"]][d]]
+  factors <- spec[["factorNames"]]
+  scores  <- values[["scores"]][, factors, drop = FALSE]
+  data    <- if (saveSe) cbind(scores, values[["standardErrors"]][, factors, drop = FALSE]) else scores
+  # Adding a column remaps encoded names in Desktop. Write existing columns before any additions so their
+  # values cannot land in a new column. Each new column is written immediately after it is created.
+  existing <- vapply(columns, jaspBase:::columnExists, TRUE)
+  for (i in order(!existing)) {
+    column <- columns[i]
     columnContainer[[column]] <- jaspBase::createJaspColumn(column)
-    columnContainer[[column]]$setScale(scores)
-    rows[[d]] <- list(factor = titles[d], column = column, scored = sum(!is.na(scores)), missing = sum(is.na(scores)))
-    if (saveSe) {
-      columnContainer[[seNames[d]]] <- jaspBase::createJaspColumn(seNames[d])
-      columnContainer[[seNames[d]]]$setScale(values[["standardErrors"]][, spec[["factorNames"]][d]])
-      rows[[d]][["seColumn"]] <- seNames[d]
-    }
+    columnContainer[[column]]$setScale(data[, i])
   }
-  table$setData(do.call(rbind, lapply(rows, as.data.frame, stringsAsFactors = FALSE)))
+
+  missing <- as.integer(colSums(is.na(scores)))
+  rows <- data.frame(factor = titles, column = columns[seq_along(factors)], scored = nrow(scores) - missing,
+                     missing = missing)
+  if (saveSe)
+    rows$seColumn <- seNames
+  table$setData(rows)
   if (method == "EAP") {
     table$addFootnote(gettextf("Expected a posteriori (EAP) factor scores of model %s, saved to the data. The scores include the moderated factor means and variances; their posterior standard deviations do not include parameter uncertainty.",
                                label))
