@@ -297,7 +297,7 @@
       thresholds <- rowsOf("tau", item = j)
       for (i in thresholds[order(par[["k"]][thresholds])]) {
         k <- par[["k"]][i]
-        add("intercepts", "threshold", gettextf("Threshold %1$d (%2$s | %3$s)", k, levelLabel(observed[k]),
+        add("intercepts", "threshold", gettextf("Threshold (%1$s | %2$s)", levelLabel(observed[k]),
                                                 levelLabel(observed[k + 1])), i, indicatorLabel = item(j))
       }
       if (!is.null(declared)) {
@@ -320,15 +320,15 @@
     for (m in byMod(rowsOf("beta", item = j)))
       add("intercepts", if (shift) "shift" else "moderation",
           if (shift) gettextf("Shift: %s", term(par[["mod"]][m])) else term(par[["mod"]][m]), m, indicatorLabel = item(j))
-    # threshold spacing: one row per gap (k: its upper threshold) and moderator term; log-linear gaps as ratios
+    # The gap between thresholds k-1 and k spans the kth observed category.
     gaps <- rowsOf("gap", item = j)
     for (g in gaps[order(par[["k"]][gaps], par[["mod"]][gaps])]) {
       k <- par[["k"]][g]
       if (identical(model[["threshold_spacing"]], "loglinear"))
-        add("intercepts", "ratio", gettextf("Spacing of thresholds %1$d and %2$d: %3$s (ratio)", k - 1L, k,
+        add("intercepts", "ratio", gettextf("Spacing for category %1$s: %2$s (ratio)", levelLabel(observed[k]),
                                             term(par[["mod"]][g])), g, indicatorLabel = item(j))
       else
-        add("intercepts", "moderation", gettextf("Spacing of thresholds %1$d and %2$d: %3$s", k - 1L, k,
+        add("intercepts", "moderation", gettextf("Spacing for category %1$s: %2$s", levelLabel(observed[k]),
                                                  term(par[["mod"]][g])), g, indicatorLabel = item(j))
     }
   }
