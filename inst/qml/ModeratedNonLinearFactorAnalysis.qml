@@ -217,16 +217,30 @@ Form
 		info: qsTr("Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.")
 	}
 
+	CheckBox
+	{
+		id: syncAnalysisBox
+		name: "syncAnalysisBox"
+		label: qsTr("<b>Start/Sync Analysis</b>")
+		Layout.columnSpan: parent.columns
+		checked: false
+		info: qsTr("Fit the models. While unchecked, they are not fitted (the fit per group still runs).")
+		Component.onCompleted:
+		{
+			background.color = "#ffcb98"
+		}
+	}
+
 	Section
 	{
 		title: qsTr("Moderation")
 		expanded: true
 		id: mod
-		info: qsTr("Assign moderators, choose the models to fit, and start or update the analysis.")
+		info: qsTr("Assign moderators, choose interaction terms, and select the models to fit.")
 
 		VariablesForm
 		{
-			preferredHeight: jaspTheme.smallDefaultVariablesFormHeight * 0.65
+			preferredHeight: jaspTheme.smallDefaultVariablesFormHeight * 0.4
 			AvailableVariablesList
 			{
 				name: "availableModerators"
@@ -258,101 +272,102 @@ Form
 					}
 				}
 			}
-			CheckBox
-			{
-				id: 						syncAnalysisBox
-				name: 					"syncAnalysisBox"
-				label: 					qsTr("<b>Start/Sync Analysis</b>")
-				checked: 				false
-				info: qsTr("Fit the models. While unchecked, they are not fitted (the fit per group still runs).")
-				Component.onCompleted:
-				{
-						background.color = "#ffcb98"
-				}
-			}
 		}
 
-		Group
+		RowLayout
 		{
-			title: qsTr("Assumption Check")
-			info: qsTr("Check the model in groups formed from the moderators before testing moderation.")
-			CheckBox
-			{
-				name: "checkModelFitPerGroup";
-				checked: false ;
-				label: qsTr("Check model fit per group");
-				id: fitPerGroup;
-				enabled: moderators.columnsNames != ""
-				info: qsTr("Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit. The fit per group is descriptive: in large groups, p < .05 is expected already for small misfit. A second table lists the three largest residual correlations of each group. The model absorbs part of a local dependence between two indicators into their loadings, so a listed pair need not be its source. If you specify a residual correlation, each group's model includes it and the table omits that pair.")
-			}
-			IntegerField
-			{
-				name: "splitContinuousVariablesIntoGroups";
-				label: qsTr("Split continuous variables into groups:");
-				defaultValue: 2;
-				enabled: fitPerGroup.checked;
-				min: 2
-				info: qsTr("Number of groups into which continuous moderator variables are split for the assumption check, at quantiles (groups of equal size; 2 is a median split). A continuous moderator with at most this many distinct values forms one group per value.")
-			}
-			CheckBox { name: "addGroupVariableToData"; label: qsTr("Add group variable to data"); enabled: fitPerGroup.checked; info: qsTr("Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.") }
-		}
-
-		ColumnLayout
-		{
-			// Layout.alignment: Qt.AlignTop | Qt.AlignRight
+			Layout.columnSpan: mod.columns
+			Layout.alignment: Qt.AlignLeft
+			spacing: 0
 
 			Group
 			{
-				columns: 1
-				title: qsTr("Invariance Tests")
-				info: qsTr("Choose which models to fit. Use Moderation Options to customize the selected models. The presets are nested. Each preset keeps each anchor's loading and intercept constant across moderator values. For an ordinal anchor, the average threshold stays constant, but its threshold gaps can vary with Linear or Log-linear spacing.")
-				CheckBox { name: "invarianceTestConfigural" ; checked: false ; label: qsTr("Configural"); id: invarianceTestConfigural; info: qsTr("Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.") }
-				CheckBox { name: "invarianceTestMetric" ; checked: false ; label: qsTr("Metric"); id: invarianceTestMetric; info: qsTr("Preset: as Configural, but no loading depends on the moderators.") }
-				CheckBox { name: "invarianceTestScalar" ; checked: false ; label: qsTr("Scalar"); id: invarianceTestScalar; info: qsTr("Preset: as Metric, but no intercept or threshold depends on the moderators.") }
-				CheckBox { name: "invarianceTestStrict" ; checked: false ; label: qsTr("Strict"); id: invarianceTestStrict; info: qsTr("Preset: as Scalar, but no residual variance depends on the moderators. With only ordinal indicators, Scalar and Strict are the same model.") }
-				CheckBox { name: "invarianceTestCustom" ; checked: false;  label: qsTr("Custom"); id: invarianceTestCustom; info: qsTr("Preset: nothing depends on the moderators; tick the parameters that should.") }
+				Layout.alignment: Qt.AlignTop
+				// Use the assigned list's offset inside the VariablesForm for the second column.
+				Layout.preferredWidth: moderators.x
+				title: qsTr("Assumption Check")
+				info: qsTr("Check the model in groups formed from the moderators before testing moderation.")
+				CheckBox
+				{
+					name: "checkModelFitPerGroup";
+					checked: false ;
+					label: qsTr("Check model fit per group");
+					id: fitPerGroup;
+					enabled: moderators.columnsNames != ""
+					info: qsTr("Fit the measurement model separately in each group. Within each group, the indicators are first regressed on the continuous moderators (linear trends), so that changes of the item and factor means within a group, which the MNLFA models itself, do not show as misfit. The fit per group is descriptive: in large groups, p < .05 is expected already for small misfit. A second table lists the three largest residual correlations of each group. The model absorbs part of a local dependence between two indicators into their loadings, so a listed pair need not be its source. If you specify a residual correlation, each group's model includes it and the table omits that pair.")
+				}
+				IntegerField
+				{
+					name: "splitContinuousVariablesIntoGroups";
+					label: qsTr("Split continuous variables into groups:");
+					defaultValue: 2;
+					enabled: fitPerGroup.checked;
+					min: 2
+					info: qsTr("Number of groups into which continuous moderator variables are split for the assumption check, at quantiles (groups of equal size; 2 is a median split). A continuous moderator with at most this many distinct values forms one group per value.")
+				}
+				CheckBox { name: "addGroupVariableToData"; label: qsTr("Add group variable to data"); enabled: fitPerGroup.checked; info: qsTr("Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.") }
 			}
 
-			ComponentsList
+			ColumnLayout
 			{
-				visible: moderators.columnsNames.length > 1
-				preferredWidth: form.width * 0.4
-				title: qsTr("Interaction Terms")
-				name: "moderatorInteractionTerms"
-				id: interactions
-				depends: moderators
-				addItemManually: false
-				values: combinePairs(moderators.columnsNames)
-				headerLabels: [qsTr("Include")]
-				info: qsTr("Include interactions between pairs of moderators.")
-				rowComponent: RowLayout
+				Layout.alignment: Qt.AlignTop
+				spacing: mod.spacing
+
+				ComponentsList
 				{
-					Text { text: rowValue; Layout.preferredWidth: 150 * jaspTheme.uiScale }
-					CheckBox
+					visible: moderators.columnsNames.length > 1
+					Layout.alignment: Qt.AlignLeft
+					preferredWidth: moderators.width
+					title: qsTr("Interaction Terms")
+					name: "moderatorInteractionTerms"
+					id: interactions
+					depends: moderators
+					addItemManually: false
+					values: combinePairs(moderators.columnsNames)
+					headerLabels: [qsTr("Include")]
+					info: qsTr("Choose which moderator pairs can interact across the selected models.")
+					rowComponent: RowLayout
 					{
-						name:	"moderatorInteractionTermsInclude"
-						id:		includeInteraction
-						// A reorder of the moderators renames the term ("Age:Male" -> "Male:Age") and
-						// JASP builds a new row; the choice is remembered by the unordered pair and survives JASP's pushes. A kept row
-						// whose label comes to mean another pair takes that pair's choice once JASP has updated it.
-						property string	memoryKey:	interactionMemoryKey(rowValue, moderators.columnsNames)
-						property bool	settled:	false
-						function reconcile()
+						Text { text: rowValue; Layout.preferredWidth: 150 * jaspTheme.uiScale }
+						CheckBox
 						{
-							var wanted = interactionRowValue(rowValue, memoryKey, checked);
-							if (checked !== wanted)
-								checked = wanted;
+							name:	"moderatorInteractionTermsInclude"
+							id:		includeInteraction
+							// A reorder of the moderators renames the term ("Age:Male" -> "Male:Age") and
+							// JASP builds a new row; the choice is remembered by the unordered pair and survives JASP's pushes. A kept row
+							// whose label comes to mean another pair takes that pair's choice once JASP has updated it.
+							property string	memoryKey:	interactionMemoryKey(rowValue, moderators.columnsNames)
+							property bool	settled:	false
+							function reconcile()
+							{
+								var wanted = interactionRowValue(rowValue, memoryKey, checked);
+								if (checked !== wanted)
+									checked = wanted;
+							}
+							function settle()
+							{
+								settled = true;
+								reconcile();
+							}
+							Component.onCompleted:	Qt.callLater(settle)
+							onMemoryKeyChanged:		if (settled) Qt.callLater(reconcile)
+							onClicked:				if (memoryKey !== "") rememberRow(memoryKey, checked, false)
+							onCheckedChanged:		if (settled && memoryKey !== "") { if (control.activeFocus) rememberRow(memoryKey, checked, false); else Qt.callLater(reconcile) }
 						}
-						function settle()
-						{
-							settled = true;
-							reconcile();
-						}
-						Component.onCompleted:	Qt.callLater(settle)
-						onMemoryKeyChanged:		if (settled) Qt.callLater(reconcile)
-						onClicked:				if (memoryKey !== "") rememberRow(memoryKey, checked, false)
-						onCheckedChanged:		if (settled && memoryKey !== "") { if (control.activeFocus) rememberRow(memoryKey, checked, false); else Qt.callLater(reconcile) }
 					}
+				}
+
+				Group
+				{
+					Layout.alignment: Qt.AlignLeft
+					columns: 1
+					title: qsTr("Invariance Tests")
+					info: qsTr("Choose which models to fit. Use Moderation Options to customize the selected models. The presets are nested. Each preset keeps each anchor's loading and intercept constant across moderator values. For an ordinal anchor, the average threshold stays constant, but its threshold gaps can vary with Linear or Log-linear spacing.")
+					CheckBox { name: "invarianceTestConfigural" ; checked: false ; label: qsTr("Configural"); id: invarianceTestConfigural; info: qsTr("Allows moderation of non-anchor loadings and intercepts or average thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.") }
+					CheckBox { name: "invarianceTestMetric" ; checked: false ; label: qsTr("Metric"); id: invarianceTestMetric; info: qsTr("Preset: as Configural, but no loading depends on the moderators.") }
+					CheckBox { name: "invarianceTestScalar" ; checked: false ; label: qsTr("Scalar"); id: invarianceTestScalar; info: qsTr("Preset: as Metric, but no intercept or threshold depends on the moderators.") }
+					CheckBox { name: "invarianceTestStrict" ; checked: false ; label: qsTr("Strict"); id: invarianceTestStrict; info: qsTr("Preset: as Scalar, but no residual variance depends on the moderators. With only ordinal indicators, Scalar and Strict are the same model.") }
+					CheckBox { name: "invarianceTestCustom" ; checked: false;  label: qsTr("Custom"); id: invarianceTestCustom; info: qsTr("Preset: nothing depends on the moderators; tick the parameters that should.") }
 				}
 			}
 		}
