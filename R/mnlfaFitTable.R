@@ -151,7 +151,7 @@
       table$addFootnote(note, colNames = "comparedWith", rowNames = key)
   }
 
-  for (note in .mnlfaFitTableNotes(spec, prepared, hasFit = length(outcomes) > 0L,
+  for (note in .mnlfaFitTableNotes(spec, prepared, models, hasFit = length(outcomes) > 0L,
                                    anyComparison = any(!is.na(partners)), seChoice))
     table$addFootnote(note)
   jaspResults[["mofiaFitTable"]] <- table
@@ -438,7 +438,7 @@
 #' the scalar = strict note for categorical-only models, and the meaning of the difference column with the
 #' test of the SE choice `seChoice` (the rows that use the 2010 version or have no test say so in their own notes).
 #' @noRd
-.mnlfaFitTableNotes <- function(spec, prepared, hasFit, anyComparison, seChoice) {
+.mnlfaFitTableNotes <- function(spec, prepared, models, hasFit, anyComparison, seChoice) {
   notes    <- character(0)
   # With continuous indicators, the factor posterior is normal and MoFIA checks its adapted rule against the closed form.
   if (hasFit && length(spec[["categorical"]]) == 0L)
@@ -455,11 +455,12 @@
   if (nzchar(coding))
     notes <- c(notes, coding)
 
-  keys <- c("invarianceTestScalar", "invarianceTestStrict")
-  if (length(spec[["continuous"]]) == 0 && all(keys %in% names(spec[["models"]]))) {
-    fields <- c("loadings", "intercepts", "residualVariances", "thresholdSpacing", "variances", "means", "covariances",
-                "excluded")
-    if (identical(spec[["models"]][[keys[1]]][fields], spec[["models"]][[keys[2]]][fields]))
+  if (length(spec[["continuous"]]) == 0) {
+    # The models share the data and factor structure. Compare the parameters MoFIA actually built,
+    # since spacing selections for items with only two observed categories have no effect.
+    scalar <- models[["invarianceTestScalar"]][["mofiaModel"]][["par"]]
+    strict <- models[["invarianceTestStrict"]][["mofiaModel"]][["par"]]
+    if (!is.null(scalar) && identical(scalar, strict))
       notes <- c(notes, gettext("With only categorical indicators, the scalar and strict models are identical."))
   }
 

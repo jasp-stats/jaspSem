@@ -372,7 +372,7 @@ Form
 					Layout.alignment: Qt.AlignLeft
 					columns: 1
 					title: qsTr("Invariance Tests")
-					info: qsTr("Choose which models to fit. Use Moderation Options to customize the selected models. The presets are nested. Each preset keeps the anchor indicators' loadings, intercepts and thresholds constant across moderator values.")
+					info: qsTr("Choose which models to fit. Use Moderation Options to customize the selected models. The nested presets keep each anchor's loading and its intercept or average threshold constant across moderator values. With Linear or Log-linear spacing, Configural and Metric allow the gaps between an anchor's thresholds to vary.")
 					CheckBox { name: "invarianceTestConfigural" ; checked: true ; label: qsTr("Configural"); id: invarianceTestConfigural; info: qsTr("Allows moderation of non-anchor loadings and intercepts or thresholds, continuous indicators' residual variances, and factor means and variances. The factor correlation can be moderated with two factors.") }
 					CheckBox { name: "invarianceTestMetric" ; checked: false ; label: qsTr("Metric"); id: invarianceTestMetric; info: qsTr("Preset: as Configural, but no loading depends on the moderators.") }
 					CheckBox { name: "invarianceTestScalar" ; checked: false ; label: qsTr("Scalar"); id: invarianceTestScalar; info: qsTr("Preset: as Metric, but no intercept or threshold depends on the moderators.") }

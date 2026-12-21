@@ -33,6 +33,7 @@
 * All analyses: added contextual help text to all output tables, containers, and QML controls ([PR #360](https://github.com/jasp-stats/jaspSem/pull/360))
 
 ## Fixed
+* MNLFA now keeps the Scalar and Strict equivalence note when spacing settings differ only for items with two observed categories. The Invariance Tests help clarifies that an anchor's average threshold stays fixed even when the gaps vary.
 * SEM: sampling weights dropdown now only offers scale variables, and negative or missing weights give a clear error.
 * MNLFA: unmoderated residual variances (Strict and Custom models) are displayed on the variance scale; they were shown exponentiated.
 * MNLFA: missing moderator values no longer stop the analysis: those cases are excluded and a note says how many.
@@ -46,7 +47,7 @@
 
 ## Changed
 * MNLFA: removed dead dependencies (`factorsUncorrelated`, `interceptsFixedToZero`, `packageMimiced`, `estimator`, `naAction`) from the main container — they were listed but never read anywhere in MNLFA code.
-* MNLFA: new defaults of the boxes under **Include Individual Moderations** (new analyses; saved analyses keep their boxes). Configural moderates every parameter except the loading and intercept (threshold) of each factor's anchor indicator, by default its first indicator; Metric also leaves the loadings unmoderated, Scalar also the intercepts, Strict also the residual variances; Custom starts with nothing moderated. The models are therefore nested.
+* MNLFA has new defaults under **Include Individual Moderations**. Saved analyses keep their selections. Configural keeps the loading and intercept or average threshold of each factor's anchor fixed. Metric also fixes the other loadings. With Linear or Log-linear spacing, both presets allow threshold gaps to vary, including for anchors. Scalar also fixes intercepts and thresholds, including the gaps. Strict additionally fixes residual variances. Custom starts with no moderation.
 * MNLFA: the fit table compares each model with the smallest larger model in which it is nested. With a sandwich standard-error choice it shows the Satorra–Bentler (2001) scaled likelihood-ratio test, or the 2010 version when the 2001 scaling factor is not positive or not finite; if neither can be computed, no p-value is shown and a note says why. With Standard errors it shows the ordinary likelihood-ratio test. A note under the table names the test. Models that are not nested get no test.
 * MNLFA: the **Global Invariance Fit** table is shown from the start, empty with one row per selected model: before the variables are assigned, while **Start/Sync Analysis** is unchecked, and while the models are being fitted.
 * MNLFA: **Fit per Group Test**: nominal moderators form groups by their levels (before, moderators with text levels or value labels formed a single group); squares, cubes and interactions no longer form groups; cases with a missing moderator value are in no group, with a note (before, the analysis stopped or they formed a group of their own); a group that cannot be fitted or does not converge no longer hides the other groups; notes say where continuous moderators were split and how many cases are left out; the group variable saved to the data stays, and follows the moderators, while the check is off, and is removed when its box is unticked.
