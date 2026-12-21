@@ -36,6 +36,7 @@
          loadings          = gettext("loadings"),
          intercepts        = gettext("intercepts"),
          residualVariances = gettext("residual variances"),
+         thresholdSpacing  = gettext("threshold spacing"),
          variances         = gettext("factor variances"),
          means             = gettext("factor means"),
          covariances       = gettext("factor correlation"),
@@ -253,7 +254,8 @@
 .mnlfaEmptyModelSpec <- function(key) {
   list(key = key, label = .mnlfaModelLabel(key), errors = character(0), footnotes = character(0),
        loadings = character(0), intercepts = character(0), residualVariances = character(0),
-       variances = character(0), means = character(0), covariances = FALSE, ignoredResiduals = character(0))
+       thresholdSpacing = character(0), variances = character(0), means = character(0), covariances = FALSE,
+       ignoredResiduals = character(0))
 }
 
 # "A:B" against all pairs of assigned moderators (encoded or decoded names). NULL if no pair matches,
@@ -318,7 +320,10 @@
   # The form shows the residual-variance settings only when a continuous indicator is assigned (and older files may
   # still have them): they are required only then.
   hasContinuous <- length(spec[["continuous"]]) > 0
-  expected <- list(indicators = c("loadings", "intercepts", if (hasContinuous) "residualVariances"),
+  # Likewise the Spacing settings exist only with Linear or Log-linear spacing and an ordinal indicator.
+  hasSpacing <- length(spec[["categorical"]]) > 0 && !identical(spec[["thresholdSpacing"]] %||% "constant", "constant")
+  expected <- list(indicators = c("loadings", "intercepts", if (hasContinuous) "residualVariances",
+                                  if (hasSpacing) "thresholdSpacing"),
                    factors    = c("variances", "means", if (nFactors == 2) "covariances"))
   addError <- function(message) model[["errors"]] <<- c(model[["errors"]], message)
 
@@ -342,8 +347,8 @@
       if (parameter %in% expected[[typeKey]])
         next
       rows <- parameterEntries[[k]][["moderationItemList"]]
-      if (typeKey == "indicators" && identical(parameter, "residualVariances"))
-        next                                         # no continuous indicator: nothing to moderate
+      if (typeKey == "indicators" && parameter %in% c("residualVariances", "thresholdSpacing"))
+        next                                         # no continuous indicator, or constant spacing: nothing to moderate
       if (typeKey == "factors" && identical(parameter, "covariances")) {
         # The form sends no correlation rows unless there are exactly two factors.
         if (length(rows) > 0)
@@ -378,18 +383,30 @@
             "Residual variances are not defined for categorical indicators; the setting for %s was ignored.",
             spec[["decoded"]][[item]]))
       }
+      if (parameter == "thresholdSpacing")
+        for (item in result[["ignored"]])
+          model[["footnotes"]] <- c(model[["footnotes"]], gettextf(
+            "Threshold spacing is not defined for continuous indicators; the setting for %s was ignored.",
+            spec[["decoded"]][[item]]))
     }
   }
   return(model)
 }
 
-# Indicator rows: each eligible indicator exactly once; only stale residual-variance rows of
-# assigned categorical indicators are tolerated (unchecked: no effect; checked: footnote).
-# `excluded`: per checked indicator, the moderators that do not moderate it. An exclusion can still apply
+# Indicator rows: each eligible indicator exactly once; only stale residual-variance rows of assigned categorical
+# indicators and stale spacing rows of assigned continuous indicators are tolerated (unchecked: no effect; checked:
+# footnote). `excluded`: per checked indicator, the moderators that do not moderate it. An exclusion can still apply
 # when only one moderator is left.
 .mnlfaReadIndicatorRows <- function(rows, parameter, label, spec) {
   errors   <- character(0)
-  eligible <- if (parameter == "residualVariances") spec[["continuous"]] else spec[["indicators"]]
+  eligible <- switch(parameter,
+                     residualVariances = spec[["continuous"]],
+                     thresholdSpacing  = spec[["categorical"]],
+                     spec[["indicators"]])
+  stale    <- switch(parameter,
+                     residualVariances = spec[["categorical"]],
+                     thresholdSpacing  = spec[["continuous"]],
+                     character(0))
   parLabel <- .mnlfaParameterLabel(parameter)
   seen     <- character(0)
   checked  <- character(0)
@@ -416,7 +433,7 @@
       next
     }
     if (!item %in% eligible) {
-      if (parameter == "residualVariances" && item %in% spec[["categorical"]]) {
+      if (item %in% stale) {
         if (flag)
           ignored <- c(ignored, item)
       } else {

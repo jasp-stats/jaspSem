@@ -49,8 +49,9 @@ mnlfaModels <- c(invarianceTestConfigural = "Configural", invarianceTestMetric =
 # QML). Configural: loadings and intercepts ticked; Metric: intercepts; Scalar and Strict: neither; each factor's anchor
 # (its first indicator that loads on no other factor) never. Residual variances of continuous indicators ticked except
 # in Strict (no row for ordinal indicators). Factor variances, means and, with two factors, their correlation ticked.
-# Custom: nothing ticked.
-presetModeration <- function(models, factors) {
+# Custom: nothing ticked. With Linear or Log-linear spacing (`spacing`), the Spacing rows of the ordinal indicators:
+# ticked in Configural and Metric (anchors included), unticked otherwise.
+presetModeration <- function(models, factors, spacing = FALSE) {
   items   <- lapply(factors, `[[`, "indicators")
   anchors <- character(0)
   for (f in seq_along(items)) {
@@ -60,6 +61,7 @@ presetModeration <- function(models, factors) {
   indicators <- unique(unlist(items))
   types      <- unlist(lapply(factors, function(f) stats::setNames(f[["indicators.types"]], f[["indicators"]])))
   scale      <- indicators[types[indicators] == "scale"]
+  ordinal    <- indicators[types[indicators] == "ordinal"]
   names      <- vapply(factors, `[[`, "", "name")
   rows       <- function(values, ticked) {
     lapply(values, function(v) list(value = v, includeIndividualModeration = v %in% ticked, excludedModerators = "[]"))
@@ -70,11 +72,14 @@ presetModeration <- function(models, factors) {
     loadings   <- if (model == "invarianceTestConfigural") setdiff(indicators, anchors)
     intercepts <- if (model %in% c("invarianceTestConfigural", "invarianceTestMetric")) setdiff(indicators, anchors)
     residuals  <- if (preset && model != "invarianceTestStrict") scale
+    gaps       <- if (model %in% c("invarianceTestConfigural", "invarianceTestMetric")) ordinal
     factorRows <- function(values) rows(values, if (preset) values)
     indicatorParameters <- list(parameter("loadings",   "Loadings",   rows(indicators, loadings)),
                                 parameter("intercepts", "Intercepts", rows(indicators, intercepts)))
     if (length(scale) > 0)
       indicatorParameters <- c(indicatorParameters, list(parameter("residualVariances", "Residual variances", rows(scale, residuals))))
+    if (spacing && length(ordinal) > 0)
+      indicatorParameters <- c(indicatorParameters, list(parameter("thresholdSpacing", "Spacing", rows(ordinal, gaps))))
     factorParameters <- list(parameter("variances", "Variances", factorRows(names)), parameter("means", "Means", factorRows(names)))
     if (length(names) == 2)
       factorParameters <- c(factorParameters, list(parameter("covariances", "Correlations", factorRows(paste(names, collapse = ":")))))
@@ -92,8 +97,9 @@ mnlfaOptions <- function(factors, moderators, moderatorTypes, models, ...) {
   for (model in models)
     options[[model]] <- TRUE
   options$factorScoreModel                 <- intersect(names(mnlfaModels), models)[1]   # the form's first model
-  options$includeIndividualModerationsList <- presetModeration(models, factors)
-  extra <- list(...)
+  extra   <- list(...)
+  spacing <- !is.null(extra[["thresholdSpacing"]]) && !identical(extra[["thresholdSpacing"]], "constant")
+  options$includeIndividualModerationsList <- presetModeration(models, factors, spacing)
   for (name in names(extra))
     options[[name]] <- extra[[name]]
   return(options)
@@ -344,26 +350,51 @@ test_that("Ordinal items with the probit link: fit table, thresholds and a thres
   expect_s3_class(results[["state"]][["figures"]][[plot[["data"]]]][["obj"]], "ggplot")
 })
 
-test_that("Threshold spacing follows the moderators selected for each indicator", {
+test_that("Threshold spacing: the Spacing settings choose the gaps, Configural and Metric free those of every ordinal indicator", {
   data <- ordinalData()
   data$Male <- mnlfaData("continuous.csv")$Male
-  key <- "invarianceTestMetric"
-  options <- mnlfaOptions(factors        = list(mnlfaFactor(1, c("o1", "o2", "o4", "o5"), type = "ordinal")),
-                          moderators     = list(mnlfaModerator("Age"), mnlfaModerator("Male")),
-                          moderatorTypes = c("scale", "scale"),
-                          models         = key)
-  # o1 is the anchor. Untick Age for o2, leaving Male checked and both moderators checked for o4 and o5.
-  indicators <- options$includeIndividualModerationsList[[1]]$moderationTypeList[[1]]
-  indicators$moderationParameterList[[2]]$moderationItemList[[2]]$excludedModerators <- '["Age"]'
-  options$includeIndividualModerationsList[[1]]$moderationTypeList[[1]] <- indicators
+  items  <- paste0("o", 1:5)
+  models <- c("invarianceTestConfigural", "invarianceTestMetric", "invarianceTestScalar")
   for (spacing in c("linear", "loglinear")) {
-    options$thresholdSpacing <- spacing
+    options <- mnlfaOptions(factors          = list(mnlfaFactor(1, items, type = "ordinal")),
+                            moderators       = list(mnlfaModerator("Age"), mnlfaModerator("Male")),
+                            moderatorTypes   = c("scale", "scale"),
+                            models           = models,
+                            thresholdSpacing = spacing)
+    # Metric: untick Age for the gaps of o2 (Spacing is the third indicator tab).
+    metric <- options$includeIndividualModerationsList[[2]]$moderationTypeList[[1]]
+    metric$moderationParameterList[[3]]$moderationItemList[[2]]$excludedModerators <- '["Age"]'
+    options$includeIndividualModerationsList[[2]]$moderationTypeList[[1]] <- metric
     spec     <- jaspSem:::.mnlfaReadSpec(options, decode = identity)
     prepared <- jaspSem:::.mnlfaPrepareData(spec, data)
-    model    <- do.call(MoFIA::mofia_model, jaspSem:::.mnlfaModelArgs(spec, prepared, key))
-    expect_identical(model$spacing_mod[, "Age"], c(o1 = FALSE, o2 = FALSE, o4 = TRUE, o5 = TRUE))
-    expect_identical(model$spacing_mod[, "Male"], c(o1 = FALSE, o2 = TRUE, o4 = TRUE, o5 = TRUE))
+    gaps     <- function(key) do.call(MoFIA::mofia_model, jaspSem:::.mnlfaModelArgs(spec, prepared, key))$spacing_mod
+    # o1 is the anchor: its loading and average threshold are invariant, its gaps are not.
+    expect_true(all(gaps("invarianceTestConfigural")))
+    expect_identical(gaps("invarianceTestMetric")[, "Age"], c(o1 = TRUE, o2 = FALSE, o3 = TRUE, o4 = TRUE, o5 = TRUE))
+    expect_true(all(gaps("invarianceTestMetric")[, "Male"]))
+    expect_false(any(gaps("invarianceTestScalar")))
   }
+  # Constant spacing ignores Spacing settings; Linear spacing without them is refused.
+  options$thresholdSpacing <- "constant"
+  expect_length(unlist(lapply(jaspSem:::.mnlfaReadSpec(options, decode = identity)$models, `[[`, "errors")), 0)
+  options <- mnlfaOptions(factors = list(mnlfaFactor(1, items, type = "ordinal")), moderators = list(mnlfaModerator("Age")),
+                          moderatorTypes = "scale", models = "invarianceTestMetric")
+  options$thresholdSpacing <- "linear"
+  errors <- jaspSem:::.mnlfaReadSpec(options, decode = identity)$models$invarianceTestMetric$errors
+  expect_true(any(grepl("threshold spacing", errors, fixed = TRUE)))
+})
+
+test_that("Threshold spacing: Metric fits the same whichever indicator is the anchor (all gaps free)", {
+  # Metric moves only the average thresholds and the factor mean, so another anchor is a reparameterization. (Configural
+  # is not anchor-invariant in general: linear loading moderation with a log-linear factor variance.)
+  data  <- ordinalData()
+  items <- paste0("o", 1:5)
+  fit   <- function(order) {
+    options <- mnlfaOptions(factors = list(mnlfaFactor(1, order, type = "ordinal")), moderators = list(mnlfaModerator("Age")),
+                            moderatorTypes = "scale", models = "invarianceTestMetric", thresholdSpacing = "linear")
+    fitTable(runMnlfa(data, options))[[1]][["minus2LL"]]
+  }
+  expect_equal(fit(items), fit(c("o3", setdiff(items, "o3"))), tolerance = 1e-6)
 })
 
 test_that("Nominal moderator and missing moderator values: cases excluded with a note, dummy-coded effects", {

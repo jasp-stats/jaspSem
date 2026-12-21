@@ -152,8 +152,11 @@
     paste("loading_moderation =", itemModText(itemMod("loadings"))),
     paste("threshold_moderation =", itemModText(itemMod("intercepts")))
   )
-  if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant"))
-    arguments <- c(arguments, paste("threshold_spacing =", .mnlfaQuote(spec[["thresholdSpacing"]])))
+  if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant")) {
+    spacing <- .mnlfaSpacingModeration(prepared, m, design, columns)
+    arguments <- c(arguments, paste("threshold_spacing =", .mnlfaQuote(spec[["thresholdSpacing"]])),
+                   paste("spacing_moderation =", if (isFALSE(spacing)) "FALSE" else itemModText(spacing)))
+  }
   arguments <- c(arguments,
                  paste("resvar_moderation =", itemModText(itemMod("residualVariances"))),
                  paste("mean_moderation =", factorMod("means")),

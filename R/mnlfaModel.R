@@ -19,8 +19,8 @@
 
 #' The exact argument list of mofia_model() for one enabled model
 #'
-#' MoFIA derives spacing moderation from each item's threshold moderation by default.
-#' Names are the internal (encoded) column names.
+#' With Linear or Log-linear spacing, `spacing_moderation` is always given explicitly (the Spacing settings); MoFIA's
+#' default would instead derive it from the threshold moderation. Names are the internal (encoded) column names.
 #' @noRd
 .mnlfaModelArgs <- function(spec, prepared, model) {
   m      <- spec[["models"]][[model]]
@@ -43,9 +43,28 @@
     sparse               = 5,
     rescor               = spec[["rescor"]]
   )
-  if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant"))
-    args[["threshold_spacing"]] <- spec[["thresholdSpacing"]]
+  if (!identical(spec[["thresholdSpacing"]] %||% "constant", "constant")) {
+    args[["threshold_spacing"]]  <- spec[["thresholdSpacing"]]
+    args[["spacing_moderation"]] <- .mnlfaSpacingModeration(prepared, m, design)
+  }
   return(args)
+}
+
+#' The spacing moderation of a model with Linear or Log-linear threshold spacing
+#'
+#' The indicators ticked under Spacing, with their moderator columns as for the other indicator parameters. With the
+#' Intercepts/Thresholds settings, they then concern the average threshold of each indicator. Indicators with fewer than
+#' three observed categories have no gaps (binary items, or ordinal items with only two categories in the data) and are
+#' left out. FALSE if no indicator remains: all gaps are then invariant.
+#' @noRd
+.mnlfaSpacingModeration <- function(prepared, m, design, columns = design[["columns"]]) {
+  moderation <- .mnlfaItemModeration(m, "thresholdSpacing", design, columns)
+  items      <- if (is.list(moderation)) names(moderation) else moderation
+  data       <- prepared[["data"]]
+  gaps       <- items[vapply(items, function(item) length(unique(stats::na.omit(data[[item]]))) >= 3, TRUE)]
+  if (length(gaps) == 0)
+    return(FALSE)
+  return(if (is.list(moderation)) moderation[gaps] else gaps)
 }
 
 #' The moderated loadings, intercepts (thresholds), or residual variances as mofia_model() takes them

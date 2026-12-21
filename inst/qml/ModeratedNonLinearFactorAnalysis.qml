@@ -51,6 +51,9 @@ Form
 	})
 	readonly property string interceptsLabel: !hasOrdinalIndicators ? qsTr("Intercepts")
 		: hasScaleIndicators ? qsTr("Intercepts/Thresholds") : qsTr("Thresholds")
+	// The gaps between thresholds get their own "Spacing" tabs only with Linear or Log-linear spacing and an ordinal
+	// indicator. The tabs then move the gaps; the Intercepts/Thresholds tabs move each indicator's average threshold.
+	readonly property bool showSpacingTab: hasOrdinalIndicators && thresholdSpacingDropDown.currentValue !== "constant"
 
 	function rememberRow(key, value, preset, exclusions = [])
 	{
@@ -155,14 +158,21 @@ Form
 				defaultAnchorIndicators.indexOf(item) === -1;
 		if (parameter === "residualVariances")
 			return model !== "invarianceTestStrict";
+		// Gaps are not needed to identify the model: Configural and Metric let every ordinal indicator's gaps vary,
+		// anchors included (an anchor keeps its loading and average threshold invariant).
+		if (parameter === "thresholdSpacing")
+			return model === "invarianceTestConfigural" || model === "invarianceTestMetric";
 		return true;
 	}
 
-	function getValuesModOptions(type, factorCount, hasScale, bindingRevision) {
+	// `spacing`: add the Spacing tab (moderation settings only, not the plots).
+	function getValuesModOptions(type, factorCount, hasScale, bindingRevision, spacing = false) {
 		if (type === "indicators") {
 			const indicatorValues = [{value: "loadings", label: qsTr("Loadings")}, {value: "intercepts", label: interceptsLabel}];
 			if (hasScale)
 				indicatorValues.push({value: "residualVariances", label: qsTr("Residual variances")});
+			if (spacing)
+				indicatorValues.push({value: "thresholdSpacing", label: qsTr("Spacing")});
 			return sourceRows(indicatorValues, bindingRevision);
 		}
 		const values = [{value: "variances", label: qsTr("Variances")}, {value: "means", label: qsTr("Means")}];
@@ -400,10 +410,11 @@ Form
 			optionKey: "keyValue"
 			optionKeyLabel: "keyLabel"
 			id: modFirstLayer
-			// Bind the factor titles before reconciling the saved factor tabs.
-			depends: [factors]
+			// Bind the factor titles and the threshold spacing (it decides whether the Spacing tabs exist) before
+			// reconciling the saved tabs.
+			depends: [factors, thresholdSpacingDropDown]
 			addItemManually: false
-			info: qsTr("For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept or thresholds are unticked by default.")
+			info: qsTr("For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. With Linear or Log-linear threshold spacing, a Spacing tab sets which moderators change the gaps between the thresholds of each ordinal indicator. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept or thresholds are unticked by default.")
 			rowComponent: TabView
 			{
 				id: modSecondLayer
@@ -427,7 +438,7 @@ Form
 					// Refresh saved tab labels and keep the options for matching keys.
 					onInitializedChanged: if (initialized) bindingRevision++;
 					tabButtonWidth: (moderationTypeValue === "indicators" && hasScaleIndicators ? 165 : 100) * jaspTheme.uiScale
-					values: getValuesModOptions(moderationTypeValue, factorCount, hasScaleIndicators, bindingRevision)
+					values: getValuesModOptions(moderationTypeValue, factorCount, hasScaleIndicators, bindingRevision, showSpacingTab)
 					rowComponent: ComponentsList
 					{
 						id: modFourthLayer
@@ -443,7 +454,8 @@ Form
 						// later had no variance and mean rows and the models were refused. The rows are rebuilt once after loading
 						// (sourceRows), so that files saved with such missing rows get them back.
 						source: modThirdLayer.moderationTypeValue == "indicators" ?
-							[{name: factors.name, use: rowValue == "residualVariances" ? "type=scale" : ""}] : []
+							[{name: factors.name, use: rowValue == "residualVariances" ? "type=scale" :
+															rowValue == "thresholdSpacing" ? "type=ordinal" : ""}] : []
 						values: modThirdLayer.moderationTypeValue == "indicators" ? [] :
 							// `initialized` only once the factor titles exist: jaspSyntax 1.4.8 (JASP's CI) binds the options
 							// repeatedly before the titles arrive, and each re-evaluation then set an empty row list, which
@@ -584,6 +596,7 @@ Form
 
 		DropDown
 		{
+			id: thresholdSpacingDropDown
 			name: "thresholdSpacing"
 			label: qsTr("Threshold spacing")
 			values: [
@@ -593,7 +606,7 @@ Form
 			]
 			startValue: "constant"
 			enabled: hasOrdinalIndicators
-			info: qsTr("Thresholds are the cutoffs between response categories. In Moderation Options, open Indicators and select moderators for each ordinal indicator under Thresholds or Intercepts/Thresholds. With Constant spacing (the default), a selected moderator shifts all thresholds together. With Linear or Log-linear spacing, it can also change the gaps between thresholds. An unchecked moderator affects neither the thresholds nor their spacing for that indicator. Binary items have one threshold and no gaps.")
+			info: qsTr("Thresholds are the cutoffs between response categories. With Constant spacing (the default), a moderator selected for an ordinal indicator under Thresholds or Intercepts/Thresholds (Moderation Options, Indicators) shifts all its thresholds together. With Linear or Log-linear spacing, a Spacing tab appears next to it: moderators selected there change the gaps between the indicator's thresholds, and those under Thresholds then shift its average threshold. Configural and Metric let the gaps of every ordinal indicator vary, anchors included, because an anchor only needs an invariant loading and average threshold. Binary items have one threshold and no gaps; their Spacing settings are ignored.")
 		}
 
 		// One residual correlation, part of every model's definition: two indicators (continuous, ordinal, or one of each)
