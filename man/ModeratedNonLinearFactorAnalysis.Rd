@@ -87,7 +87,7 @@ Defaults to \code{FALSE}.}
 
 \item{factors, }{Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.}
 
-\item{includeIndividualModerationsList, }{For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. With Linear or Log-linear threshold spacing, a Spacing tab sets which moderators change the gaps between the thresholds of each ordinal indicator. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept or thresholds are unticked by default.}
+\item{includeIndividualModerationsList, }{For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. With Linear or Log-linear spacing, use the Threshold spacing tab to choose which moderators change the gaps between each ordinal indicator's thresholds. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept or thresholds are unticked by default.}
 
 \item{indicatorPreprocessing, }{Choose the units for continuous indicators before fitting. Centering shifts zero to the sample mean. Z-standardizing also expresses values in sample standard deviation units. JASP uses the observed values in the analysed sample and keeps ordinal response categories as entered.
 \itemize{
@@ -111,7 +111,7 @@ Defaults to \code{FALSE}.}
 \item{invarianceTestStrict, }{Preset: as Scalar, but no residual variance depends on the moderators. With only ordinal indicators, Scalar and Strict are the same model.
 Defaults to \code{FALSE}.}
 
-\item{moderatorInteractionTerms, }{Include interactions between pairs of moderators.}
+\item{moderatorInteractionTerms, }{Choose which moderator pairs can interact across the selected models.}
 
 \item{moderators, }{Variables that can moderate the measurement model. Scale moderators with more than two distinct values are standardized on the analysed cases (effects per standard deviation); with two values they are coded 0 for the lower value (the reference group) and 1 for the higher value. Nominal moderators are dummy coded against their first level. Cases with a missing moderator value are excluded.}
 
@@ -156,7 +156,7 @@ Defaults to \code{FALSE}.}
 \item{syncAnalysisBox, }{Fit the models. While unchecked, they are not fitted (the fit per group still runs).
 Defaults to \code{FALSE}.}
 
-\item{thresholdSpacing, }{Thresholds are the cutoffs between response categories. With Constant spacing (the default), a moderator selected for an ordinal indicator under Thresholds or Intercepts/Thresholds (Moderation Options, Indicators) shifts all its thresholds together. With Linear or Log-linear spacing, a Spacing tab appears next to it: moderators selected there change the gaps between the indicator's thresholds, and those under Thresholds then shift its average threshold. Configural and Metric let the gaps of every ordinal indicator vary, anchors included, because an anchor only needs an invariant loading and average threshold. Binary items have one threshold and no gaps; their Spacing settings are ignored.
+\item{thresholdSpacing, }{Thresholds are the cutoffs between response categories. With Constant spacing (the default), a moderator selected for an ordinal indicator under Thresholds or Intercepts/Thresholds (Moderation Options, Indicators) shifts all its thresholds together. With Linear or Log-linear spacing, moderators selected on the Threshold spacing tab change the gaps between thresholds. Those selected under Thresholds or Intercepts/Thresholds shift the average threshold. Configural and Metric let the gaps of every ordinal indicator vary, anchors included, because an anchor only needs an invariant loading and average threshold. Binary items have only one threshold, so the Threshold spacing tab has no effect on them.
 \itemize{
   \item \code{"constant"} (default) : When a moderator shifts an item's thresholds, they all move by the same amount and the gaps stay fixed.
   \item \code{"linear"}: Moderators add to each gap. Fitting can fail if a gap reaches zero.
