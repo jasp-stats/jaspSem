@@ -392,7 +392,9 @@ test_that("Threshold spacing: Metric fits the same whichever indicator is the an
   fit   <- function(order) {
     options <- mnlfaOptions(factors = list(mnlfaFactor(1, order, type = "ordinal")), moderators = list(mnlfaModerator("Age")),
                             moderatorTypes = "scale", models = "invarianceTestMetric", thresholdSpacing = "linear")
-    fitTable(runMnlfa(data, options))[[1]][["minus2LL"]]
+    value <- fitTable(runMnlfa(data, options))[[1]][["minus2LL"]]
+    expect_true(is.numeric(value) && length(value) == 1L && is.finite(value))
+    value
   }
   expect_equal(fit(items), fit(c("o3", setdiff(items, "o3"))), tolerance = 1e-6)
 })
