@@ -7,7 +7,6 @@
 ModeratedNonLinearFactorAnalysis(
   data = NULL,
   version = "1",
-  addGroupVariableToData = FALSE,
   categoricalIndicatorLink = "logit",
   checkModelFitPerGroup = FALSE,
   errorCalculationMethod = "robustHuberWhite",
@@ -52,9 +51,6 @@ ModeratedNonLinearFactorAnalysis(
 )
 }
 \arguments{
-\item{addGroupVariableToData, }{Save the group of each case as a data column. The column stays in the data, and follows the moderators, while the check is off. Untick this box to remove the column.
-Defaults to \code{FALSE}.}
-
 \item{categoricalIndicatorLink, }{Choose how the model turns the factors, moderators, and thresholds into response probabilities for binary or ordinal indicators. Logit is the default.
 \itemize{
   \item \code{"logit"} (default) : Models the log-odds of responding in a category or above.

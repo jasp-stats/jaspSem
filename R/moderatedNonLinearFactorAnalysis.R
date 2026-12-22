@@ -37,8 +37,8 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
     jaspResults[["syncText"]] <- syncText
     syncText$dependOn(c("factors", "moderators"))
     syncText$position <- 0.01
-    .mnlfaAddGroupingVariableToData(jaspResults, dataset, options)
     .mnlfaMofiaScoreColumns(jaspResults, NULL, options)    # data columns last (see .mnlfaMofiaScoreColumns)
+    .mnlfaRemoveLegacyGroupColumn(jaspResults)
     return()
   }
 
@@ -63,11 +63,11 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   .mnlfaCreateContainer(jaspResults)
   .mnlfaFitPerGroup(jaspResults, dataset, options)
   .mnlfaFitPerGroupTable(jaspResults, options)
-  .mnlfaAddGroupingVariableToData(jaspResults, dataset, options)
 
-  # The factor-score columns are written or removed last: a column change refreshes JASP's column-name encoding during
+  # Change data columns last: a column change refreshes JASP's column-name encoding during
   # the run (observed in JASP Desktop 0.98.1; see .mnlfaMofiaScoreColumns).
   .mnlfaMofiaScoreColumns(jaspResults, mofia, options)
+  .mnlfaRemoveLegacyGroupColumn(jaspResults)
   return()
 }
 
@@ -94,7 +94,7 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
   .mnlfaRemoveLegacyFitTable(jaspResults)
   .mnlfaRemoveLegacyParameterTables(jaspResults)
   for (key in c("plotContainer", "syntaxContainer", "plotOptionsForQml", "legacyUnavailable", "dataState",
-                "addedGroupVarContainer"))
+                "addedGroupVarContainer", "groupVariableContainer", "groupVariableMessage"))
     if (!is.null(jaspResults[[key]]))
       jaspResults[[key]] <- NULL
   mainContainer <- jaspResults[["mainContainer"]]
@@ -108,15 +108,27 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
     for (key in paste0(rep(.mnlfaModelKeys, each = 2), c("State", "ModelState")))
       if (!is.null(mainContainer[[key]]))
         mainContainer[[key]] <- NULL
-  # Group fits and the saved group column of a build before the detrended check (equal-width ranges, no detrending) are
-  # recomputed. The marker has no dependencies, so it stays once set.
+  # Recompute group fits from builds that used equal-width ranges without detrending.
   if (is.null(jaspResults[["groupCheckMethod"]])) {
     if (!is.null(mainContainer) && !is.null(mainContainer[["checkModelFitPerGroupState"]]))
       mainContainer[["checkModelFitPerGroupState"]] <- NULL
-    for (key in c("groupContainer", "groupVariableContainer"))
-      if (!is.null(jaspResults[[key]]))
-        jaspResults[[key]] <- NULL
+    if (!is.null(jaspResults[["groupContainer"]]))
+      jaspResults[["groupContainer"]] <- NULL
     jaspResults[["groupCheckMethod"]] <- createJaspState("quantiles-detrended")
+  }
+  return()
+}
+
+# Older builds could save the group labels. A factor score may now use the same column name.
+.mnlfaRemoveLegacyGroupColumn <- function(jaspResults) {
+  previous <- jaspResults[["createdGroupNames"]]
+  if (!is.null(previous)) {
+    stale <- setdiff(previous$object, jaspResults[["mofiaScoreColumnNames"]]$object)
+    .mnlfaDeleteOwnColumns(stale)
+    # Retry a failed deletion on the next run.
+    left <- stale[vapply(stale, function(name)
+      isTRUE(try(jaspBase:::columnExists(name) && jaspBase:::columnIsMine(name), silent = TRUE)), TRUE)]
+    jaspResults[["createdGroupNames"]] <- if (length(left)) createJaspState(left)
   }
   return()
 }
@@ -503,51 +515,4 @@ ModeratedNonLinearFactorAnalysisInternal <- function(jaspResults, dataset, optio
                                       warning = function(w) invokeRestart("muffleWarning")),
                   error = function(e) NULL)
   return(vapply(measures, function(m) if (!is.na(m) && m %in% names(all)) as.numeric(all[[m]]) else NA_real_, numeric(1)))
-}
-
-##### HELPER #####
-# Saves the group of each case as a data column. The column stays, and follows the moderators, while the check is off,
-# so that it can be used without the table. It is removed when its option is switched off or there are no groups.
-.mnlfaAddGroupingVariableToData <- function(jaspResults, dataset, options) {
-
-  colNameR <- gettext("addedGroupVariable")
-  oldNames <- jaspResults[["createdGroupNames"]]$object
-  group    <- if (options[["addGroupVariableToData"]] && length(options[["moderators"]]) > 0)
-    .mnlfaGroupCases(dataset, options)[["group"]]
-  if (all(is.na(group))) {
-    .mnlfaDeleteOwnColumns(union(colNameR, oldNames))
-    return()
-  }
-  if (!is.null(jaspResults[["groupVariableContainer"]]))
-    return()
-
-  deps <- c("moderators", "splitContinuousVariablesIntoGroups", "addGroupVariableToData")
-
-  # A column of this name that the analysis did not create is left alone; a message says so, and the other output stays.
-  if (!.mnlfaColumnAvailable(colNameR)) {
-    if (is.null(jaspResults[["groupVariableMessage"]])) {
-      message <- createJaspHtml(text = gettextf("The group variable was not saved: the data already contain a column named '%s' that was not created by this analysis. Rename or remove that column, then switch 'Add group variable to data' off and on.", colNameR))
-      message$dependOn(deps)
-      message$position <- 1.5    # below the fit per group
-      jaspResults[["groupVariableMessage"]] <- message
-    }
-    return()
-  }
-  if (!is.null(jaspResults[["groupVariableMessage"]]))
-    jaspResults[["groupVariableMessage"]] <- NULL
-
-  container <- createJaspContainer()
-  container$dependOn(deps)
-
-  container[["addedGroupVar"]] <- jaspBase::createJaspColumn(colNameR)
-  # TODO: this needs ot be fixed, see also: https://github.com/jasp-stats/INTERNAL-jasp/issues/2813
-  container[["addedGroupVar"]]$setNominal(group)
-
-  jaspResults[["groupVariableContainer"]] <- container
-
-  # a column saved under another name (e.g. in another language) is not needed anymore
-  .mnlfaDeleteOwnColumns(setdiff(oldNames, colNameR))
-  jaspResults[["createdGroupNames"]] <- createJaspState(colNameR)
-
-  return()
 }

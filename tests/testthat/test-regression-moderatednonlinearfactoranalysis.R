@@ -20,3 +20,21 @@ test_that("Scalar and Strict ignore spacing differences only for indicators with
   expect_true(hasNote("o5"))
   expect_false(hasNote("o2"))
 })
+
+test_that("Retiring the group column preserves factor scores and columns owned by others", {
+  expect_false("addGroupVariableToData" %in% names(formals(jaspSem::ModeratedNonLinearFactorAnalysis)))
+  results <- new.env(parent = emptyenv())
+  results$createdGroupNames <- list(object = c("oldGroup", "userColumn", "score"))
+  results$mofiaScoreColumnNames <- list(object = "score")
+  columns <- results$createdGroupNames$object
+  testthat::local_mocked_bindings(
+    columnExists = function(name) name %in% columns,
+    columnIsMine = function(name) name != "userColumn",
+    columnDelete = function(name) columns <<- setdiff(columns, name),
+    .package = "jaspBase"
+  )
+
+  jaspSem:::.mnlfaRemoveLegacyGroupColumn(results)
+  expect_identical(columns, c("userColumn", "score"))
+  expect_null(results$createdGroupNames)
+})

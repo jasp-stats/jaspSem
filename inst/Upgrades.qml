@@ -59,6 +59,19 @@ Upgrades
 
 	Upgrade
 	{
+		functionName:	"ModeratedNonLinearFactorAnalysis"
+		fromVersion:	"0.98.0.1"
+		toVersion:		"0.98.0.2"
+
+		ChangeRemove
+		{
+			name:		"addGroupVariableToData"
+			condition:	function(options) { return options["addGroupVariableToData"] !== undefined; }
+		}
+	}
+
+	Upgrade
+	{
 		functionName: 		"SEMSimple"
 		newFunctionName:	"SEM"
 		fromVersion:		"0.14.3"
