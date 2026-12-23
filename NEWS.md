@@ -19,6 +19,7 @@
 
 ## Added
 * New analysis: Bayesian structural equation modeling (BSEM).
+* BSEM: option to display standardized parameter estimates (all, latents, or except exogenous covariates).
 * MNLFA: new **Estimation Options** section with an **Indicator preprocessing** option (None / Center / Z-standardize) that transforms all indicator variables before the mxsem script is built.
 * MNLFA: new **Show warnings** checkbox in the Output Options section that prints captured OpenMx warning text above the Global Invariance Fit table.
 * MNLFA: Global Invariance Fit table now adds a per-model footnote whenever the OpenMx optimizer status is anything other than OK (e.g. "Non-convex Hessian", "OK/Gradient").

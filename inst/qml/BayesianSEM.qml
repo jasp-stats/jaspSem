@@ -336,6 +336,19 @@ Form
 				name: "ciLevel"
 				info: qsTr("Width of the Bayesian credible interval for parameter estimates.")
 			}
+			CheckBox
+			{
+				name: "standardizedEstimate"; label: qsTr("Standardized estimates")
+				info: qsTr("Display the posterior summaries of the standardized parameter estimates.")
+				RadioButtonGroup
+				{
+					name: "standardizedEstimateType"
+					info: qsTr("Type of standardization.")
+					RadioButton { value: "all";		label: qsTr("All"); checked: true;				info: qsTr("Standardize based on variances of both observed and latent variables.") }
+					RadioButton { value: "latents";	label: qsTr("Latents");							info: qsTr("Standardize based on latent variable variances only.") }
+					RadioButton { value: "nox";		label: qsTr("Except exogenous covariates");		info: qsTr("Standardize based on variances of observed and latent variables, excluding exogenous covariates.") }
+				}
+			}
 			CheckBox { name: "posteriorPredictivePvalue";	label: qsTr("Posterior predictive p-value");	info: qsTr("Compute the posterior predictive p-value (PPP) using the chi-square discrepancy measure to assess global model fit.") }
 			CheckBox { name: "looComparison";				label: qsTr("LOO model comparison");			checked: false;	info: qsTr("Compare multiple model tabs using leave-one-out predictive performance.") }
 			CheckBox { name: "additionalFitMeasures";		label: qsTr("Additional fit measures");			info: qsTr("Display additional Bayesian model fit measures.") }
