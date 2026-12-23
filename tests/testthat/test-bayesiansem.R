@@ -20,7 +20,7 @@ model <- "
 options <- jaspTools::analysisOptions("BayesianSEM")
 options$models <- list(list(
   name   = "Model 1",
-  syntax = list(model = model, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4"))
+  syntax = list(modelOriginal = model, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4"))
 ))
 options$mcmcBurnin   <- 100L
 options$mcmcSamples  <- 200L
@@ -109,7 +109,7 @@ test_that("Fit Indices table results match", {
 test_that("Model Fit table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_fittab"]][["data"]]
   expect_bsem_table(table,
-                                 list(1906.36346173569, 1905.83340954543, "Model 1", 75, 0.1575, 1905.62733904596,
+                                 list(1906.36346173569, 1905.83340954543, "Model 1", 75, 0.1425, 1905.62733904596,
                                       15, 15))
 })
 
@@ -183,7 +183,7 @@ options_mg_released_loading$priorPredictiveReplicates <- 10L
 options_mg_released_loading$group                 <- "group"
 options_mg_released_loading$equalLoading          <- TRUE
 options_mg_released_loading$additionalFitMeasures <- FALSE
-options_mg_released_loading$freeParameters        <- list(model = "ind60 =~ x2", columns = list(), modelOriginal = "")
+options_mg_released_loading$freeParameters        <- list(modelOriginal = "ind60 =~ x2", columns = "x2")
 
 # blavaan/Stan corrupts future.globals.method.default to NULL after the first MCMC run;
 # reset it to the correct default before each subsequent run.
@@ -307,8 +307,8 @@ options_mm <- options
 options_mm$additionalFitMeasures <- FALSE
 options_mm$looComparison         <- TRUE
 options_mm$models <- list(
-  list(name = "Model 1", syntax = list(model = model,        columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4"))),
-  list(name = "Model 2", syntax = list(model = model_no_reg, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4")))
+  list(name = "Model 1", syntax = list(modelOriginal = model,        columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4"))),
+  list(name = "Model 2", syntax = list(modelOriginal = model_no_reg, columns = c("x1", "x2", "x3", "y1", "y2", "y3", "y4")))
 )
 
 options("future.globals.method.default" = c("ordered", "dfs"))

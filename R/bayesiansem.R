@@ -27,6 +27,10 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
 
   modelContainer <- .bayesiansemModelContainer(jaspResults)
 
+  # preloaded data can lack the model columns, e.g., with a space in the model name (seen in jaspTools)
+  if (ready)
+    dataset <- .semReadData(dataset, options)
+
   # check for errors
   .bayesiansemCheckErrors(dataset, options, runAllowed, modelContainer)
 
@@ -655,6 +659,7 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
       if (!is.na(pppValues[j])) next
       pppValues[j] <- tryCatch({
         options("future.globals.method.default" = c("ordered", "dfs"))
+        .setSeedJASP(options) # ppmc draws new data, blavaan's seed does not cover it
         ppmcResult <- blavaan::ppmc(blavaanResults[[j]], fit.measures = "chisq")
         as.numeric(ppmcResult@PPP[["fit.indices"]]["chisq"])
       }, error = function(e) NA_real_)
