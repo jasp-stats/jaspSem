@@ -106,6 +106,24 @@ test_that("Fit Indices table results match", {
                                  ))
 })
 
+test_that("Posterior prediction omits Stan runtime state and preserves the cached fit", {
+  fits <- Filter(function(x) is.list(x) && length(x) == 1L && inherits(x[[1]], "blavaan"),
+                 results[["state"]][["other"]])
+  expect_gt(length(fits), 0L)
+  fit <- fits[[1]][[1]]
+  stan <- fit@external[["mcmcout"]]
+  runtime <- stan@.MISC
+  keys <- ls(runtime, all.names = TRUE)
+
+  prediction <- jaspSem:::.bsemPpmcFit(fit)
+  draws <- prediction@external[["mcmcout"]]
+  expect_false(identical(draws@.MISC, runtime))
+  expect_false(exists("stan_fit_instance", envir = draws@.MISC, inherits = FALSE))
+  expect_identical(draws@sim, stan@sim)
+  expect_identical(fit@external[["mcmcout"]]@.MISC, runtime)
+  expect_identical(ls(runtime, all.names = TRUE), keys)
+})
+
 test_that("The posterior predictive p-value is available and between zero and one", {
   fit <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_fittab"]]
   ppp <- fit[["data"]][[1]][["PPP"]]

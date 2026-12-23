@@ -571,6 +571,15 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
   return(syntax)
 }
 
+.bsemPpmcFit <- function(fit) {
+  # ppmc uses the sampled draws. Exporting the live Stan instance can exceed
+  # the future size limit. Replace the environment only on this copy of the fit.
+  if (inherits(fit@external[["mcmcout"]], "stanfit"))
+    fit@external[["mcmcout"]]@.MISC <- new.env(parent = emptyenv())
+
+  return(fit)
+}
+
 # output functions
 
 .bayesiansemFitTab <- function(jaspResults, modelContainer, dataset, options, ready) {
@@ -660,7 +669,7 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
       value <- tryCatch({
         options("future.globals.method.default" = c("ordered", "dfs"))
         .setSeedJASP(options) # ppmc draws new data, blavaan's seed does not cover it
-        ppmcResult <- blavaan::ppmc(blavaanResults[[j]], fit.measures = "chisq")
+        ppmcResult <- blavaan::ppmc(.bsemPpmcFit(blavaanResults[[j]]), fit.measures = "chisq")
         as.numeric(ppmcResult@PPP[["fit.indices"]]["chisq"])
       }, error = identity)
 

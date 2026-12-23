@@ -27,6 +27,7 @@
 * All analyses: added contextual help text to all output tables, containers, and QML controls ([PR #360](https://github.com/jasp-stats/jaspSem/pull/360))
 
 ## Fixed
+* Bayesian SEM now excludes unused Stan runtime data from posterior prediction. This prevents missing posterior predictive p-values when that data pushes the calculation over the memory limit.
 * Bayesian SEM now explains missing posterior predictive p-values in the Model Fit table.
 * Structural Equation Modeling with a variance-covariance matrix as input used the wrong rows of the matrix unless the model contained the first variables of the matrix, which gave wrong results without an error. Data that is not a square, symmetric matrix now gives an error.
 * SEM: sampling weights dropdown now only offers scale variables, and negative or missing weights give a clear error.
