@@ -70,7 +70,9 @@ SEMInternal <- function(jaspResults, dataset, options, ...) {
   if (!is.null(dataset) && ncol(dataset) > 0L) return(dataset)
 
   if (options[["dataType"]] == "raw") {
-    variablesToRead <- if (options[["group"]] == "") character() else options[["group"]]
+    # not every caller has sampling weights, c() drops a missing option
+    variablesToRead <- c(options[["group"]], options[["samplingWeights"]])
+    variablesToRead <- variablesToRead[variablesToRead != ""]
     for (model in options[["models"]])
       variablesToRead <- unique(c(variablesToRead, model[["columns"]]))
 
