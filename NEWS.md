@@ -1,7 +1,7 @@
 # jaspSem Changelog
 
 > **HOW TO READ AND UPDATE THIS CHANGELOG:**
-> 
+>
 > This document follows a modified [Keep a Changelog](https://keepachangelog.com/) format adapted for the R/JASP ecosystem. Releases are listed in reverse chronological order (newest first).
 > As an example see [jaspModuleTemplate](https://github.com/jasp-stats/jaspModuleTemplate/blob/master/NEWS.md)
 > * **Adding New Changes (For Contributors):** All new commits should be logged at the very top of the file under the `# jaspSem (development version)` header. Place your bullet point under the appropriate category (`## Added`, `## Fixed`, etc.). 
@@ -18,6 +18,8 @@
 # jaspSem (development version)
 
 ## Added
+* New analysis: Bayesian structural equation modeling (BSEM).
+* BSEM: option to display standardized parameter estimates (all, latents, or except exogenous covariates).
 * MNLFA: new **Estimation Options** section with an **Indicator preprocessing** option (None / Center / Z-standardize) that transforms all indicator variables before the mxsem script is built.
 * MNLFA: new **Show warnings** checkbox in the Output Options section that prints captured OpenMx warning text above the Global Invariance Fit table.
 * MNLFA: Global Invariance Fit table now adds a per-model footnote whenever the OpenMx optimizer status is anything other than OK (e.g. "Non-convex Hessian", "OK/Gradient").
@@ -26,6 +28,9 @@
 * All analyses: added contextual help text to all output tables, containers, and QML controls ([PR #360](https://github.com/jasp-stats/jaspSem/pull/360))
 
 ## Fixed
+* Bayesian SEM now excludes unused Stan runtime data from posterior prediction. This prevents missing posterior predictive p-values when that data pushes the calculation over the memory limit.
+* Bayesian SEM now explains missing posterior predictive p-values in the Model Fit table.
+* BSEM: the number of prior predictive replicates is now limited to the number of prior predictive samples.
 * Structural Equation Modeling with a variance-covariance matrix as input used the wrong rows of the matrix unless the model contained the first variables of the matrix, which gave wrong results without an error. Data that is not a square, symmetric matrix now gives an error.
 * SEM: sampling weights dropdown now only offers scale variables, and negative or missing weights give a clear error.
 * MNLFA: fixed a bug where the estimated-parameter count `k` silently under-counted when the Hessian was singular (some SEs were `NA`). The wrong `k` propagated into AIC, BIC, SABIC, and Δdf, producing incorrect LRT p-values. `k` now matches `summary(mxRun(...))$estimatedParameters`.
