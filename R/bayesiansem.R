@@ -939,7 +939,7 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
 
   params <- createJaspContainer(gettext("Parameter Estimates"))
   params$position <- 1
-  params$dependOn(c("ciLevel", "convergenceDiagnostics"))
+  params$dependOn(c("ciLevel", "convergenceDiagnostics", "standardizedEstimate", "standardizedEstimateType"))
 
   modelContainer[["params"]] <- params
 
@@ -947,16 +947,67 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
   if (is.null(cachedResults) || length(cachedResults) == 0)
     return()
 
-  if (length(options[["models"]]) < 2) {
-    .bayesiansemParameterTables(cachedResults[[1]], NULL, params, options, ready, modelContainer, dataset)
+  # the models of the cached fits, the form can differ from these while 'runAnalysis' is off
+  cachedModels <- modelContainer[["bsemCachedModels"]][["object"]]
+
+  if (length(cachedResults) < 2) {
+    .bayesiansemParameterTables(cachedResults[[1]], cachedModels[[1]], NULL, params, options, ready, modelContainer, dataset)
   } else {
-    for (i in seq_along(options[["models"]])) {
-      .bayesiansemParameterTables(cachedResults[[i]], options[["models"]][[i]], params, options, ready, modelContainer, dataset)
+    for (i in seq_along(cachedResults)) {
+      .bayesiansemParameterTables(cachedResults[[i]], cachedModels[[i]], cachedModels[[i]], params, options, ready,
+                                  modelContainer, dataset)
     }
   }
 }
 
-.bayesiansemParameterTables <- function(fit, model, parentContainer, options, ready, modelContainer, dataset) {
+# posterior draws of the standardized parameters, one column per parameter
+.bayesiansemStandardizedDraws <- function(modelContainer, fit, fitModel, options) {
+  type <- switch(options[["standardizedEstimateType"]],
+                 "all"     = "std.all",
+                 "latents" = "std.lv",
+                 "nox"     = "std.nox")
+  key   <- paste(type, fitModel[["name"]], fitModel[["syntax"]], sep = "\n")
+  cache <- modelContainer[["bsemCachedStandardizedDraws"]][["object"]]
+
+  if (!is.null(cache[[key]]))
+    return(cache[[key]])
+
+  draws <- blavaan::standardizedPosterior(fit, type = type)
+
+  if (is.null(cache)) {
+    modelContainer[["bsemCachedStandardizedDraws"]] <- createJaspState(stats::setNames(list(draws), key))
+    modelContainer[["bsemCachedStandardizedDraws"]]$dependOn(optionsFromObject = modelContainer)
+  } else {
+    cache[[key]] <- draws
+    modelContainer[["bsemCachedStandardizedDraws"]]$object <- cache
+  }
+
+  return(draws)
+}
+
+# replace the posterior summaries in the parameter table by those of the standardized draws
+.bayesiansemStandardizeParamTable <- function(paramTable, draws, ciProbs) {
+  keys <- paste0(paramTable$lhs, paramTable$op, paramTable$rhs)
+  if (max(paramTable$group) > 1)
+    keys <- paste0(keys, ".g", paramTable$group)
+
+  # rows without draws stay empty, they must not show the unstandardized values
+  paramTable$est <- paramTable$se <- paramTable$ci.lower <- paramTable$ci.upper <- NA_real_
+
+  columns <- match(keys, colnames(draws))
+  for (i in which(!is.na(columns))) {
+    x  <- draws[, columns[i]]
+    ci <- quantile(x, probs = ciProbs, na.rm = TRUE)
+    paramTable$est[i]      <- mean(x, na.rm = TRUE)
+    paramTable$se[i]       <- sd(x, na.rm = TRUE)
+    paramTable$ci.lower[i] <- ci[1]
+    paramTable$ci.upper[i] <- ci[2]
+  }
+
+  return(paramTable)
+}
+
+.bayesiansemParameterTables <- function(fit, fitModel, model, parentContainer, options, ready, modelContainer, dataset) {
   if (!ready) return()
   if (is.null(fit)) return()
   if (is.null(model)) {
@@ -1020,6 +1071,15 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
     }
   }
 
+  standardizationError <- NULL
+  if (options[["standardizedEstimate"]]) {
+    draws <- try(.bayesiansemStandardizedDraws(modelContainer, fit, fitModel, options))
+    if (isTryError(draws))
+      standardizationError <- gettextf("Standardized estimates could not be computed: %s", .extractErrorMessage(draws))
+    else
+      paramTable <- .bayesiansemStandardizeParamTable(paramTable, draws, ciProbs)
+  }
+
   # Map group numbers to group labels for multigroup models
   if (options[["group"]] != "") {
     groupLabels <- lavaan::lavInspect(fit, "group.label")
@@ -1040,7 +1100,8 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
       tab$addColumnInfo(name = "rhs",      title = gettext(rhsTitle),      type = "string")
     tab$addColumnInfo(name = "label",      title = "",                     type = "string")
     tab$addColumnInfo(name = "prior",      title = gettext("Prior"),       type = "string")
-    tab$addColumnInfo(name = "est",        title = gettext("Post. Mean"),  type = "number")
+    estTitle <- if (options[["standardizedEstimate"]]) gettext("Std. Post. Mean") else gettext("Post. Mean")
+    tab$addColumnInfo(name = "est",        title = estTitle,               type = "number")
     tab$addColumnInfo(name = "se",         title = gettext("Post. SD"),    type = "number")
     tab$addColumnInfo(name = "ci.lower",   title = gettext("Lower"),       type = "number", overtitle = ciOvertitle)
     tab$addColumnInfo(name = "ci.upper",   title = gettext("Upper"),       type = "number", overtitle = ciOvertitle)
@@ -1049,6 +1110,17 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
       tab$addColumnInfo(name = "neff",     title = gettext("ESS"),         type = "number", format = "dp:0")
       if (any(data$rhat > 1.05, na.rm = TRUE))
         tab$addFootnote(gettext("Some parameters have Rhat > 1.05, indicating potential non-convergence."))
+    }
+    if (options[["standardizedEstimate"]]) {
+      if (options[["convergenceDiagnostics"]])
+        tab$addFootnote(gettext("Priors, Rhat, and ESS refer to the unstandardized parameters."))
+      else
+        tab$addFootnote(gettext("Priors refer to the unstandardized parameters."))
+    }
+    if (!is.null(standardizationError)) {
+      tab$setError(standardizationError)
+      pecont[[key]] <- tab
+      return()
     }
     cols <- c("lhs", "label", "prior", "est", "se", "ci.lower", "ci.upper")
     if (options[["convergenceDiagnostics"]]) cols <- c(cols, "rhat", "neff")

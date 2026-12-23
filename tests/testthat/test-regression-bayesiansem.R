@@ -467,3 +467,90 @@ test_that("Residual Variances table results match", {
                                       1.15205015243363, 0.0301222337991594, 4.03231453454266, 1.860334916366,
                                       "", "y4", "gamma(1,0.5)[sd]", 1.00210267084322))
 })
+
+
+# Standardized estimates
+options_std <- options
+options_std$additionalFitMeasures     <- FALSE
+options_std$posteriorPredictivePvalue <- FALSE
+options_std$tracePlots                <- FALSE
+options_std$standardizedEstimate      <- TRUE
+options_std$standardizedEstimateType  <- "all"
+
+options("future.globals.method.default" = c("ordered", "dfs"))
+set.seed(123)
+results <- jaspTools::runAnalysis("BayesianSEM", testthat::test_path("poldem_grouped.csv"), options_std, makeTests = FALSE)
+
+paramsTable <- function(results, key) {
+  results[["results"]][["modelContainer"]][["collection"]][["modelContainer_params"]][["collection"]][[paste0("modelContainer_params_", key)]]
+}
+
+test_that("Standardized estimates are labelled as such", {
+  fields <- paramsTable(results, "ind")[["schema"]][["fields"]]
+  estField <- Filter(function(field) field[["name"]] == "est", fields)[[1]]
+  expect_equal(estField[["title"]], "Std. Post. Mean")
+})
+
+test_that("Standardized Factor Loadings table results match", {
+  expect_bsem_table(paramsTable(results, "ind")[["data"]],
+                    list(0.84510152971091, 0.95384540499374, 0.908072969451243, "", "ind60", "", "x1", 0.0281520979681245,
+                         0.93387931174328, 0.999983932628466, 0.976316535788499, "", "ind60", "normal(0,10)", "x2",
+                         0.0182903742670975, 0.784078350589267, 0.919729553575754, 0.861395432706395, "", "ind60",
+                         "normal(0,10)", "x3", 0.0356053832903462, 0.639743988281828, 0.885881141513434, 0.780893317170973,
+                         "", "dem60", "", "y1", 0.062880793363245, 0.600762666872633, 0.84918637648785, 0.751768696986352,
+                         "", "dem60", "normal(0,10)", "y2", 0.0635332606754398, 0.530127503896695, 0.81015312179111,
+                         0.694006795691251, "", "dem60", "normal(0,10)", "y3", 0.0702010386639454, 0.805938626188143,
+                         0.983361438627952, 0.901584280576855, "", "dem60", "normal(0,10)", "y4", 0.0447449457647949))
+})
+
+test_that("Standardized Regression Coefficients table results match", {
+  expect_bsem_table(paramsTable(results, "reg")[["data"]],
+                    list(0.212218981310153, 0.632351604639721, 0.438859741035181, "", "dem60", "normal(0,10)",
+                         "ind60", 0.108036056836091))
+})
+
+test_that("Standardized loading and residual variance of an indicator add up to one in every draw", {
+  loading  <- Filter(function(row) row[["rhs"]] == "x2", paramsTable(results, "ind")[["data"]])[[1]]
+  residual <- Filter(function(row) row[["lhs"]] == "x2", paramsTable(results, "var")[["data"]])[[1]]
+  nDraws   <- options_std$mcmcSamples * options_std$mcmcChains
+
+  # E[residual] = 1 - E[loading^2], with the posterior SD based on nDraws - 1
+  meanSquare <- loading[["est"]]^2 + loading[["se"]]^2 * (nDraws - 1) / nDraws
+  expect_equal(residual[["est"]], 1 - meanSquare, tolerance = 1e-8)
+})
+
+
+# Standardized latent variables in a multigroup model
+options_std_mg <- options_std
+options_std_mg$standardizedEstimateType <- "latents"
+options_std_mg$group                    <- "group"
+options_std_mg$equalLoading             <- TRUE
+options_std_mg$freeParameters           <- list(modelOriginal = "ind60 =~ x2", columns = "x2")
+
+options("future.globals.method.default" = c("ordered", "dfs"))
+set.seed(456)
+results <- jaspTools::runAnalysis("BayesianSEM", testthat::test_path("poldem_grouped.csv"), options_std_mg,
+                                  makeTests = FALSE)
+
+test_that("Standardizing the latents gives each exogenous factor a variance of one in every group", {
+  rows <- Filter(function(row) row[["lhs"]] == "ind60", paramsTable(results, "lvar")[["data"]])
+  expect_length(rows, 2L)
+  for (row in rows) {
+    expect_equal(row[["est"]], 1, tolerance = 1e-8)
+    expect_equal(row[["se"]],  0, tolerance = 1e-8)
+  }
+})
+
+test_that("Standardizing the latents leaves the residual variances of the indicators unstandardized", {
+  rows <- Filter(function(row) row[["lhs"]] == "y2", paramsTable(results, "var")[["data"]])
+  expect_length(rows, 2L)
+  for (row in rows)
+    expect_gt(row[["est"]], 1) # with all variables standardized it cannot exceed 1
+})
+
+test_that("Standardized multigroup tables have no empty estimates", {
+  for (key in c("ind", "reg", "lvar", "var")) {
+    estimates <- vapply(paramsTable(results, key)[["data"]], function(row) as.numeric(row[["est"]]), numeric(1))
+    expect_true(length(estimates) > 0L && all(is.finite(estimates)))
+  }
+})
