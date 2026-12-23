@@ -184,7 +184,7 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
   labels
 }
 
-.bayesiansemFormatEstimationError <- function(fitError, dataset, modelName, prefix) {
+.bayesiansemFormatEstimationError <- function(fitError, dataset, modelName, priorPredictive = FALSE) {
   err <- .extractErrorMessage(fitError)
   err <- sub("^[^:]*: ?", "", err)
 
@@ -193,10 +193,11 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
   if (grepl(c("no variance"), err))
     err <- gettext("One or more variables are constants or contain only missing values. ")
 
-  errmsg <- gettextf(prefix, err)
+  err <- .decodeVarsInMessage(names(dataset), err)
+  if (priorPredictive)
+    return(gettextf("Error in \"%1$s\" - Prior predictive estimation failed. Message: %2$s", modelName, err))
 
-  paste0("Error in \"", modelName, "\" - ",
-         .decodeVarsInMessage(names(dataset), errmsg))
+  return(gettextf("Error in \"%1$s\" - Estimation failed. Message: %2$s", modelName, err))
 }
 
 .bayesiansemComputeResults <- function(jaspResults, modelContainer, dataset, options, ready, runAllowed) {
@@ -280,8 +281,7 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
         .bayesiansemFormatEstimationError(
           fit,
           dataset,
-          options[["models"]][[i]][["name"]],
-          gettext("Estimation failed. Message: %s")
+          options[["models"]][[i]][["name"]]
         )
       )
       break
@@ -373,7 +373,7 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
         fit,
         dataset,
         options[["models"]][[i]][["name"]],
-        gettext("Prior predictive estimation failed. Message: %s")
+        priorPredictive = TRUE
       )
       break
     }
