@@ -166,6 +166,17 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
   utils::assignInNamespace("rtLayout", fixed, ns = "semPlot")
 }
 
+.semLavaanFit <- function(...) {
+  if (utils::packageVersion("lavaan") == "0.7-2") {
+    # Keep the specified factor scaling when lavaan would switch a weak marker.
+    # Switching a labeled marker can fix two loadings (lavaan issue #628).
+    args <- list(...)
+    args[["bad.marker.crit"]] <- 0
+    return(do.call(lavaan::sem, args))
+  }
+  lavaan::sem(...)
+}
+
 .sa.aco <- function (data = NULL, sample.cov, sample.nobs, model, sens.model,
                      opt.fun, d = NULL, paths = NULL, verbose = TRUE, max.value = Inf,
                      max.iter = 1000, e = 1e-10, n.of.ants = 10, k = 100, q = 1e-04,
@@ -177,11 +188,11 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
   if (n.of.sens.pars < 2)
     stop("Sensitivity model must have at least two sensitivity parameters or phantom coefficients.")
   if (is.null(data)) {
-    old.out = lavaan::sem(model = model, sample.cov = sample.cov,
-                          sample.nobs = sample.nobs, ...)
+    old.out = .semLavaanFit(model = model, sample.cov = sample.cov,
+                            sample.nobs = sample.nobs, ...)
   }
   else {
-    old.out = lavaan::sem(model = model, data = data, ...)
+    old.out = .semLavaanFit(model = model, data = data, ...)
   }
   old.par = lavaan::standardizedSolution(old.out, type = "std.all")
   old.fit <- lavaan::fitMeasures(old.out)
@@ -236,12 +247,12 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
 
     warnings <- options(warn = 2)
     if (is.null(data)) {
-      new.out = try(lavaan::sem(model = new.model, sample.cov = sample.cov,
-                                sample.nobs = sample.nobs, ...), silent = TRUE)
+      new.out = try(.semLavaanFit(model = new.model, sample.cov = sample.cov,
+                                  sample.nobs = sample.nobs, ...), silent = TRUE)
     }
     else {
-      new.out = try(lavaan::sem(model = new.model, data = data,
-                                ...), silent = TRUE)
+      new.out = try(.semLavaanFit(model = new.model, data = data,
+                                  ...), silent = TRUE)
     }
     if (isTRUE(class(new.out) == "try-error")) {
       next
@@ -361,13 +372,12 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
       warnings <- options(warn = 2)
       on.exit(options(warnings))
       if (is.null(data)) {
-        new.out = try(lavaan::sem(model = new.model,
-                                  sample.cov = sample.cov, sample.nobs = sample.nobs,
-                                  ...), TRUE)
+        new.out = try(.semLavaanFit(model = new.model,
+                                    sample.cov = sample.cov, sample.nobs = sample.nobs,
+                                    ...), TRUE)
       }
       else {
-        new.out = try(lavaan::sem(model = new.model,
-                                  data = data, ...), TRUE)
+        new.out = try(.semLavaanFit(model = new.model, data = data, ...), TRUE)
       }
       if (isTRUE(class(new.out) != "try-error")) {
         new.par <- lavaan::standardizedSolution(new.out,
@@ -474,8 +484,8 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
     phan.path.names[i] <- paste(sens.model.par.table$lhs[j],
                                 sens.model.par.table$op[j], sens.model.par.table$rhs[j])
   }
-  init.model.sem <- lavaan::sem(model = init.model.par.table,
-                                data = data, sample.cov = sample.cov, sample.nobs = sample.nobs)
+  init.model.sem <- .semLavaanFit(model = init.model.par.table,
+                                  data = data, sample.cov = sample.cov, sample.nobs = sample.nobs)
   init.model.params <- lavaan::standardizedSolution(init.model.sem,
                                                     type = "std.all")
   sens.model.template <- sens.model
@@ -486,8 +496,8 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
     }
     sens.model.template.par.table <- lavaan::lavaanify(sens.model.template,
                                                        auto = T, model.type = "sem", fixed.x = TRUE)
-    sens.model.sem <- try(lavaan::sem(model = sens.model.template.par.table,
-                                      data = data, sample.cov = sample.cov, sample.nobs = sample.nobs),
+    sens.model.sem <- try(.semLavaanFit(model = sens.model.template.par.table,
+                                        data = data, sample.cov = sample.cov, sample.nobs = sample.nobs),
                           silent = TRUE)
     sens.model.params <- lavaan::standardizedSolution(sens.model.sem,
                                                       type = "std.all")
@@ -599,6 +609,24 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
 }
 
 
+.lavaanOrderedArgument <- function(estimator) {
+  # lavaan 0.7-2 requires an explicit ordered argument for these estimators
+  # on continuous data. FALSE still lets lavaan detect ordered columns and thresholds.
+  if (estimator %in% c("dwls", "wlsm", "wlsmv")) FALSE
+}
+
+.lavaanFitMeasures <- function(fit) {
+  measures <- lavaan::fitMeasures(fit)
+  # lavaan 0.7-2 uses gfi for a new index. Some estimators, including PML,
+  # omit the LISREL GFI, so keep the reported value missing for those models.
+  if ("gfi_lisrel" %in% names(measures)) {
+    measures["gfi"] <- measures[["gfi_lisrel"]]
+  } else if (utils::packageVersion("lavaan") >= "0.7-2") {
+    measures["gfi"] <- NA_real_
+  }
+  return(measures)
+}
+
 .additionalFitTables <- function(modelContainer, dataset, options, ready) {
 
   fitinds <- createJaspTable(gettext("Fit Indices"))
@@ -612,7 +640,7 @@ lavBootstrap <- function(fit, samples = 1000, standard = FALSE, typeStd = NULL, 
 
   # actually compute the fit measures
   fit <- modelContainer[["model"]][["object"]]
-  fm <- lavaan::fitmeasures(fit)
+  fm <- .lavaanFitMeasures(fit)
   indexStrings <- c(gettext("Comparative Fit Index (CFI)"),
                     gettext("Tucker-Lewis Index (TLI)"),
                     gettext("Bentler-Bonett Non-normed Fit Index (NNFI)"),
