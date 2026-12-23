@@ -20,7 +20,8 @@
 
 # The columns of the fit table, in order.
 .mnlfaFitTableColumns <- function(table, showComparisons) {
-  table$addColumnInfo(name = "model",         title = gettext("Model"),          type = "string")
+  modelTitle <- if (table$transpose) "" else gettext("Model")
+  table$addColumnInfo(name = "model",         title = modelTitle,                type = "string")
   table$addColumnInfo(name = "npar",          title = gettext("n(par)"),         type = "integer")
   table$addColumnInfo(name = "minus2LL",      title = "\u22122LL",               type = "number")
   table$addColumnInfo(name = "aic",           title = gettext("AIC"),            type = "number")

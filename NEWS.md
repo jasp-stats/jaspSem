@@ -33,6 +33,7 @@
 * All analyses: added contextual help text to all output tables, containers, and QML controls ([PR #360](https://github.com/jasp-stats/jaspSem/pull/360))
 
 ## Fixed
+* The transposed MNLFA **Global Invariance Fit** table now leaves the header above the fit measures blank.
 * MNLFA now keeps the Scalar and Strict equivalence note when spacing settings differ only for items with two observed categories. The Invariance Tests help clarifies that an anchor's average threshold stays fixed even when the gaps vary.
 * SEM: sampling weights dropdown now only offers scale variables, and negative or missing weights give a clear error.
 * MNLFA: unmoderated residual variances (Strict and Custom models) are displayed on the variance scale; they were shown exponentiated.

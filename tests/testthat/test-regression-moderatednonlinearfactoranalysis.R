@@ -3,10 +3,18 @@ test_that("Global Invariance Fit shows models in rows unless transposed", {
   expect_false(default)
 
   table <- new.env(parent = emptyenv())
+  table$addColumnInfo <- function(name, title, type) {
+    table$titles[[name]] <- title
+  }
   jaspSem:::.mnlfaFitTableTranspose(table, list(transposeGlobalInvarianceFitTable = default))
+  jaspSem:::.mnlfaFitTableColumns(table, showComparisons = FALSE)
   expect_false(table$transpose)
+  expect_identical(table$titles[["model"]], gettext("Model"))
+
   jaspSem:::.mnlfaFitTableTranspose(table, list(transposeGlobalInvarianceFitTable = TRUE))
+  jaspSem:::.mnlfaFitTableColumns(table, showComparisons = TRUE)
   expect_true(table$transpose)
+  expect_identical(table$titles[["model"]], "")
 })
 
 test_that("Scalar and Strict ignore spacing differences only for indicators without threshold gaps", {
