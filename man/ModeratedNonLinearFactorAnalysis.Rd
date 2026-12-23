@@ -17,6 +17,7 @@ ModeratedNonLinearFactorAnalysis(
   factorScoreStandardErrorColumnPostfix = "_SE",
   factorScoreStandardErrorSavedToData = FALSE,
   factors = list(list(indicators = list(), name = "Factor1", title = "Factor 1")),
+  fitTableTransposed = FALSE,
   includeIndividualModerationsList = list(list(keyLabel = "Configural", keyValue =
     "invarianceTestConfigural")),
   indicatorPreprocessing = "none",
@@ -45,7 +46,6 @@ ModeratedNonLinearFactorAnalysis(
   splitContinuousVariablesIntoGroups = 2,
   syncAnalysisBox = FALSE,
   thresholdSpacing = "constant",
-  transposeGlobalInvarianceFitTable = FALSE,
   warnings = FALSE,
   ...
 )
@@ -82,6 +82,9 @@ Defaults to \code{FALSE}.}
 Defaults to \code{FALSE}.}
 
 \item{factors, }{Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.}
+
+\item{fitTableTransposed, }{Show models in columns and fit measures in rows in the Global Invariance Fit table. By default, each model has its own row.
+Defaults to \code{FALSE}.}
 
 \item{includeIndividualModerationsList, }{For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. With Linear or Log-linear spacing, use the Threshold spacing tab to choose which moderators change the gaps between each ordinal indicator's thresholds. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept or thresholds are unticked by default.}
 
@@ -155,9 +158,6 @@ Defaults to \code{FALSE}.}
   \item \code{"linear"}: Moderators add to each gap. Fitting can fail if a gap reaches zero.
   \item \code{"loglinear"}: Moderators multiply each gap by a positive factor, keeping the thresholds ordered.
 }}
-
-\item{transposeGlobalInvarianceFitTable, }{Show models in columns and fit measures in rows in the Global Invariance Fit table. By default, each model has its own row.
-Defaults to \code{FALSE}.}
 
 \item{warnings, }{List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.
 Defaults to \code{FALSE}.}

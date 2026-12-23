@@ -41,6 +41,8 @@
 #' @param factorScoreStandardErrorSavedToData, Save one standard error column per factor. EAP uses the posterior standard deviation. WLE uses 1/√I, where I is the test information at the score. Neither includes the uncertainty of the parameter estimates.
 #'    Defaults to \code{FALSE}.
 #' @param factors, Define latent factors and assign observed indicator variables to each factor. Scale variables are continuous indicators; ordinal variables are categorical (binary or ordinal) indicators.
+#' @param fitTableTransposed, Show models in columns and fit measures in rows in the Global Invariance Fit table. By default, each model has its own row.
+#'    Defaults to \code{FALSE}.
 #' @param includeIndividualModerationsList, For each model, tick the moderator names next to the parameters you want to moderate. The choices apply to loadings, intercepts or thresholds, residual variances of continuous (scale) indicators, factor means and variances, and the factor correlation when there are exactly two factors. With Linear or Log-linear spacing, use the Threshold spacing tab to choose which moderators change the gaps between each ordinal indicator's thresholds. To remove moderation from a parameter, clear all its boxes. Squares and cubes follow their moderator. An interaction applies to a parameter only when both of its moderators are selected. Each factor's default anchor is its first indicator that loads on that factor only. Its loading and intercept or thresholds are unticked by default.
 #' @param indicatorPreprocessing, Choose the units for continuous indicators before fitting. Centering shifts zero to the sample mean. Z-standardizing also expresses values in sample standard deviation units. JASP uses the observed values in the analysed sample and keeps ordinal response categories as entered.
 #' \itemize{
@@ -91,8 +93,6 @@
 #'   \item \code{"linear"}: Moderators add to each gap. Fitting can fail if a gap reaches zero.
 #'   \item \code{"loglinear"}: Moderators multiply each gap by a positive factor, keeping the thresholds ordered.
 #' }
-#' @param transposeGlobalInvarianceFitTable, Show models in columns and fit measures in rows in the Global Invariance Fit table. By default, each model has its own row.
-#'    Defaults to \code{FALSE}.
 #' @param warnings, List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.
 #'    Defaults to \code{FALSE}.
 #' @param ... options that are not an argument of this function: the options of an older version of the
@@ -111,6 +111,7 @@ ModeratedNonLinearFactorAnalysis <- function(
           factorScoreStandardErrorColumnPostfix = "_SE",
           factorScoreStandardErrorSavedToData = FALSE,
           factors = list(list(indicators = list(), name = "Factor1", title = "Factor 1")),
+          fitTableTransposed = FALSE,
           includeIndividualModerationsList = list(list(keyLabel = "Configural", keyValue = "invarianceTestConfigural")),
           indicatorPreprocessing = "none",
           invarianceTestConfigural = TRUE,
@@ -137,7 +138,6 @@ ModeratedNonLinearFactorAnalysis <- function(
           splitContinuousVariablesIntoGroups = 2,
           syncAnalysisBox = FALSE,
           thresholdSpacing = "constant",
-          transposeGlobalInvarianceFitTable = FALSE,
           warnings = FALSE,
           ...) {
 

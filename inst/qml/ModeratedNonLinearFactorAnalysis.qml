@@ -722,7 +722,7 @@ Form
 			Layout.row: 1
 			Layout.column: 0
 			title: qsTr("Advanced")
-			CheckBox { label: qsTr("Transpose fit table"); name: "transposeGlobalInvarianceFitTable"; info: qsTr("Show models in columns and fit measures in rows in the Global Invariance Fit table. By default, each model has its own row.") }
+			CheckBox { label: qsTr("Transpose fit table"); name: "fitTableTransposed"; info: qsTr("Show models in columns and fit measures in rows in the Global Invariance Fit table. By default, each model has its own row.") }
 			CheckBox { label: qsTr("Show syntax")   ; name: "showSyntax"; info: qsTr("Show R code that fits each model with the MoFIA package outside JASP.") }
 			CheckBox { label: qsTr("Show warnings") ; name: "warnings"  ; info: qsTr("List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.") }
 		}

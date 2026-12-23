@@ -47,6 +47,7 @@
 * PLSSEM: removed memory cap in parallel model fitting ([PR #360](https://github.com/jasp-stats/jaspSem/pull/360))
 
 ## Changed
+* The MNLFA syntax option for **Transpose fit table** is now `fitTableTransposed`. Saved JASP analyses retain their setting.
 * MNLFA: removed dead dependencies (`factorsUncorrelated`, `interceptsFixedToZero`, `packageMimiced`, `estimator`, `naAction`) from the main container — they were listed but never read anywhere in MNLFA code.
 * MNLFA has new defaults under **Include Individual Moderations**. Saved analyses keep their selections. Configural keeps the loading and intercept or average threshold of each factor's anchor fixed. Metric also fixes the other loadings. With Linear or Log-linear spacing, both presets allow threshold gaps to vary, including for anchors. Scalar also fixes intercepts and thresholds, including the gaps. Strict additionally fixes residual variances. Custom starts with no moderation.
 * MNLFA: the fit table compares each model with the smallest larger model in which it is nested. With a sandwich standard-error choice it shows the Satorra–Bentler (2001) scaled likelihood-ratio test, or the 2010 version when the 2001 scaling factor is not positive or not finite; if neither can be computed, no p-value is shown and a note says why. With Standard errors it shows the ordinary likelihood-ratio test. A note under the table names the test. Models that are not nested get no test.

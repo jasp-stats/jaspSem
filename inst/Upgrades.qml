@@ -72,6 +72,20 @@ Upgrades
 
 	Upgrade
 	{
+		functionName:	"ModeratedNonLinearFactorAnalysis"
+		fromVersion:	"0.98.0.3"
+		toVersion:		"0.98.0.4"
+
+		ChangeRename
+		{
+			from:		"transposeGlobalInvarianceFitTable"
+			to:			"fitTableTransposed"
+			condition:	function(options) { return options["transposeGlobalInvarianceFitTable"] !== undefined; }
+		}
+	}
+
+	Upgrade
+	{
 		functionName: 		"SEMSimple"
 		newFunctionName:	"SEM"
 		fromVersion:		"0.14.3"

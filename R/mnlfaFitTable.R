@@ -40,11 +40,11 @@
 }
 
 .mnlfaFitTableDeps <- function() c(.mnlfaMofiaDisplayDeps, "errorCalculationMethod", "warnings",
-                                   "transposeGlobalInvarianceFitTable")
+                                   "fitTableTransposed")
 
 # The table has one row per model unless the user requests one column per model.
 .mnlfaFitTableTranspose <- function(table, options) {
-  table$transpose <- isTRUE(options[["transposeGlobalInvarianceFitTable"]])
+  table$transpose <- isTRUE(options[["fitTableTransposed"]])
   return()
 }
 

@@ -1,17 +1,18 @@
 test_that("Global Invariance Fit shows models in rows unless transposed", {
-  default <- formals(jaspSem::ModeratedNonLinearFactorAnalysis)[["transposeGlobalInvarianceFitTable"]]
+  default <- formals(jaspSem::ModeratedNonLinearFactorAnalysis)[["fitTableTransposed"]]
   expect_false(default)
+  expect_true("fitTableTransposed" %in% jaspSem:::.mnlfaFitTableDeps())
 
   table <- new.env(parent = emptyenv())
   table$addColumnInfo <- function(name, title, type) {
     table$titles[[name]] <- title
   }
-  jaspSem:::.mnlfaFitTableTranspose(table, list(transposeGlobalInvarianceFitTable = default))
+  jaspSem:::.mnlfaFitTableTranspose(table, list(fitTableTransposed = default))
   jaspSem:::.mnlfaFitTableColumns(table, showComparisons = FALSE)
   expect_false(table$transpose)
   expect_identical(table$titles[["model"]], gettext("Model"))
 
-  jaspSem:::.mnlfaFitTableTranspose(table, list(transposeGlobalInvarianceFitTable = TRUE))
+  jaspSem:::.mnlfaFitTableTranspose(table, list(fitTableTransposed = TRUE))
   jaspSem:::.mnlfaFitTableColumns(table, showComparisons = TRUE)
   expect_true(table$transpose)
   expect_identical(table$titles[["model"]], "")
