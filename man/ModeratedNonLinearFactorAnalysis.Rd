@@ -46,6 +46,7 @@ ModeratedNonLinearFactorAnalysis(
   splitContinuousVariablesIntoGroups = 2,
   syncAnalysisBox = FALSE,
   thresholdSpacing = "constant",
+  transposeGlobalInvarianceFitTable = FALSE,
   warnings = FALSE,
   ...
 )
@@ -158,6 +159,9 @@ Defaults to \code{FALSE}.}
   \item \code{"linear"}: Moderators add to each gap. Fitting can fail if a gap reaches zero.
   \item \code{"loglinear"}: Moderators multiply each gap by a positive factor, keeping the thresholds ordered.
 }}
+
+\item{transposeGlobalInvarianceFitTable, }{Show the models as rows of the Global Invariance Fit table. By default, the models are columns and the fit measures are rows, which keeps the table narrow when models are compared.
+   Defaults to \code{FALSE}.}
 
 \item{warnings, }{List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.
 Defaults to \code{FALSE}.}

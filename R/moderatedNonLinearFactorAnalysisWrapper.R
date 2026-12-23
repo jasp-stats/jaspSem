@@ -93,6 +93,8 @@
 #'   \item \code{"linear"}: Moderators add to each gap. Fitting can fail if a gap reaches zero.
 #'   \item \code{"loglinear"}: Moderators multiply each gap by a positive factor, keeping the thresholds ordered.
 #' }
+#' @param transposeGlobalInvarianceFitTable, Show the models as rows of the Global Invariance Fit table. By default, the models are columns and the fit measures are rows, which keeps the table narrow when models are compared.
+#'    Defaults to \code{FALSE}.
 #' @param warnings, List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.
 #'    Defaults to \code{FALSE}.
 #' @param ... options that are not an argument of this function: the options of an older version of the
@@ -138,6 +140,7 @@ ModeratedNonLinearFactorAnalysis <- function(
           splitContinuousVariablesIntoGroups = 2,
           syncAnalysisBox = FALSE,
           thresholdSpacing = "constant",
+          transposeGlobalInvarianceFitTable = FALSE,
           warnings = FALSE,
           ...) {
 

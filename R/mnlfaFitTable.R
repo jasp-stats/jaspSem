@@ -38,7 +38,15 @@
   return()
 }
 
-.mnlfaFitTableDeps <- function() c(.mnlfaMofiaDisplayDeps, "errorCalculationMethod", "warnings")
+.mnlfaFitTableDeps <- function() c(.mnlfaMofiaDisplayDeps, "errorCalculationMethod", "warnings",
+                                   "transposeGlobalInvarianceFitTable")
+
+# The table is built with one row per model. By default JASP shows it transposed (one column per model), which keeps it
+# narrow when models are compared; the option shows the models as rows.
+.mnlfaFitTableTranspose <- function(table, options) {
+  table$transpose <- !isTRUE(options[["transposeGlobalInvarianceFitTable"]])
+  return()
+}
 
 #' The empty fit table
 #'
@@ -53,6 +61,7 @@
   table <- createJaspTable(gettext("Global Invariance Fit"))
   table$dependOn(c(.mnlfaFitTableDeps(), if (waitForSync) "syncAnalysisBox"))
   table$position <- 101
+  .mnlfaFitTableTranspose(table, options)
   .mnlfaFitTableColumns(table, showComparisons)
   for (key in modelKeys)
     table$addRows(.mnlfaEmptyFitRow(.mnlfaModelLabel(key), showComparisons), rowNames = key)
@@ -74,6 +83,7 @@
   table <- createJaspTable(gettext("Global Invariance Fit"))
   table$dependOn(.mnlfaFitTableDeps())
   table$position <- 101
+  .mnlfaFitTableTranspose(table, options)
   .mnlfaFitTableColumns(table, showComparisons)
 
   seChoice <- options[["errorCalculationMethod"]]
