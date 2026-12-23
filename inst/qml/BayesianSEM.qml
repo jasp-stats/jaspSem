@@ -394,7 +394,7 @@ Form
 					label: qsTr("Replicates")
 					defaultValue: 50
 					min: 1
-					max: priorPredictiveSamples
+					max: priorPredictiveSamples.value
 					info: qsTr("Number of prior predictive replicated datasets to overlay in the plot.")
 				}
 			}
