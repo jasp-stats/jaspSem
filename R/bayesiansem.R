@@ -657,12 +657,24 @@ BayesianSEMInternal <- function(jaspResults, dataset, options, ...) {
 
     for (j in seq_along(blavaanResults)) {
       if (!is.na(pppValues[j])) next
-      pppValues[j] <- tryCatch({
+      value <- tryCatch({
         options("future.globals.method.default" = c("ordered", "dfs"))
         .setSeedJASP(options) # ppmc draws new data, blavaan's seed does not cover it
         ppmcResult <- blavaan::ppmc(blavaanResults[[j]], fit.measures = "chisq")
         as.numeric(ppmcResult@PPP[["fit.indices"]]["chisq"])
-      }, error = function(e) NA_real_)
+      }, error = identity)
+
+      if (inherits(value, "error")) {
+        reason <- .decodeVarsInMessage(names(dataset), conditionMessage(value))
+        note <- gettextf("The posterior predictive p-value for \"%1$s\" could not be computed. %2$s",
+                         rownames_data[j], reason)
+      } else if (length(value) != 1L || !is.finite(value) || value < 0 || value > 1) {
+        note <- gettextf("No valid posterior predictive p-value was returned for \"%s\".", rownames_data[j])
+      } else {
+        pppValues[j] <- value
+      }
+      if (is.na(pppValues[j]))
+        fittab$addFootnote(stringr::str_replace_all(note, c("&" = "&amp;", "<" = "&lt;", ">" = "&gt;")))
       progressbarTick()
     }
 

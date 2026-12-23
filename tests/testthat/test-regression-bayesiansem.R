@@ -106,6 +106,14 @@ test_that("Fit Indices table results match", {
                                  ))
 })
 
+test_that("The posterior predictive p-value is available and between zero and one", {
+  fit <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_fittab"]]
+  ppp <- fit[["data"]][[1]][["PPP"]]
+  notes <- vapply(fit[["footnotes"]], `[[`, character(1), "text")
+  expect_true(is.numeric(ppp) && length(ppp) == 1L && is.finite(ppp) && ppp >= 0 && ppp <= 1,
+              info = paste(notes, collapse = "\n"))
+})
+
 test_that("Model Fit table results match", {
   table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_fittab"]][["data"]]
   expect_bsem_table(table,
