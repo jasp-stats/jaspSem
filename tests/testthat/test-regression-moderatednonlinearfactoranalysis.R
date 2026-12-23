@@ -1,3 +1,14 @@
+test_that("Global Invariance Fit shows models in rows unless transposed", {
+  default <- formals(jaspSem::ModeratedNonLinearFactorAnalysis)[["transposeGlobalInvarianceFitTable"]]
+  expect_false(default)
+
+  table <- new.env(parent = emptyenv())
+  jaspSem:::.mnlfaFitTableTranspose(table, list(transposeGlobalInvarianceFitTable = default))
+  expect_false(table$transpose)
+  jaspSem:::.mnlfaFitTableTranspose(table, list(transposeGlobalInvarianceFitTable = TRUE))
+  expect_true(table$transpose)
+})
+
 test_that("Scalar and Strict ignore spacing differences only for indicators without threshold gaps", {
   data <- utils::read.csv(testthat::test_path("mnlfa", "ordinal.csv"))
   data$o5 <- ifelse(data$o5 > 2, 2L, 1L)

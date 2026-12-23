@@ -41,10 +41,9 @@
 .mnlfaFitTableDeps <- function() c(.mnlfaMofiaDisplayDeps, "errorCalculationMethod", "warnings",
                                    "transposeGlobalInvarianceFitTable")
 
-# The table is built with one row per model. By default JASP shows it transposed (one column per model), which keeps it
-# narrow when models are compared; the option shows the models as rows.
+# The table has one row per model unless the user requests one column per model.
 .mnlfaFitTableTranspose <- function(table, options) {
-  table$transpose <- !isTRUE(options[["transposeGlobalInvarianceFitTable"]])
+  table$transpose <- isTRUE(options[["transposeGlobalInvarianceFitTable"]])
   return()
 }
 

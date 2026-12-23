@@ -18,6 +18,7 @@
 # jaspSem (development version)
 
 ## Added
+* The MNLFA **Global Invariance Fit** table shows one model per row by default. Select **Transpose fit table** to show one model per column.
 * MNLFA: models are now estimated with the MoFIA package (marginal maximum likelihood with adaptive quadrature) instead of OpenMx/mxsem. The results are shown in the **Global Invariance Fit** table, the **Parameter Estimates** tables and the **Parameter Plots**.
 * MNLFA: ordinal indicators (binary or ordered categories) are supported; **Categorical indicator link** chooses Logit (default) or Probit. For Linear or Log-linear spacing, the **Threshold spacing** tab in Moderation Options lets you choose which moderators affect the gaps between thresholds.
 * MNLFA: **Standard errors** (Estimation Options): Huber-White sandwich (default), Huber-White sandwich (reduced information), or Standard (from the inverse observed information). If the reduced information matrix of a model is not positive definite, that model shows its estimates without standard errors, confidence intervals, p-values or scaled tests, and a footnote gives the reason and points to the default standard errors.

@@ -160,8 +160,8 @@ Defaults to \code{FALSE}.}
   \item \code{"loglinear"}: Moderators multiply each gap by a positive factor, keeping the thresholds ordered.
 }}
 
-\item{transposeGlobalInvarianceFitTable, }{Show the models as rows of the Global Invariance Fit table. By default, the models are columns and the fit measures are rows, which keeps the table narrow when models are compared.
-   Defaults to \code{FALSE}.}
+\item{transposeGlobalInvarianceFitTable, }{Show models in columns and fit measures in rows in the Global Invariance Fit table. By default, each model has its own row.
+Defaults to \code{FALSE}.}
 
 \item{warnings, }{List the warnings of each model fit. Identification, convergence and quadrature notes are always shown.
 Defaults to \code{FALSE}.}
