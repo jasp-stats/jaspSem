@@ -28,7 +28,6 @@ ModeratedNonLinearFactorAnalysis(
   moderatorInteractionTerms = list(),
   moderators = list(optionKey = "variable", types = list(), value = list()),
   parameterEstimatesAlphaLevel = 0.05,
-  parameterEstimatesAnchorSensitivity = FALSE,
   parameterEstimatesFactorCovariances = FALSE,
   parameterEstimatesFactorMeans = FALSE,
   parameterEstimatesFactorVariance = FALSE,
@@ -113,9 +112,6 @@ Defaults to \code{FALSE}.}
 \item{moderators, }{Variables that can moderate the measurement model. Scale moderators with more than two distinct values are standardized on the analysed cases (effects per standard deviation); with two values they are coded 0 for the lower value (the reference group) and 1 for the higher value. Nominal moderators are dummy coded against their first level. Cases with a missing moderator value are excluded.}
 
 \item{parameterEstimatesAlphaLevel, }{Significance level alpha of the tests; confidence intervals and plot bands have level 1 - alpha.}
-
-\item{parameterEstimatesAnchorSensitivity, }{For metric and partial metric models: display the factor-mean effects that the fitted model implies if another indicator is taken as the anchor. A row of a power or an interaction shows the coefficient of that term. Choose the anchor before looking at this table; the data cannot show which anchor is correct.
-Defaults to \code{FALSE}.}
 
 \item{parameterEstimatesFactorCovariances, }{Display the factor correlations: the baseline on the Fisher z and the correlation scale, moderation effects on the Fisher z scale.
 Defaults to \code{FALSE}.}

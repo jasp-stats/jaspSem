@@ -712,19 +712,7 @@ Form
 			CheckBox { name: "parameterEstimatesIntercepts"; label: interceptsLabel; info: qsTr("Display the intercepts of continuous indicators and the thresholds of ordinal indicators, with their moderation effects.") }
 			CheckBox { name: "parameterEstimatesResidualVariances"; label: qsTr("Residual variances"); info: qsTr("Display the residual variances of continuous indicators; moderation effects are shown as variance ratios.") }
 			CheckBox { name: "parameterEstimatesFactorVariance"; label: qsTr("Factor variances"); info: qsTr("Display the moderation effects on the factor variances as variance ratios; the baseline variance is fixed at 1.") }
-			CheckBox
-			{
-				name:	"parameterEstimatesFactorMeans"
-				label:	qsTr("Factor means")
-				info:	qsTr("Display the moderation effects on the factor means; the baseline mean is fixed at 0.")
-
-				CheckBox
-				{
-					name:	"parameterEstimatesAnchorSensitivity"
-					label:	qsTr("Anchor sensitivity")
-					info:	qsTr("For metric and partial metric models: display the factor-mean effects that the fitted model implies if another indicator is taken as the anchor. A row of a power or an interaction shows the coefficient of that term. Choose the anchor before looking at this table; the data cannot show which anchor is correct.")
-				}
-			}
+			CheckBox { name: "parameterEstimatesFactorMeans"; label: qsTr("Factor means"); info: qsTr("Display the moderation effects on the factor means; the baseline mean is fixed at 0.") }
 			CheckBox { name: "parameterEstimatesFactorCovariances"; label: qsTr("Factor correlations"); info: qsTr("Display the factor correlations: the baseline on the Fisher z and the correlation scale, moderation effects on the Fisher z scale.") }
 
 		}

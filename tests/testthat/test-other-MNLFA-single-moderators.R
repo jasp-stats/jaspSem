@@ -97,24 +97,6 @@ test_that("ModeratedNonLinearFactorAnalysis results match", {
      "Factor 2", "y8", -0.0519616039849583, 0.17388060643722, 0.0865847607927051,
      0.287444421542477, 1.3598398575085))
 
-  table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric_anchorSensitivity"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-    list("y1 (fitted model)", "Age", 0.110859410004706, "Factor 1", -0.0425801379926669,
-     0.264298958002079, "y3", "Age", 0.117488024403087, "Factor 1",
-     -0.0325431830414664, 0.26751923184764, "y4", "Age", 0.0829086294506531,
-     "Factor 1", -0.0673978133901367, 0.233215072291443, "y5 (fitted model)",
-     "Age", -0.321182075164625, "Factor 2", -0.49451522169143, -0.147848928637821,
-     "y6", "Age", -0.387717037488382, "Factor 2", -0.568477765808092,
-     -0.206956309168672, "y7", "Age", -0.302112579840635, "Factor 2",
-     -0.462767937423361, -0.141457222257908, "y8", "Age", -0.36865228516811,
-     "Factor 2", -0.545020243824497, -0.192284326511722, "y6 (fitted model)",
-     "Male", -0.216332419034867, "Factor 2", -0.477013572570724,
-     0.0443487345009907, "y5", "Male", -0.137164249234243, "Factor 2",
-     -0.387418058177968, 0.113089559709481, "y7", "Male", -0.0899023917313768,
-     "Factor 2", -0.330211229799145, 0.150406446336392, "y8", "Male",
-     -0.112263228003186, "Factor 2", -0.359205644336328, 0.134679188329955
-    ))
-
   table <- results[["results"]][["mofiaParameterContainer"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric"]][["collection"]][["mofiaParameterContainer_invarianceTestMetric_factorMeans"]][["data"]]
   jaspTools::expect_equal_tables(table,
     list("Baseline", 0, "Factor 1", "", "", "", "", "", "Age", 0.110859410004706,

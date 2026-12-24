@@ -33,7 +33,7 @@ mnlfaDefaults <- function() {
        factorScoreStandardErrorColumnPostfix = "_SE",
        indicatorPreprocessing = "none", invarianceTestConfigural = FALSE, invarianceTestMetric = FALSE,
        invarianceTestScalar = FALSE, invarianceTestStrict = FALSE, invarianceTestCustom = FALSE,
-       parameterEstimatesAlphaLevel = 0.05, parameterEstimatesAnchorSensitivity = FALSE,
+       parameterEstimatesAlphaLevel = 0.05,
        parameterEstimatesFactorCovariances = FALSE, parameterEstimatesFactorMeans = FALSE,
        parameterEstimatesFactorVariance = FALSE, parameterEstimatesIntercepts = FALSE, parameterEstimatesLoadings = FALSE,
        parameterEstimatesResidualVariances = FALSE, plotHeight = 320L, plotWidth = 480L,
