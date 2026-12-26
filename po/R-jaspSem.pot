@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: jaspSem 0.97.1\n"
-"POT-Creation-Date: 2026-11-14 02:41\n"
+"Project-Id-Version: jaspSem 0.97.1.2\n"
+"POT-Creation-Date: 2026-12-26 02:41\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -884,6 +884,9 @@ msgid "Estimation failed! Message: %s did not converge!"
 msgstr ""
 
 msgid "Estimation failed! Message: %s has negative degrees of freedom."
+msgstr ""
+
+msgid "The data is not a symmetric covariance matrix. It needs one row and one column per variable, in the same order."
 msgstr ""
 
 msgid "Model fit statistics including AIC, BIC, number of parameters, and a chi-square test for exact fit. A non-significant chi-square suggests the model fits the data well, though this test is sensitive to sample size."

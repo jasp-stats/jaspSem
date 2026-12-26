@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.19.2\n"
-"POT-Creation-Date: 2026-11-14 02:41\n"
+"POT-Creation-Date: 2026-12-26 02:41\n"
 "PO-Revision-Date: 2026-03-22 08:09+0000\n"
 "Last-Translator: தமிழ்நேரம் <tamilneram247@gmail.com>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/jasp/jaspsem-r/ta/"
@@ -1153,6 +1153,11 @@ msgstr "மதிப்பீடு தோல்வியுற்றது! ச
 
 msgid "Estimation failed! Message: %s has negative degrees of freedom."
 msgstr "மதிப்பீடு தோல்வியுற்றது! செய்தி: %s எதிர்மறையான டிகிரி சுதந்திரத்தைக் கொண்டுள்ளன."
+
+msgid ""
+"The data is not a symmetric covariance matrix. It needs one row and one "
+"column per variable, in the same order."
+msgstr ""
 
 msgid ""
 "Model fit statistics including AIC, BIC, number of parameters, and a chi-"

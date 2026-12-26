@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.19.0\n"
-"POT-Creation-Date: 2026-11-14 02:41\n"
+"POT-Creation-Date: 2026-12-26 02:41\n"
 "PO-Revision-Date: 2024-08-30 13:09+0000\n"
 "Last-Translator: Katarina Kostelić <katarina.kostelic@gmail.com>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/jasp/jaspsem-r/"
@@ -1152,6 +1152,11 @@ msgstr ""
 "%s"
 
 msgid "Estimation failed! Message: %s has negative degrees of freedom."
+msgstr ""
+
+msgid ""
+"The data is not a symmetric covariance matrix. It needs one row and one "
+"column per variable, in the same order."
 msgstr ""
 
 msgid ""

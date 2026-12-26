@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.17.0\n"
-"POT-Creation-Date: 2026-11-14 02:41\n"
+"POT-Creation-Date: 2026-12-26 02:41\n"
 "PO-Revision-Date: 2026-11-01 08:51+0000\n"
 "Last-Translator: Shun Wang <shuonwang@gmail.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -1193,6 +1193,11 @@ msgstr "估计失败！消息：%s 未收敛！"
 
 msgid "Estimation failed! Message: %s has negative degrees of freedom."
 msgstr "估计失败！消息：%s 具有负自由度。"
+
+msgid ""
+"The data is not a symmetric covariance matrix. It needs one row and one "
+"column per variable, in the same order."
+msgstr ""
 
 msgid ""
 "Model fit statistics including AIC, BIC, number of parameters, and a chi-"

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.97.1\n"
-"POT-Creation-Date: 2026-11-14 02:41\n"
+"POT-Creation-Date: 2026-12-26 02:41\n"
 "PO-Revision-Date: 2026-11-12 10:32+0000\n"
 "Last-Translator: Fahad Mahfouz Al-Subhi "
 "<fahadalsubhi@users.noreply.hosted.weblate.org>\n"
@@ -1256,6 +1256,11 @@ msgstr "فشل التقدير! الرسالة: لم يتقارب %s!"
 
 msgid "Estimation failed! Message: %s has negative degrees of freedom."
 msgstr "فشل التقدير! الرسالة: درجات حرية %s سالبة."
+
+msgid ""
+"The data is not a symmetric covariance matrix. It needs one row and one "
+"column per variable, in the same order."
+msgstr ""
 
 msgid ""
 "Model fit statistics including AIC, BIC, number of parameters, and a chi-"
