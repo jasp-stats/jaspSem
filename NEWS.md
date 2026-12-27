@@ -35,6 +35,7 @@
 ## Fixed
 * The transposed MNLFA **Global Invariance Fit** table now leaves the header above the fit measures blank.
 * MNLFA now keeps the Scalar and Strict equivalence note when spacing settings differ only for items with two observed categories. The Invariance Tests help clarifies that an anchor's average threshold stays fixed even when the gaps vary.
+* Structural Equation Modeling with a variance-covariance matrix as input used the wrong rows of the matrix unless the model contained the first variables of the matrix, which gave wrong results without an error. Data that is not a square, symmetric matrix now gives an error.
 * SEM: sampling weights dropdown now only offers scale variables, and negative or missing weights give a clear error.
 * MNLFA: unmoderated residual variances (Strict and Custom models) are displayed on the variance scale; they were shown exponentiated.
 * MNLFA: missing moderator values no longer stop the analysis: those cases are excluded and a note says how many.

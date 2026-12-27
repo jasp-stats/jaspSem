@@ -1,0 +1,1918 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: jaspSem 0.97.1\n"
+"POT-Creation-Date: 2026-12-26 02:41\n"
+"PO-Revision-Date: 2026-12-23 19:51+0000\n"
+"Last-Translator: Rauno Salupere <rauno.salupere@gmail.com>\n"
+"Language-Team: Estonian <https://hosted.weblate.org/projects/jasp/jaspsem-r/"
+"et/>\n"
+"Language: et\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+
+msgid "Fit Indices"
+msgstr "Sobivusindeksid"
+
+msgid ""
+"Detailed model fit indices. Includes incremental fit indices (CFI, TLI, NFI) "
+"comparing the model to the independence model, parsimony-adjusted indices, "
+"the RMSEA with confidence interval and close-fit test, SRMR, and information "
+"criteria (AIC, BIC, log-likelihood). CFI and TLI values above 0.95, RMSEA "
+"below 0.06, and SRMR below 0.08 suggest good fit."
+msgstr ""
+"Mudeli üksikasjalikud sobivusindeksid. Sisaldab inkrementaalseid "
+"sobivusindekseid (CFI, TLI, NFI), mis võrdlevad mudelit sõltumatuse "
+"mudeliga, säästlikkuse järgi korrigeeritud indekseid, RMSEA-d koos "
+"usaldusvahemiku ja lähedase sobivuse testiga, SRMR-i ning "
+"informatsioonikriteeriume (AIC, BIC, logaritmiline tõepära). Head sobivust "
+"näitavad CFI ja TLI väärtused üle 0,95, RMSEA alla 0,06 ja SRMR alla 0,08."
+
+msgid "Index"
+msgstr "Indeks"
+
+msgid "Value"
+msgstr "Väärtus"
+
+msgid "Comparative Fit Index (CFI)"
+msgstr "Võrdlev sobivusindeks (CFI)"
+
+msgid "Tucker-Lewis Index (TLI)"
+msgstr "Tucker-Lewise indeks (TLI)"
+
+msgid "Bentler-Bonett Non-normed Fit Index (NNFI)"
+msgstr "Bentler-Bonetti normeerimata sobivusindeks (NNFI)"
+
+msgid "Bentler-Bonett Normed Fit Index (NFI)"
+msgstr "Bentler-Bonetti normeeritud sobivusindeks (NFI)"
+
+msgid "Parsimony Normed Fit Index (PNFI)"
+msgstr "Säästlikkusega normeeritud sobivusindeks (PNFI)"
+
+msgid "Bollen's Relative Fit Index (RFI)"
+msgstr "Bolleni suhteline sobivusindeks (RFI)"
+
+msgid "Bollen's Incremental Fit Index (IFI)"
+msgstr "Bolleni inkrementaalne sobivusindeks (IFI)"
+
+msgid "Relative Noncentrality Index (RNI)"
+msgstr "Suhteline mittetsentraalsuse indeks (RNI)"
+
+msgid "Root mean square error of approximation (RMSEA)"
+msgstr "Lähendi ruutkeskmine viga (RMSEA)"
+
+msgid "RMSEA 90%% CI lower bound"
+msgstr "RMSEA 90%% CI alumine piir"
+
+msgid "RMSEA 90%% CI upper bound"
+msgstr "RMSEA 90%% CI ülemine piir"
+
+msgid "RMSEA p-value"
+msgstr "RMSEA p-väärtus"
+
+msgid "Standardized root mean square residual (SRMR)"
+msgstr "Standarditud ruutkeskmine jääk (SRMR)"
+
+msgid "Hoelter's critical N (%s = .05)"
+msgstr "Hoelteri kriitiline N (%s = 0,05)"
+
+msgid "Hoelter's critical N (%s = .01)"
+msgstr "Hoelteri kriitiline N (%s = 0,01)"
+
+msgid "Goodness of fit index (GFI)"
+msgstr "Sobivusindeks (GFI)"
+
+msgid "McDonald fit index (MFI)"
+msgstr "McDonaldi sobivusindeks (MFI)"
+
+msgid "Expected cross validation index (ECVI)"
+msgstr "Oodatav ristvalideerimise indeks (ECVI)"
+
+msgid "Log-likelihood"
+msgstr "Logaritmiline tõepära"
+
+msgid "Number of free parameters"
+msgstr "Vabade parameetrite arv"
+
+msgid "Akaike (AIC)"
+msgstr "Akaike (AIC)"
+
+msgid "Bayesian (BIC)"
+msgstr "Bayesi (BIC)"
+
+msgid "Sample-size adjusted Bayesian (SSABIC)"
+msgstr "Valimi mahuga korrigeeritud Bayesi (SSABIC)"
+
+msgid "# Factors"
+msgstr "Faktorite arv"
+
+msgid ""
+"Robust standard errors are not available for variance-covariance matrix "
+"input."
+msgstr ""
+"Robustsed standardvead pole dispersiooni-kovariatsioonimaatriksi sisendi "
+"korral saadaval."
+
+msgid "The model could not be estimated due to nonconvergence."
+msgstr "Mudelit ei õnnestunud koondumatuse tõttu hinnata."
+
+msgid "The model could not be estimated: No degrees of freedom left."
+msgstr "Mudelit ei õnnestunud hinnata: vabadusastmeid ei jäänud."
+
+msgid "Chi-Square Test"
+msgstr "Hii-ruut-test"
+
+msgid ""
+"Chi-square goodness-of-fit test comparing the growth curve model to the "
+"baseline (independence) model. A non-significant p-value for the growth "
+"curve model suggests adequate fit to the data."
+msgstr ""
+"Hii-ruut-sobivustest, mis võrdleb kasvukõvera mudelit baasmudeliga "
+"(sõltumatuse mudeliga). Kasvukõvera mudeli mitteoluline p-väärtus viitab "
+"piisavale sobivusele andmetega."
+
+msgid "Model"
+msgstr "Mudel"
+
+msgid "df"
+msgstr "df"
+
+msgid "p"
+msgstr "p"
+
+msgid "Model Fit"
+msgstr "Mudeli sobitusaste"
+
+msgid "Model fit statistics for the latent growth curve model."
+msgstr "Latentse kasvukõvera mudeli sobivusstatistikud."
+
+msgid "Baseline model"
+msgstr "Baasmudel"
+
+msgid "Growth curve model"
+msgstr "Kasvukõvera mudel"
+
+msgid "The model is not admissible: %s"
+msgstr "Mudel ei ole lubatav: %s"
+
+msgid "Warning."
+msgstr "Hoiatus."
+
+msgid "Parameter Estimates"
+msgstr "Parameetrite hinnangud"
+
+msgid ""
+"Parameter estimates for the latent growth curve model, including growth "
+"factor means, variances, covariances, and regression coefficients."
+msgstr ""
+"Latentse kasvukõvera mudeli parameetrite hinnangud, sh kasvufaktorite "
+"keskmised, dispersioonid, kovariatsioonid ja regressioonikordajad."
+
+msgid "Std. estimate"
+msgstr "Standarditud hinnang"
+
+msgid "Estimate"
+msgstr "Hinnang"
+
+msgid "Latent Curve"
+msgstr "Latentne kõver"
+
+msgid ""
+"Means and variances of the latent growth factors (e.g., intercept, slope). "
+"The intercept mean represents the average starting level, the slope mean the "
+"average rate of change, and their variances reflect individual differences "
+"in starting level and change."
+msgstr ""
+"Latentsete kasvufaktorite (nt vabaliige, tõus) keskmised ja dispersioonid. "
+"Vabaliikme keskmine kujutab keskmist algtaset, tõusu keskmine keskmist "
+"muutumiskiirust ning nende dispersioonid kajastavad individuaalseid "
+"erinevusi algtasemes ja muutuses."
+
+msgid "Component"
+msgstr "Komponent"
+
+msgid "Parameter"
+msgstr "Parameeter"
+
+msgid "Std. Error"
+msgstr "Standardviga"
+
+msgid "z-value"
+msgstr "z-väärtus"
+
+msgid "Lower"
+msgstr "Alumine"
+
+msgid "%s%% Confidence Interval"
+msgstr "%s%% usaldusvahemik"
+
+msgid "Upper"
+msgstr "Ülemine"
+
+msgid "Latent Covariances"
+msgstr "Latentsete tunnuste kovariatsioonid"
+
+msgid ""
+"Covariances between latent growth factors. For example, a positive intercept-"
+"slope covariance indicates that individuals with higher starting values tend "
+"to show steeper change over time."
+msgstr ""
+"Latentsete kasvufaktorite vahelised kovariatsioonid. Näiteks vabaliikme ja "
+"tõusu positiivne kovariatsioon näitab, et kõrgema algväärtusega isikute "
+"muutus ajas kipub olema järsem."
+
+msgid "Regressions"
+msgstr "Regressioonid"
+
+msgid ""
+"Regression coefficients of covariates predicting the latent growth factors. "
+"These show how external variables relate to individual differences in "
+"initial level and rate of change."
+msgstr ""
+"Latentseid kasvufaktoreid prognoosivate kovariaatide regressioonikordajad. "
+"Need näitavad, kuidas välised tunnused on seotud individuaalsete "
+"erinevustega algtasemes ja muutumiskiiruses."
+
+msgid "Predictor"
+msgstr "Prediktor"
+
+msgid "Residual Variances"
+msgstr "Jääkide dispersioonid"
+
+msgid ""
+"Time-specific residual variances of the observed variables. These represent "
+"measurement error plus occasion-specific variance not captured by the growth "
+"factors. Negative values may indicate model misspecification."
+msgstr ""
+"Vaadeldavate tunnuste ajapunktipõhised jääkide dispersioonid. Need kujutavad "
+"mõõtmisviga ja mõõtmiskorrale omast dispersiooni, mida kasvufaktorid ei "
+"hõlma. Negatiivsed väärtused võivad viidata mudeli valele "
+"spetsifikatsioonile."
+
+msgid "Variable"
+msgstr "Tunnus"
+
+msgid "Intercept"
+msgstr "Vabaliige"
+
+msgid "Linear slope"
+msgstr "Lineaarne tõus"
+
+msgid "Quadratic slope"
+msgstr "Ruuttõus"
+
+msgid "Cubic slope"
+msgstr "Kuuptõus"
+
+msgid "Mean"
+msgstr "Keskmine"
+
+msgid "Variance"
+msgstr "Dispersioon"
+
+msgid ""
+"Residual variance is negative. This may indicate model misspecification."
+msgstr ""
+"Jääkide dispersioon on negatiivne. See võib viidata mudeli valele "
+"spetsifikatsioonile."
+
+msgid "R-Squared"
+msgstr "R-ruut"
+
+msgid ""
+"Proportion of variance in each observed variable at each time point "
+"explained by the latent growth factors."
+msgstr ""
+"Iga vaadeldava tunnuse dispersiooni osakaal igas ajapunktis, mida latentsed "
+"kasvufaktorid seletavad."
+
+msgid "Implied Covariance Matrix"
+msgstr "Mudelist tulenev kovariatsioonimaatriks"
+
+msgid "Model-implied covariance matrix from the latent growth curve model."
+msgstr "Latentse kasvukõvera mudelist tulenev kovariatsioonimaatriks."
+
+msgid "Residual Covariance Matrix"
+msgstr "Jääkide kovariatsioonimaatriks"
+
+msgid ""
+"Difference between the observed and model-implied covariance matrices. Small "
+"residuals indicate the growth curve model adequately reproduces the observed "
+"covariances."
+msgstr ""
+"Vaadeldud ja mudelist tuleneva kovariatsioonimaatriksi erinevus. Väikesed "
+"jäägid näitavad, et kasvukõvera mudel taastab vaadeldud kovariatsioonid "
+"piisavalt hästi."
+
+msgid "Curve Plot"
+msgstr "Kõverate graafik"
+
+msgid ""
+"Individual predicted growth trajectories over time. Each line represents a "
+"participant's estimated trajectory based on the latent growth factors."
+msgstr ""
+"Individuaalsed prognoositud kasvutrajektoorid ajas. Iga joon kujutab ühe "
+"osaleja hinnatud trajektoori latentsete kasvufaktorite põhjal."
+
+msgid "Model Plot"
+msgstr "Mudeli graafik"
+
+msgid ""
+"Path diagram of the latent growth curve model showing the growth factors, "
+"their loadings on observed time points, and any covariates."
+msgstr ""
+"Latentse kasvukõvera mudeli radade diagramm, mis näitab kasvufaktoreid, "
+"nende laadungeid vaadeldud ajapunktidel ja võimalikke kovariaate."
+
+msgid "Model Syntax"
+msgstr "Mudeli süntaks"
+
+msgid ""
+"The lavaan model syntax for the growth curve model, showing fixed factor "
+"loadings that define the growth trajectory shape."
+msgstr ""
+"Kasvukõvera mudeli lavaani süntaks, mis näitab kasvutrajektoori kuju "
+"määravaid fikseeritud faktorlaadungeid."
+
+msgid "Misfit Plot"
+msgstr "Mittesobivuse graafik"
+
+msgid "Curve + variance + uncertainty"
+msgstr "Kõver + dispersioon + määramatus"
+
+msgid "Curve + variance"
+msgstr "Kõver + dispersioon"
+
+msgid "Curve + parameter uncertainty"
+msgstr "Kõver + parameetrite määramatus"
+
+msgid ""
+"Not all exogenous variables are admissible. Inadmissible exogenous "
+"variables: %s. Only binary or continuous exogenous variables allowed."
+msgstr ""
+"Kõik eksogeensed tunnused ei ole lubatavad. Lubamatud eksogeensed tunnused: "
+"%s. Lubatud on ainult binaarsed või pidevad eksogeensed tunnused."
+
+msgid ""
+"Not all endogenous variables are admissible. Inadmissible endogenous "
+"variables: %s. Only scale or ordinal endogenous variables allowed."
+msgstr ""
+"Kõik endogeensed tunnused ei ole lubatavad. Lubamatud endogeensed tunnused: "
+"%s. Lubatud on ainult arvulised või ordinaalsed endogeensed tunnused."
+
+msgid ""
+"FIML missing value handling only available when all endogenous variables are "
+"of scale type. Ordinal endogenous variables in the model: %s"
+msgstr ""
+"Puuduvaid väärtusi saab FIML-iga käsitleda ainult siis, kui kõik endogeensed "
+"tunnused on arvulised. Mudeli ordinaalsed endogeensed tunnused: %s"
+
+msgid ""
+"Estimation failed\n"
+"Message:\n"
+"%s"
+msgstr ""
+"Hindamine ebaõnnestus\n"
+"Teade:\n"
+"%s"
+
+msgid "Estimation failed"
+msgstr "Hindamine ebaõnnestus"
+
+msgid ""
+"Parameter estimates from the mediation model, organized by direct effects, "
+"indirect effects, and total effects."
+msgstr ""
+"Mediatsioonimudeli parameetrite hinnangud, jaotatud otsesteks, kaudseteks ja "
+"koguefektideks."
+
+msgid "Direct effects"
+msgstr "Otsesed efektid"
+
+msgid ""
+"Direct effects of predictors on outcomes, bypassing all mediators (the c or "
+"c' path). A significant direct effect indicates that the predictor "
+"influences the outcome independently of the mediation pathway."
+msgstr ""
+"Prediktorite otsesed efektid väljunditele, mis ei läbi ühtegi mediaatorit "
+"(rada c või c'). Oluline otsene efekt näitab, et prediktor mõjutab väljundit "
+"mediatsioonirajast sõltumatult."
+
+msgid "Indirect effects"
+msgstr "Kaudsed efektid"
+
+msgid ""
+"Indirect effects of predictors on outcomes transmitted through mediators. "
+"Each indirect effect is the product of the path coefficients along the "
+"mediation pathway (a × b). A significant indirect effect indicates that "
+"mediation occurs through that pathway."
+msgstr ""
+"Prediktorite kaudsed efektid väljunditele, mis kanduvad edasi mediaatorite "
+"kaudu. Iga kaudne efekt on mediatsiooniraja rajakordajate korrutis (a × b). "
+"Oluline kaudne efekt näitab, et mediatsioon toimub selle raja kaudu."
+
+msgid "Total Effects"
+msgstr "Koguefektid"
+
+msgid ""
+"Total effects combining the direct effect and all indirect effects for each "
+"predictor-outcome pair. The total effect equals the sum of the direct and "
+"indirect effects (c = c' + a × b)."
+msgstr ""
+"Koguefektid, mis ühendavad iga prediktori ja väljundi paari kohta otsese "
+"efekti ja kõik kaudsed efektid. Koguefekt võrdub otsese ja kaudsete efektide "
+"summaga (c = c' + a × b)."
+
+msgid "Total indirect effects"
+msgstr "Kaudsed koguefektid"
+
+msgid ""
+"Total indirect effects summed across all mediators for each predictor-"
+"outcome pair. When there are multiple mediators, this gives the combined "
+"strength of all indirect pathways."
+msgstr ""
+"Kaudsed koguefektid, mis on iga prediktori ja väljundi paari kohta "
+"summeeritud üle kõigi mediaatorite. Mitme mediaatori korral annab see kõigi "
+"kaudsete radade kogutugevuse."
+
+msgid "Residual covariances"
+msgstr "Jääkide kovariatsioonid"
+
+msgid ""
+"Estimated residual covariances between endogenous variables (mediators and "
+"outcomes). These represent shared variance not accounted for by the model's "
+"directed paths."
+msgstr ""
+"Endogeensete tunnuste (mediaatorite ja väljundite) hinnatud jääkide "
+"kovariatsioonid. Need kujutavad ühist dispersiooni, mida mudeli suunatud "
+"rajad ei seleta."
+
+msgid "Path coefficients"
+msgstr "Rajakordajad"
+
+msgid ""
+"Individual path coefficients in the mediation model. These include the a "
+"paths (predictor to mediator) and b paths (mediator to outcome), which "
+"constitute the building blocks of indirect effects."
+msgstr ""
+"Mediatsioonimudeli üksikud rajakordajad. Nende hulka kuuluvad a-rajad "
+"(prediktorist mediaatorisse) ja b-rajad (mediaatorist väljundisse), millest "
+"kaudsed efektid koosnevad."
+
+msgid "Estimator is %s."
+msgstr "Hindaja on %s."
+
+msgid ""
+"%1$s Not all bootstrap samples were successful: CI based on %2$.0f samples."
+msgstr "%1$s Kõik bootstrap-valimid ei õnnestunud: CI põhineb %2$.0f valimil."
+
+msgid ""
+"Proportion of variance in each mediator and outcome variable explained by "
+"its predictors in the mediation model."
+msgstr ""
+"Mediatsioonimudeli iga mediaatori ja väljundtunnuse dispersiooni osakaal, "
+"mida selle prediktorid seletavad."
+
+msgid "Path Plot"
+msgstr "Radade graafik"
+
+msgid ""
+"Visual representation of the mediation model showing predictors, mediators, "
+"outcomes, directed paths, and (optionally) parameter estimates."
+msgstr ""
+"Mediatsioonimudeli visuaalne kujutis, mis näitab prediktoreid, mediaatoreid, "
+"väljundeid, suunatud radu ja (valikuliselt) parameetrite hinnanguid."
+
+msgid ""
+"Currently it is not possible to plot mediation models with ordinal "
+"variables. The plot could not be generated."
+msgstr ""
+"Praegu ei saa ordinaalsete tunnustega mediatsioonimudeleid graafikul "
+"kujutada. Graafikut ei saanud luua."
+
+msgid ""
+"The plot could not be generated. The underlying code resulted in the "
+"following error message: %s"
+msgstr ""
+"Graafikut ei saanud luua. Aluseks olev kood andis järgmise veateate: %s"
+
+msgid "Model syntax"
+msgstr "Mudeli süntaks"
+
+msgid ""
+"The lavaan model syntax automatically generated from the mediation analysis "
+"specification. This shows the exact model fitted, including labeled direct "
+"and indirect effect parameters."
+msgstr ""
+"Mediatsioonianalüüsi määratlusest automaatselt loodud lavaani mudelisüntaks. "
+"See näitab täpselt sobitatud mudelit, sh sildistatud otsese ja kaudse efekti "
+"parameetreid."
+
+msgid "FIML only available with ML-type estimators."
+msgstr "FIML on saadaval ainult ML-tüüpi hindajatega."
+
+msgid ""
+"Estimation failed! Message: The model did not converge. Try using a "
+"different estimator or specify an other MIMIC model."
+msgstr ""
+"Hindamine ebaõnnestus! Teade: mudel ei koondunud. Proovige teist hindajat "
+"või määrake teistsugune MIMIC-mudel."
+
+msgid ""
+"Chi-square goodness-of-fit test for the MIMIC model. Both the baseline "
+"(independence) model and the factor model with predictors are shown. A non-"
+"significant chi-square for the factor model indicates adequate fit."
+msgstr ""
+"MIMIC-mudeli hii-ruut-sobivustest. Esitatud on nii baasmudel (sõltumatuse "
+"mudel) kui ka prediktoritega faktormudel. Faktormudeli mitteoluline hii-ruut "
+"näitab piisavat sobivust."
+
+msgid "&#967;&sup2;"
+msgstr "&#967;&sup2;"
+
+msgid "Factor model"
+msgstr "Faktormudel"
+
+msgid ""
+"Parameter estimates for the MIMIC (Multiple Indicators, Multiple Causes) "
+"model. The model has observed predictors influencing a latent variable, "
+"which in turn is measured by observed indicators."
+msgstr ""
+"MIMIC-mudeli (mitu indikaatorit, mitu põhjust) parameetrite hinnangud. "
+"Mudelis mõjutavad vaadeldavad prediktorid latentset tunnust, mida omakorda "
+"mõõdetakse vaadeldavate indikaatoritega."
+
+msgid "Predictor coefficients"
+msgstr "Prediktorite kordajad"
+
+msgid ""
+"Regression coefficients of the observed predictor (cause) variables on the "
+"latent variable. These represent the direct effects of each predictor on the "
+"latent construct."
+msgstr ""
+"Vaadeldavate prediktortunnuste (põhjuste) regressioonikordajad latentsele "
+"tunnusele. Need kujutavad iga prediktori otsest efekti latentsele "
+"konstruktile."
+
+msgid "Indicator coefficients"
+msgstr "Indikaatorite kordajad"
+
+msgid ""
+"Factor loadings of the latent variable on its observed indicators. These "
+"represent how strongly each indicator reflects the underlying latent "
+"construct."
+msgstr ""
+"Latentse tunnuse faktorlaadungid selle vaadeldavatel indikaatoritel. Need "
+"näitavad, kui tugevalt iga indikaator kajastab aluseks olevat latentset "
+"konstrukti."
+
+msgid "Indicator"
+msgstr "Indikaator"
+
+msgid "Residual variances"
+msgstr "Jääkide dispersioonid"
+
+msgid "Std. error"
+msgstr "Standardviga"
+
+msgid "Predictor covariances"
+msgstr "Prediktorite kovariatsioonid"
+
+msgid "Variables"
+msgstr "Tunnused"
+
+msgid ""
+"Proportion of variance explained in the latent variable (by the predictors) "
+"and in each indicator (by the latent variable)."
+msgstr ""
+"Seletatud dispersiooni osakaal latentses tunnuses (prediktorite põhjal) ja "
+"igas indikaatoris (latentse tunnuse põhjal)."
+
+msgid ""
+"Path diagram of the MIMIC model showing observed predictors (causes), the "
+"latent variable, and its observed indicators."
+msgstr ""
+"MIMIC-mudeli radade diagramm, mis näitab vaadeldavaid prediktoreid "
+"(põhjusi), latentset tunnust ja selle vaadeldavaid indikaatoreid."
+
+msgid "Model plot not available with ordinal variables"
+msgstr "Ordinaalsete tunnustega ei ole mudeli graafik saadaval"
+
+msgid ""
+"The lavaan model syntax specifying the MIMIC model structure, including the "
+"measurement model and the regression of the latent variable on the "
+"predictors."
+msgstr ""
+"MIMIC-mudeli struktuuri määrav lavaani mudelisüntaks, sh mõõtmismudel ja "
+"latentse tunnuse regressioon prediktoritel."
+
+msgid ""
+"Specify both factor indicator variables and moderator variables to run the "
+"analysis."
+msgstr ""
+"Analüüsi käivitamiseks määrake nii faktorite indikaatortunnused kui ka "
+"moderaatortunnused."
+
+msgid "Check the 'Sync Analysis' box to run the analysis."
+msgstr "Analüüsi käivitamiseks märkige ruut 'Sünkroniseeri analüüs'."
+
+msgid ""
+"The moderator variable '%s' already has '_squared' in its name. Please "
+"rename the variable before proceeding."
+msgstr ""
+"Moderaatortunnuse '%s' nimes on juba '_squared'. Palun nimetage tunnus enne "
+"jätkamist ümber."
+
+msgid ""
+"The moderator variable '%s' already has '_cubic' in its name. Please rename "
+"the variable before proceeding."
+msgstr ""
+"Moderaatortunnuse '%s' nimes on juba '_cubic'. Palun nimetage tunnus enne "
+"jätkamist ümber."
+
+msgid "Fitting invariance model"
+msgstr "Invariantsusmudeli sobitamine"
+
+msgid "Fit per Group Test"
+msgstr "Sobivuse test rühmade kaupa"
+
+msgid ""
+"CFA fit statistics computed separately for each group defined by the "
+"moderator. This checks whether the baseline factor model fits adequately "
+"within each group before testing invariance."
+msgstr ""
+"CFA sobivusstatistikud, arvutatud eraldi igale moderaatoriga määratud "
+"rühmale. See kontrollib enne invariantsuse testimist, kas lähtefaktormudel "
+"sobib igas rühmas piisavalt hästi."
+
+msgid "Group Model"
+msgstr "Rühma mudel"
+
+msgid "Error in fit per group test. Internal error message(s): %s"
+msgstr "Viga rühmade kaupa sobivuse testis. Sisemised veateated: %s"
+
+msgid "N"
+msgstr "N"
+
+msgid "RMSEA"
+msgstr "RMSEA"
+
+msgid "CFI"
+msgstr "CFI"
+
+msgid "SRMR"
+msgstr "SRMR"
+
+msgid "The model for group %s did not converge."
+msgstr "Rühma %s mudel ei koondunud."
+
+msgid "Global Invariance Fit"
+msgstr "Globaalse invariantsuse sobivus"
+
+msgid ""
+"Comparison of MNLFA invariance models (configural, metric, scalar, strict) "
+"using -2 log-likelihood difference tests. Significant differences indicate "
+"that the more constrained model fits significantly worse, suggesting non-"
+"invariance at that level."
+msgstr ""
+"MNLFA invariantsusmudelite (konfiguraalne, meetriline, skalaarne, range) "
+"võrdlus -2 logaritmilise tõepära erinevuse testidega. Olulised erinevused "
+"näitavad, et rohkemate piirangutega mudel sobib märkimisväärselt halvemini, "
+"mis viitab invariantsuse puudumisele sellel tasemel."
+
+msgid "Type"
+msgstr "Tüüp"
+
+msgid "n(Par)"
+msgstr "n(par)"
+
+msgid "Fit (-2LL)"
+msgstr "Sobivus (-2LL)"
+
+msgid "AIC"
+msgstr "AIC"
+
+msgid "SAAIC"
+msgstr "SAAIC"
+
+msgid "BIC"
+msgstr "BIC"
+
+msgid "SABIC"
+msgstr "SABIC"
+
+msgid "Choose one of the global invariance tests to perform the test."
+msgstr "Testi tegemiseks valige üks globaalse invariantsuse testidest."
+
+msgid "Δ(LL)"
+msgstr "Δ(LL)"
+
+msgid "Δ(df)"
+msgstr "Δ(df)"
+
+msgid "%1$s Error in fitting the %2$s model. Internal error message(s): %3$s"
+msgstr "%1$s Viga mudeli %2$s sobitamisel. Sisemised veateated: %3$s"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "%1$s: optimizer status '%2$s'."
+msgstr "%1$s: optimeerija olek '%2$s'."
+
+msgid ""
+"Fitting the model resulted in warnings. Check the 'Show warnings' box in the "
+"Output Options to see the warnings."
+msgstr ""
+"Mudeli sobitamisel tekkisid hoiatused. Hoiatuste nägemiseks märkige väljundi "
+"valikutes ruut 'Näita hoiatusi'."
+
+msgid "Warnings (from R):"
+msgstr "Hoiatused (R-ist):"
+
+msgid ""
+"Parameter estimates from the MNLFA invariance models. Moderation effects "
+"show how each parameter varies as a function of the moderator variable. "
+"Estimates on 'Effect' rows represent the linear change in the parameter per "
+"unit change in the moderator. For factor correlations, these coefficients "
+"are on the Fisher z scale."
+msgstr ""
+"MNLFA invariantsusmudelite parameetrite hinnangud. Moderatsiooniefektid "
+"näitavad, kuidas iga parameeter moderaatortunnuse funktsioonina muutub. "
+"Ridadel 'Efekt' olevad hinnangud kujutavad parameetri lineaarset muutust "
+"moderaatori ühikulise muutuse kohta. Faktorite korrelatsioonide puhul on "
+"need kordajad Fisheri z-skaalal."
+
+msgid "The %s model could not be fitted"
+msgstr "Mudelit %s ei õnnestunud sobitada"
+
+msgid "Loadings"
+msgstr "Laadungid"
+
+msgid ""
+"Factor loadings and their moderation effects. Significant moderation effects "
+"indicate that the relationship between the latent factor and its indicator "
+"varies across levels of the moderator (metric non-invariance)."
+msgstr ""
+"Faktorlaadungid ja nende moderatsiooniefektid. Olulised moderatsiooniefektid "
+"näitavad, et latentse faktori ja selle indikaatori seos on moderaatori "
+"tasemetel erinev (meetrilise invariantsuse puudumine)."
+
+msgid "Factor"
+msgstr "Faktor"
+
+msgid "Effect"
+msgstr "Efekt"
+
+msgid "Intercepts"
+msgstr "Vabaliikmed"
+
+msgid ""
+"Indicator intercepts and their moderation effects. Significant moderation "
+"effects indicate that the item difficulty or baseline level varies across "
+"the moderator (scalar non-invariance)."
+msgstr ""
+"Indikaatorite vabaliikmed ja nende moderatsiooniefektid. Olulised "
+"moderatsiooniefektid näitavad, et väite raskus või lähtetase moderaatori "
+"lõikes muutub (skalaarse invariantsuse puudumine)."
+
+msgid ""
+"Indicator residual variances and their moderation effects. Estimates are on "
+"the log scale internally and back-transformed for display. Significant "
+"moderation indicates that measurement precision varies across the moderator "
+"(strict non-invariance)."
+msgstr ""
+"Indikaatorite jääkide dispersioonid ja nende moderatsiooniefektid. Hinnangud "
+"on sisemiselt logaritmilisel skaalal ja kuvamiseks tagasi teisendatud. "
+"Oluline moderatsioon näitab, et mõõtmistäpsus moderaatori lõikes muutub "
+"(range invariantsuse puudumine)."
+
+msgid "Factor Variances"
+msgstr "Faktorite dispersioonid"
+
+msgid ""
+"Latent factor variances and their moderation effects. Estimates are on the "
+"log scale internally and back-transformed for display. Significant "
+"moderation indicates that the spread of the latent trait changes across the "
+"moderator."
+msgstr ""
+"Latentsete faktorite dispersioonid ja nende moderatsiooniefektid. Hinnangud "
+"on sisemiselt logaritmilisel skaalal ja kuvamiseks tagasi teisendatud. "
+"Oluline moderatsioon näitab, et latentse omaduse hajuvus moderaatori lõikes "
+"muutub."
+
+msgid "Factor Means"
+msgstr "Faktorite keskmised"
+
+msgid ""
+"Latent factor means and their moderation effects. Significant moderation "
+"indicates that the average level of the latent trait differs across the "
+"moderator."
+msgstr ""
+"Latentsete faktorite keskmised ja nende moderatsiooniefektid. Oluline "
+"moderatsioon näitab, et latentse omaduse keskmine tase moderaatori lõikes "
+"erineb."
+
+msgid "Factor Correlations (Fisher z)"
+msgstr "Faktorite korrelatsioonid (Fisheri z)"
+
+msgid ""
+"Regression coefficients for Fisher z-transformed latent factor correlations. "
+"The baseline is the Fisher z-transformed correlation when all moderators are "
+"zero. Moderation coefficients describe changes on this scale. Covariances "
+"also depend on the factor standard deviations."
+msgstr ""
+"Fisheri z-teisendatud latentsete faktorite korrelatsioonide "
+"regressioonikordajad. Lähteväärtus on Fisheri z-teisendatud korrelatsioon, "
+"kui kõik moderaatorid on nullid. Moderatsioonikordajad kirjeldavad muutusi "
+"sellel skaalal. Kovariatsioonid sõltuvad ka faktorite standardhälvetest."
+
+msgid "Parameter Plots"
+msgstr "Parameetrite graafikud"
+
+msgid ""
+"Plots showing how model parameters (loadings, intercepts, variances) vary as "
+"a function of the moderator variable. Each plot displays the estimated "
+"parameter value across the range of the moderator. Factor correlations are "
+"shown on the Fisher z scale."
+msgstr ""
+"Graafikud, mis näitavad, kuidas mudeli parameetrid (laadungid, vabaliikmed, "
+"dispersioonid) moderaatortunnuse funktsioonina muutuvad. Iga graafik kuvab "
+"parameetri hinnatud väärtuse moderaatori haarde ulatuses. Faktorite "
+"korrelatsioonid on esitatud Fisheri z-skaalal."
+
+msgid "total"
+msgstr "kokku"
+
+msgid "Parameter Value"
+msgstr "Parameetri väärtus"
+
+msgid "Fisher z"
+msgstr "Fisheri z"
+
+msgid "Nothing to print."
+msgstr "Pole midagi kuvada."
+
+msgid "addedGroupVariable"
+msgstr "addedGroupVariable"
+
+msgid "Column name %s already exists in the dataset"
+msgstr "Veeru nimi %s on andmestikus juba olemas"
+
+msgid "# LOADINGS BLOCK"
+msgstr "# LAADUNGITE PLOKK"
+
+msgid "Baseline"
+msgstr "Võrdlustase"
+
+msgid "# FACTOR VARIANCES BLOCK"
+msgstr "# FAKTORITE DISPERSIOONIDE PLOKK"
+
+msgid "# FACTOR MEANS BLOCK"
+msgstr "# FAKTORITE KESKMISTE PLOKK"
+
+msgid "# INTERCEPTS BLOCK"
+msgstr "# VABALIIKMETE PLOKK"
+
+msgid "# RESIDUAL VARIANCES BLOCK"
+msgstr "# JÄÄKIDE DISPERSIOONIDE PLOKK"
+
+msgid "# FACTOR COVARIANCES BLOCK"
+msgstr "# FAKTORITE KOVARIATSIOONIDE PLOKK"
+
+msgid "Error"
+msgstr "Viga"
+
+msgid "Unknown"
+msgstr "Tundmatu"
+
+msgid "OK/Gradient"
+msgstr "Korras/gradient"
+
+msgid "Non-convex Hessian"
+msgstr "Mittekumer Hesse maatriks"
+
+msgid "Unchecked"
+msgstr "Kontrollimata"
+
+msgid "Code %s"
+msgstr "Kood %s"
+
+msgid "Grouping variable has fewer than 3 observations in group %s"
+msgstr "Rühmitava tunnuse rühmas %s on vähem kui 3 vaatlust"
+
+msgid "Enter a model"
+msgstr "Sisestage mudel"
+
+msgid "Variable(s) in model syntax not recognized: %s"
+msgstr "Mudeli süntaksis on tundmatuid tunnuseid: %s"
+
+msgid "Using '~~' is not supported for composite covariances. Try '~' instead"
+msgstr ""
+"Märgi '~~' kasutamine ei ole liitkonstruktide kovariatsioonide puhul "
+"toetatud. Proovige selle asemel märki '~'"
+
+msgid "Using '~~' is not supported. Try '~' instead"
+msgstr "Märgi '~~' kasutamine ei ole toetatud. Proovige selle asemel märki '~'"
+
+msgid "Estimation failed Message: %s"
+msgstr "Hindamine ebaõnnestus. Teade: %s"
+
+msgid "Estimation failed! Message: Model %s did not converge!"
+msgstr "Hindamine ebaõnnestus! Teade: mudel %s ei koondunud!"
+
+msgid ""
+"Overall model fit test using bootstrap-based distance measures. The test "
+"statistic is compared to a critical value obtained from bootstrapping. If "
+"the test statistic exceeds the critical value, the model is rejected at the "
+"chosen significance level."
+msgstr ""
+"Mudeli üldise sobitusastme test bootstrapil põhinevate kaugusnäitajatega. "
+"Teststatistikut võrreldakse bootstrapiga saadud kriitilise väärtusega. Kui "
+"teststatistik ületab kriitilise väärtuse, lükatakse mudel valitud olulisuse "
+"nivool tagasi."
+
+msgid "Group"
+msgstr "Rühm"
+
+msgid "Distance Measure"
+msgstr "Kaugusnäitaja"
+
+msgid "Test Statistic"
+msgstr "Teststatistik"
+
+msgid "Critical Value (%s%% Quantile)"
+msgstr "Kriitiline väärtus (%s%% kvantiil)"
+
+msgid "Model selection criteria could not be computed: %s"
+msgstr "Mudeli valiku kriteeriume ei õnnestunud arvutada: %s"
+
+msgid "Model selection criteria could not be computed for group %1$s: %2$s"
+msgstr "Mudeli valiku kriteeriume ei õnnestunud arvutada, rühm %1$s: %2$s"
+
+msgid "At least one result is inadmissible."
+msgstr "Vähemalt üks tulemus on lubamatu."
+
+msgid "Denotes the fit of the model including a saturated structural model."
+msgstr "Tähistab küllastunud struktuurimudelit sisaldava mudeli sobitusastet."
+
+msgid ""
+"Parameter estimates for the PLS-SEM model, including outer weights, outer "
+"loadings, inner model path coefficients, total effects, and residual "
+"correlations."
+msgstr ""
+"PLS-SEM-mudeli parameetrite hinnangud, sh välimised kaalud, välimised "
+"laadungid, sisemise mudeli rajakordajad, koguefektid ja jääkide "
+"korrelatsioonid."
+
+msgid "Weights"
+msgstr "Kaalud"
+
+msgid ""
+"Outer weights relating observed indicators to their composite constructs. "
+"Weights determine how indicators are combined to form construct scores and "
+"reflect each indicator's relative contribution."
+msgstr ""
+"Välimised kaalud, mis seovad vaadeldavad indikaatorid nende "
+"liitkonstruktidega. Kaalud määravad, kuidas indikaatorid konstruktide "
+"skoorideks ühendatakse, ja kajastavad iga indikaatori suhtelist panust."
+
+msgid "Construct"
+msgstr "Konstrukt"
+
+msgid ""
+"Outer loadings (correlations) between indicators and their constructs. "
+"Loadings above 0.708 indicate that the construct explains more than 50%% of "
+"the indicator's variance."
+msgstr ""
+"Välimised laadungid (korrelatsioonid) indikaatorite ja nende konstruktide "
+"vahel. Laadungid üle 0,708 näitavad, et konstrukt seletab üle 50%% "
+"indikaatori dispersioonist."
+
+msgid "Regression Coefficients"
+msgstr "Regressioonikordajad"
+
+msgid ""
+"Inner model path coefficients between constructs. The f² effect size "
+"indicates the substantive impact of removing each predictor: 0.02 (small), "
+"0.15 (medium), 0.35 (large)."
+msgstr ""
+"Konstruktidevahelised sisemise mudeli rajakordajad. Efekti suurus f² näitab "
+"iga prediktori eemaldamise sisulist mõju: 0,02 (väike), 0,15 (keskmine), "
+"0,35 (suur)."
+
+msgid "Outcome"
+msgstr "Tulem"
+
+msgid ""
+"Total effects combining direct and all indirect paths between constructs."
+msgstr ""
+"Koguefektid, mis ühendavad konstruktide vahelised otsesed ja kõik kaudsed "
+"rajad."
+
+msgid "Residual Correlations"
+msgstr "Jääkide korrelatsioonid"
+
+msgid ""
+"Residual correlations between indicators after accounting for the construct "
+"model. These represent correlated measurement errors between indicator pairs."
+msgstr ""
+"Indikaatorite jääkide korrelatsioonid pärast konstruktide mudeli "
+"arvestamist. Need kujutavad indikaatoripaaride korreleeritud mõõtmisvigu."
+
+msgid "VIF"
+msgstr "VIF"
+
+msgid "VIF could not be computed."
+msgstr "VIF-i ei õnnestunud arvutada."
+
+msgid "Endogenous Indicator Prediction"
+msgstr "Endogeensete indikaatorite prognoos"
+
+msgid ""
+"Cross-validated prediction of endogenous indicators using PLSpredict. The "
+"prediction metrics assess how well the PLS-SEM model predicts indicator "
+"scores out of sample."
+msgstr ""
+"Endogeensete indikaatorite ristvalideeritud prognoos PLSpredicti abil. "
+"Prognoosimõõdikud hindavad, kui hästi PLS-SEM-mudel indikaatorite skoore "
+"valimiväliselt prognoosib."
+
+msgid "Prediction Metrics"
+msgstr "Prognoosimõõdikud"
+
+msgid ""
+"MAE (mean absolute error), RMSE (root mean squared error), and Q² prediction "
+"metrics for endogenous indicators. Q² > 0 indicates that prediction error is "
+"less than using the training sample mean. When benchmarks are included, "
+"lower MAE/RMSE than the benchmark suggests the PLS-SEM model predicts better."
+msgstr ""
+"Endogeensete indikaatorite prognoosimõõdikud MAE (keskmine absoluutviga), "
+"RMSE (ruutkeskmine viga) ja Q². Q² > 0 näitab, et prognoosiviga on väiksem "
+"kui treeningvalimi keskmise kasutamisel. Kui kaasatud on võrdlusalused, "
+"viitab võrdlusalusest väiksem MAE/RMSE sellele, et PLS-SEM-mudel prognoosib "
+"paremini."
+
+msgid "Target MAE"
+msgstr "Sihtmudeli MAE"
+
+msgid "LM MAE"
+msgstr "LM-i MAE"
+
+msgid "GSCA MAE"
+msgstr "GSCA MAE"
+
+msgid "PCA MAE"
+msgstr "PCA MAE"
+
+msgid "MAXVAR MAE"
+msgstr "MAXVAR-i MAE"
+
+msgid "Target RMSE"
+msgstr "Sihtmudeli RMSE"
+
+msgid "LM RMSE"
+msgstr "LM-i RMSE"
+
+msgid "GSCA RMSE"
+msgstr "GSCA RMSE"
+
+msgid "PCA RMSE"
+msgstr "PCA RMSE"
+
+msgid "MAXVAR RMSE"
+msgstr "MAXVAR-i RMSE"
+
+msgid "Target Q2 Prediction"
+msgstr "Sihtmudeli Q2 prognoos"
+
+msgid ""
+"There are not enough observations for each k-fold, try setting 'cross-"
+"validation k-folds' to a lower number"
+msgstr ""
+"Iga k-osa jaoks ei ole piisavalt vaatlusi; proovige määrata "
+"'Ristvalideerimise k-osad' väiksemaks"
+
+msgid "Are all indicator variables set to 'scale'?"
+msgstr "Kas kõik indikaatortunnused on määratud arvuliseks?"
+
+msgid "Prediction failed Message: %1$s"
+msgstr "Prognoosimine ebaõnnestus. Teade: %1$s"
+
+msgid "Additional Fit Measures"
+msgstr "Täiendavad sobivusnäitajad"
+
+msgid ""
+"Additional model fit measures for PLS-SEM. Includes CFI, GFI, RMSEA, SRMR "
+"for the model-implied indicator correlation matrix, Goodness-of-Fit (GoF) as "
+"geometric mean of AVE and R², and bootstrap-based distance measures (dG, dL, "
+"dML)."
+msgstr ""
+"PLS-SEM-mudeli täiendavad sobivusnäitajad. Sisaldab indikaatorite mudelist "
+"tuleneva korrelatsioonimaatriksi näitajaid CFI, GFI, RMSEA ja SRMR, mudeli "
+"sobivust (GoF) kui AVE ja R² geomeetrilist keskmist ning bootstrapil "
+"põhinevaid kaugusnäitajaid (dG, dL, dML)."
+
+msgid "Hoelter's critical N (CN)"
+msgstr "Hoelteri kriitiline N (CN)"
+
+msgid "Root mean square residual covariance (RMS theta)"
+msgstr "Ruutkeskmine jääkide kovariatsioon (RMS theta)"
+
+msgid "Goodness of Fit (GoF)"
+msgstr "Mudeli sobivus (GoF)"
+
+msgid "Geodesic distance"
+msgstr "Geodeetiline kaugus"
+
+msgid "Squared Euclidean distance"
+msgstr "Eukleidilise kauguse ruut"
+
+msgid "Maximum likelihood-based distance"
+msgstr "Suurimal tõepäral põhinev kaugus"
+
+msgid "Model assessment could not be computed: %s"
+msgstr "Mudeli hindamist ei õnnestunud arvutada: %s"
+
+msgid "Model assessment could not be computed for group %1$s: %2$s"
+msgstr "Mudeli hindamist ei õnnestunud arvutada, rühm %1$s: %2$s"
+
+msgid ""
+"R² and adjusted R² for each endogenous construct. R² represents the "
+"proportion of variance in the construct explained by its predictors in the "
+"structural model. Values of 0.75, 0.50, and 0.25 are considered substantial, "
+"moderate, and weak."
+msgstr ""
+"Iga endogeense konstrukti R² ja korrigeeritud R². R² kujutab konstrukti "
+"dispersiooni osakaalu, mida struktuurimudelis seletavad selle prediktorid. "
+"Väärtusi 0,75, 0,50 ja 0,25 peetakse vastavalt märkimisväärseks, mõõdukaks "
+"ja nõrgaks."
+
+msgid "R²"
+msgstr "R²"
+
+msgid "Adjusted R²"
+msgstr "Korrigeeritud R²"
+
+msgid "Reliability Measures"
+msgstr "Reliaablusnäitajad"
+
+msgid ""
+"Construct reliability measures. Cronbach's α assumes equal indicator weights "
+"(tau-equivalence). Jöreskog's ρ uses the outer loadings and is the preferred "
+"measure for PLS-SEM. Dijkstra-Henseler's ρ_A is a consistent reliability "
+"estimate. Values above 0.70 indicate acceptable reliability."
+msgstr ""
+"Konstruktide reliaablusnäitajad. Cronbachi α eeldab indikaatorite võrdseid "
+"kaale (tau-ekvivalentsust). Jöreskogi ρ kasutab välimisi laadungeid ja on "
+"PLS-SEM-i puhul eelistatud näitaja. Dijkstra-Henseleri ρ_A on mõjus "
+"reliaablushinnang. Väärtused üle 0,70 näitavad vastuvõetavat reliaablust."
+
+msgid "Latent"
+msgstr "Latentne"
+
+msgid "Cronbach's %s"
+msgstr "Cronbachi %s"
+
+msgid "J%1$sreskog's %2$s"
+msgstr "J%1$sreskogi %2$s"
+
+msgid "Dijkstra-Henseler's %s"
+msgstr "Dijkstra-Henseleri %s"
+
+msgid "Correlation Tables"
+msgstr "Korrelatsioonitabelid"
+
+msgid ""
+"Observed and model-implied correlation matrices for indicators and "
+"constructs. Comparing observed and implied matrices helps assess model fit "
+"at the indicator and construct level."
+msgstr ""
+"Indikaatorite ja konstruktide vaadeldud ja mudelist tulenevad "
+"korrelatsioonimaatriksid. Nende võrdlemine aitab hinnata mudeli sobitusastet "
+"indikaatorite ja konstruktide tasemel."
+
+msgid "Observed Indicator Correlation Matrix"
+msgstr "Indikaatorite vaadeldud korrelatsioonimaatriks"
+
+msgid "Sample correlation matrix of the observed indicator variables."
+msgstr "Vaadeldavate indikaatortunnuste valimi korrelatsioonimaatriks."
+
+msgid "Implied Indicator Correlation Matrix"
+msgstr "Indikaatorite mudelist tulenev korrelatsioonimaatriks"
+
+msgid ""
+"Model-implied correlation matrix of the indicator variables. Closeness to "
+"the observed matrix indicates good model fit at the indicator level."
+msgstr ""
+"Indikaatortunnuste mudelist tulenev korrelatsioonimaatriks. Lähedus "
+"vaadeldud maatriksile näitab mudeli head sobitusastet indikaatorite tasemel."
+
+msgid "Observed Construct Correlation Matrix"
+msgstr "Konstruktide vaadeldud korrelatsioonimaatriks"
+
+msgid "Sample correlation matrix of the composite construct scores."
+msgstr "Liitkonstruktide skooride valimi korrelatsioonimaatriks."
+
+msgid "Implied Construct Correlation Matrix"
+msgstr "Konstruktide mudelist tulenev korrelatsioonimaatriks"
+
+msgid ""
+"Model-implied correlation matrix of the constructs. Closeness to the "
+"observed construct correlations indicates good structural model fit."
+msgstr ""
+"Konstruktide mudelist tulenev korrelatsioonimaatriks. Lähedus konstruktide "
+"vaadeldud korrelatsioonidele näitab struktuurimudeli head sobitusastet."
+
+msgid ""
+"Sample correlation matrix of the observed indicator variables, shown per "
+"group."
+msgstr ""
+"Vaadeldavate indikaatortunnuste valimi korrelatsioonimaatriks rühmade kaupa."
+
+msgid ""
+"Model-implied correlation matrix of the indicator variables, shown per group."
+msgstr ""
+"Indikaatortunnuste mudelist tulenev korrelatsioonimaatriks rühmade kaupa."
+
+msgid ""
+"Sample correlation matrix of the composite construct scores, shown per group."
+msgstr "Liitkonstruktide skooride valimi korrelatsioonimaatriks rühmade kaupa."
+
+msgid "Model-implied correlation matrix of the constructs, shown per group."
+msgstr "Konstruktide mudelist tulenev korrelatsioonimaatriks rühmade kaupa."
+
+msgid "Implied indicator correlations could not be computed: %s"
+msgstr ""
+"Indikaatorite mudelist tulenevaid korrelatsioone ei õnnestunud arvutada: %s"
+
+msgid "Implied construct correlations could not be computed: %s"
+msgstr ""
+"Konstruktide mudelist tulenevaid korrelatsioone ei õnnestunud arvutada: %s"
+
+msgid ""
+"Mean structure can not be included when data is variance-covariance matrix"
+msgstr ""
+"Keskmiste struktuuri ei saa kaasata, kui andmed on dispersiooni-"
+"kovariatsioonimaatriks"
+
+msgid "Please set the sample size!"
+msgstr "Palun määrake valimi maht!"
+
+msgid ""
+"Multiple group analysis not supported when data is variance-covariance matrix"
+msgstr ""
+"Mitme rühma analüüsi ei toetata, kui andmed on dispersiooni-"
+"kovariatsioonimaatriks"
+
+msgid ""
+"Not more cases than number of variables. Is your data a variance-covariance "
+"matrix?"
+msgstr ""
+"Vaatlusi pole rohkem kui tunnuseid. Kas teie andmed on dispersiooni-"
+"kovariatsioonimaatriks?"
+
+msgid ""
+"When conditioning estimation on exogenous covariates, the 'Exogenous "
+"covariate(s) fixed' box must be checked."
+msgstr ""
+"Kui hindamine on tingitud eksogeensete kovariaatidega, peab ruut "
+"'Eksogeensed kovariaadid fikseeritud' olema märgitud."
+
+msgid ""
+"Bootstrapped standard errors are not yet available when 'Condition on "
+"exogenous covariate(s)' box is checked."
+msgstr ""
+"Bootstrapiga leitud standardvead ei ole veel saadaval, kui märgitud on ruut "
+"'Tingi eksogeensete kovariaatidega'."
+
+msgid "Invalid model specification. Did you pass a variable name as a string?"
+msgstr "Vigane mudeli määratlus. Kas esitasite tunnuse nime stringina?"
+
+msgid "One or more variables are constants or contain only missing values."
+msgstr ""
+"Üks või mitu tunnust on konstandid või sisaldavad ainult puuduvaid väärtusi."
+
+msgid "Estimation failed. Message: %s"
+msgstr "Hindamine ebaõnnestus. Teade: %s"
+
+msgid "Estimation failed! Message: %s did not converge!"
+msgstr "Hindamine ebaõnnestus! Teade: %s ei koondunud!"
+
+msgid "Estimation failed! Message: %s has negative degrees of freedom."
+msgstr "Hindamine ebaõnnestus! Teade: %s vabadusastmete arv on negatiivne."
+
+msgid ""
+"The data is not a symmetric covariance matrix. It needs one row and one "
+"column per variable, in the same order."
+msgstr ""
+
+msgid ""
+"Model fit statistics including AIC, BIC, number of parameters, and a chi-"
+"square test for exact fit. A non-significant chi-square suggests the model "
+"fits the data well, though this test is sensitive to sample size."
+msgstr ""
+"Mudeli sobivusstatistikud, sh AIC, BIC, parameetrite arv ja täpse sobivuse "
+"hii-ruut-test. Mitteoluline hii-ruut viitab sellele, et mudel sobib "
+"andmetega hästi, kuigi see test on valimi mahu suhtes tundlik."
+
+msgid "n(Observations)"
+msgstr "n(vaatlused)"
+
+msgid "Total"
+msgstr "Kokku"
+
+msgid "n(Parameters)"
+msgstr "n(parameetrid)"
+
+msgid "Free"
+msgstr "Vabad"
+
+msgid "Baseline test"
+msgstr "Lähtetest"
+
+msgid "Difference test"
+msgstr "Erinevuse test"
+
+msgid "%1$sdf"
+msgstr "%1$sdf"
+
+msgid ""
+"%sFitting the model resulted in warnings. Check the 'Show warnings' box in "
+"the Output Options to see the warnings."
+msgstr ""
+"%sMudeli sobitamisel tekkisid hoiatused. Hoiatuste nägemiseks märkige "
+"väljundi valikutes ruut 'Näita hoiatusi'."
+
+msgid "A total of %g cases were removed due to missing values."
+msgstr "Puuduvate väärtuste tõttu eemaldati kokku %g vaatlust."
+
+msgid "Model test is %s."
+msgstr "Mudeli test on %s."
+
+msgid "Information matrix is %s."
+msgstr "Informatsioonimaatriks on %s."
+
+msgid "Standard errors are %s."
+msgstr "Standardvead on %s."
+
+msgid ""
+"%s The AIC, BIC and additional information criteria are only available with "
+"ML-type estimators."
+msgstr ""
+"%s AIC, BIC ja täiendavad informatsioonikriteeriumid on saadaval ainult ML-"
+"tüüpi hindajatega."
+
+msgid "all"
+msgstr "kõik"
+
+msgid "<b>Warnings:</b> %s"
+msgstr "<b>Hoiatused:</b> %s"
+
+msgid ""
+"Parameter estimates from the structural equation model, organized by type: "
+"factor loadings, regression coefficients, variances, covariances, and "
+"additional parameters."
+msgstr ""
+"Struktuurvõrrandite mudeli parameetrite hinnangud tüübi järgi: "
+"faktorlaadungid, regressioonikordajad, dispersioonid, kovariatsioonid ja "
+"täiendavad parameetrid."
+
+msgid "Factor Loadings"
+msgstr "Faktorlaadungid"
+
+msgid ""
+"Factor loadings from the measurement model (=~ operator). Each loading "
+"reflects how strongly a latent variable is related to its observed "
+"indicator. The first indicator loading is typically fixed to 1 to set the "
+"scale of the latent variable."
+msgstr ""
+"Mõõtmismudeli faktorlaadungid (tehtemärk =~). Iga laadung kajastab, kui "
+"tugevalt on latentne tunnus oma vaadeldava indikaatoriga seotud. Esimese "
+"indikaatori laadung fikseeritakse tavaliselt väärtusele 1, et määrata "
+"latentse tunnuse skaala."
+
+msgid ""
+"Regression coefficients from the structural part of the model (~ operator). "
+"These represent directed effects of predictors on outcomes among latent and/"
+"or observed variables."
+msgstr ""
+"Mudeli struktuurse osa regressioonikordajad (tehtemärk ~). Need kujutavad "
+"prediktorite suunatud efekte väljunditele latentsete ja/või vaadeldavate "
+"tunnuste vahel."
+
+msgid ""
+"Estimated variances of the latent variables. For exogenous latent variables "
+"these are total variances; for endogenous latent variables these are "
+"residual variances (the variance not explained by predictors)."
+msgstr ""
+"Latentsete tunnuste hinnatud dispersioonid. Eksogeensete latentsete tunnuste "
+"puhul on need kogudispersioonid; endogeensete latentsete tunnuste puhul "
+"jääkide dispersioonid (dispersioon, mida prediktorid ei seleta)."
+
+msgid "Factor Covariances"
+msgstr "Faktorite kovariatsioonid"
+
+msgid ""
+"Estimated covariances between latent variables (~~ operator). These "
+"represent undirected associations between latent variables."
+msgstr ""
+"Latentsete tunnuste hinnatud kovariatsioonid (tehtemärk ~~). Need kujutavad "
+"latentsete tunnuste suunamata seoseid."
+
+msgid ""
+"Residual variances of the observed variables: the variance not explained by "
+"the latent variables. Negative residual variances (Heywood cases) may "
+"indicate model misspecification."
+msgstr ""
+"Vaadeldavate tunnuste jääkide dispersioonid: dispersioon, mida latentsed "
+"tunnused ei seleta. Negatiivsed jääkide dispersioonid (Heywoodi juhud) "
+"võivad viidata mudeli valele spetsifikatsioonile."
+
+msgid "Residual Covariances"
+msgstr "Jääkide kovariatsioonid"
+
+msgid ""
+"Residual covariances between observed variables (~~ operator). These "
+"represent correlated errors, i.e., shared variance between indicators not "
+"accounted for by the latent variables."
+msgstr ""
+"Vaadeldavate tunnuste jääkide kovariatsioonid (tehtemärk ~~). Need kujutavad "
+"korreleeritud vigu, st indikaatorite ühist dispersiooni, mida latentsed "
+"tunnused ei seleta."
+
+msgid ""
+"Intercept (mean) parameters for observed and latent variables in the mean "
+"structure. For observed variables, these are the expected values when all "
+"predictors are zero."
+msgstr ""
+"Vaadeldavate ja latentsete tunnuste vabaliikmete (keskmiste) parameetrid "
+"keskmiste struktuuris. Vaadeldavate tunnuste puhul on need oodatavad "
+"väärtused, kui kõik prediktorid on nullid."
+
+msgid "Missing data method 'FIML' forces meanstructure."
+msgstr "Puuduvate andmete meetod 'FIML' nõuab keskmiste struktuuri."
+
+msgid "Thresholds"
+msgstr "Lävendid"
+
+msgid ""
+"Threshold parameters for ordinal observed variables. These define the cut-"
+"points on the underlying continuous distribution that separate the observed "
+"categories."
+msgstr ""
+"Ordinaalsete vaadeldavate tunnuste lävendiparameetrid. Need määravad aluseks "
+"oleva pideva jaotuse lõikepunktid, mis eraldavad vaadeldud kategooriaid."
+
+msgid "Threshold"
+msgstr "Lävend"
+
+msgid "Defined Parameters"
+msgstr "Määratud parameetrid"
+
+msgid ""
+"User-defined parameters specified with the := operator. These are functions "
+"of existing model parameters, such as indirect effects or sums of "
+"coefficients. Standard errors are computed using the Delta method."
+msgstr ""
+"Kasutaja määratud parameetrid, mis on antud tehtemärgiga :=. Need on mudeli "
+"olemasolevate parameetrite funktsioonid, näiteks kaudsed efektid või "
+"kordajate summad. Standardvead arvutatakse delta-meetodiga."
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Indirect Effects"
+msgstr "Kaudsed efektid"
+
+msgid ""
+"Indirect effects of predictors on outcomes transmitted through mediating "
+"variables. These are computed as the product of the path coefficients along "
+"the indirect pathway."
+msgstr ""
+"Prediktorite kaudsed efektid väljunditele, mis kanduvad edasi vahendavate "
+"tunnuste kaudu. Need arvutatakse kaudse raja rajakordajate korrutisena."
+
+msgid ""
+"Total effects combining direct and all indirect effects of predictors on "
+"outcomes."
+msgstr ""
+"Koguefektid, mis ühendavad prediktorite otsesed ja kõik kaudsed efektid "
+"väljunditele."
+
+msgid ""
+"Additional model fit indices and information criteria for evaluating overall "
+"model quality."
+msgstr ""
+"Täiendavad mudeli sobivusindeksid ja informatsioonikriteeriumid mudeli "
+"üldise kvaliteedi hindamiseks."
+
+msgid ""
+"Model fit indices including incremental indices (CFI, TLI, NFI), absolute "
+"indices (RMSEA, SRMR, GFI), and information criteria (AIC, BIC). Common "
+"guidelines: CFI/TLI > .95, RMSEA < .06, SRMR < .08 indicate good fit, though "
+"these should be interpreted cautiously."
+msgstr ""
+"Mudeli sobivusindeksid, sh inkrementaalsed indeksid (CFI, TLI, NFI), "
+"absoluutsed indeksid (RMSEA, SRMR, GFI) ja informatsioonikriteeriumid (AIC, "
+"BIC). Levinud juhiste järgi näitavad head sobivust CFI/TLI > 0,95, RMSEA < "
+"0,06 ja SRMR < 0,08, kuid neid tuleks tõlgendada ettevaatlikult."
+
+msgid "Fit indices are based on the scaled test statistic."
+msgstr "Sobivusindeksid põhinevad skaleeritud teststatistikul."
+
+msgid "Fit indices are based on the %s test statistic."
+msgstr "Sobivusindeksid põhinevad teststatistikul %s."
+
+msgid "T-Size Fit Indices"
+msgstr "T-suuruse sobivusindeksid"
+
+msgid ""
+"T-size equivalence testing fit indices (Marcoulides & Yuan, 2017). These "
+"provide data-driven cutoff values for CFI and RMSEA that replace "
+"conventional rules of thumb. The poor-fair and fair-close limits define "
+"ranges for interpreting fit."
+msgstr ""
+"T-suuruse ekvivalentsustestimise sobivusindeksid (Marcoulides ja Yuan, "
+"2017). Need annavad CFI ja RMSEA jaoks andmepõhised läved, mis asendavad "
+"tavapäraseid rusikareegleid. Halva ja rahuldava ning rahuldava ja lähedase "
+"sobivuse piirid määravad sobivuse tõlgendamise vahemikud."
+
+msgid "Poor-fair limit"
+msgstr "Halva ja rahuldava sobivuse piir"
+
+msgid "Fair-close limit"
+msgstr "Rahuldava ja lähedase sobivuse piir"
+
+msgid "T-size statistics are computed for <i>%s = 0.05</i>."
+msgstr "T-suuruse statistikud on arvutatud väärtusega <i>%s = 0,05</i>."
+
+msgid ""
+"Proportion of variance in each endogenous variable explained by its "
+"predictors in the model. Values range from 0 to 1, with higher values "
+"indicating more variance explained."
+msgstr ""
+"Iga endogeense tunnuse dispersiooni osakaal, mida selle prediktorid mudelis "
+"seletavad. Väärtused on vahemikus 0 kuni 1; suuremad väärtused näitavad "
+"suuremat seletatud dispersiooni."
+
+msgid "Average Variance Extracted"
+msgstr "Keskmine eraldatud dispersioon"
+
+msgid ""
+"Average Variance Extracted (AVE) measures the amount of variance captured by "
+"a latent construct relative to measurement error. AVE values above 0.5 "
+"indicate adequate convergent validity, meaning the construct explains more "
+"than half the variance of its indicators."
+msgstr ""
+"Keskmine eraldatud dispersioon (AVE) mõõdab latentse konstrukti hõlmatud "
+"dispersiooni võrreldes mõõtmisveaga. AVE väärtused üle 0,5 näitavad piisavat "
+"konvergentset valiidsust, st konstrukt seletab üle poole oma indikaatorite "
+"dispersioonist."
+
+msgid "AVE"
+msgstr "AVE"
+
+msgid ""
+"Average variance extracted requires a model with at least one latent "
+"variable."
+msgstr ""
+"Keskmine eraldatud dispersioon nõuab mudelit, milles on vähemalt üks "
+"latentne tunnus."
+
+msgid "Reliability"
+msgstr "Reliaablus"
+
+msgid ""
+"Composite reliability coefficients for each latent construct. Coefficient α "
+"(alpha) assumes tau-equivalence (equal loadings), while coefficient ω "
+"(omega) allows for congeneric indicators (unequal loadings) and is generally "
+"preferred. Values above 0.7 are commonly considered acceptable."
+msgstr ""
+"Iga latentse konstrukti liitreliaabluse kordajad. Kordaja α (alfa) eeldab "
+"tau-ekvivalentsust (võrdsed laadungid), kordaja ω (oomega) lubab aga "
+"kongeneerilisi indikaatoreid (ebavõrdsed laadungid) ja on üldiselt "
+"eelistatud. Väärtusi üle 0,7 peetakse tavaliselt vastuvõetavaks."
+
+msgid "Coefficient α"
+msgstr "Kordaja α"
+
+msgid "Coefficient ω"
+msgstr "Kordaja ω"
+
+msgid "Reliability requires a model with at least one latent variable."
+msgstr "Reliaablus nõuab mudelit, milles on vähemalt üks latentne tunnus."
+
+msgid ""
+"Measurement-model reliability is not yet supported with grouping; default "
+"omega values are shown."
+msgstr ""
+"Mõõtmismudeli reliaablust rühmitamise korral veel ei toetata; näidatakse "
+"oomega vaikeväärtusi."
+
+msgid "Heterotrait-Monotrait Ratio"
+msgstr "Heterotrait-monotrait suhe"
+
+msgid ""
+"Heterotrait-Monotrait (HTMT) ratio of correlations for assessing "
+"discriminant validity. HTMT values below 0.85 (conservative) or 0.90 "
+"(liberal) suggest that constructs are empirically distinct from each other."
+msgstr ""
+"Korrelatsioonide heterotrait-monotrait (HTMT) suhe diskriminantvaliidsuse "
+"hindamiseks. HTMT väärtused alla 0,85 (konservatiivne) või 0,90 (liberaalne) "
+"viitavad sellele, et konstruktid on empiiriliselt üksteisest eristatavad."
+
+msgid ""
+"The heterotrait-monotrait ratio requires a model with at least two latent "
+"variables."
+msgstr ""
+"Heterotrait-monotrait suhe nõuab mudelit, milles on vähemalt kaks latentset "
+"tunnust."
+
+msgid "Mardia's Coefficients"
+msgstr "Mardia kordajad"
+
+msgid ""
+"Mardia's multivariate skewness and kurtosis coefficients for assessing "
+"whether the data meet the multivariate normality assumption. Significant "
+"values suggest non-normality, which may affect chi-square tests and standard "
+"errors under ML estimation."
+msgstr ""
+"Mardia mitmemõõtmelise asümmeetria ja järsakuse kordajad, millega hinnata, "
+"kas andmed vastavad mitmemõõtmelise normaalsuse eeldusele. Olulised "
+"väärtused viitavad mittenormaalsusele, mis võib ML-hindamise korral mõjutada "
+"hii-ruut-teste ja standardvigu."
+
+msgid "Coefficient"
+msgstr "Kordaja"
+
+msgid "z"
+msgstr "z"
+
+msgid ""
+"Multivariate skewness and kurtosis calculated for observed variables from "
+"all models."
+msgstr ""
+"Mitmemõõtmeline asümmeetria- ja järsakuskordaja on arvutatud kõigi mudelite "
+"vaadeldavate tunnuste kohta."
+
+msgid ""
+"Not all used variables are continuous: Mardia's coefficients not available."
+msgstr ""
+"Kõik kasutatud tunnused ei ole pidevad: Mardia kordajad ei ole saadaval."
+
+msgid ""
+"The data covariance matrix could not be inverted: Mardia's coefficients not "
+"available."
+msgstr ""
+"Andmete kovariatsioonimaatriksit ei õnnestunud pöörata: Mardia kordajad ei "
+"ole saadaval."
+
+msgid "Skewness"
+msgstr "Asümmeetriakordaja"
+
+msgid "Kurtosis"
+msgstr "Järsakuskordaja"
+
+msgid "Covariance Tables"
+msgstr "Kovariatsioonitabelid"
+
+msgid ""
+"Observed, model-implied, and residual covariance matrices. Comparing these "
+"matrices helps evaluate local model fit."
+msgstr ""
+"Vaadeldud, mudelist tulenevad ja jääkide kovariatsioonimaatriksid. Nende "
+"maatriksite võrdlemine aitab hinnata mudeli lokaalset sobitusastet."
+
+msgid "Observed Covariance Matrix"
+msgstr "Vaadeldud kovariatsioonimaatriks"
+
+msgid ""
+"Sample covariance matrix of the observed variables used for model estimation."
+msgstr ""
+"Mudeli hindamiseks kasutatud vaadeldavate tunnuste valimi "
+"kovariatsioonimaatriks."
+
+msgid ""
+"Model-implied covariance matrix derived from the estimated parameters. Close "
+"correspondence with the observed covariance matrix indicates good model fit."
+msgstr ""
+"Hinnatud parameetritest tuletatud mudelist tulenev kovariatsioonimaatriks. "
+"Tihe vastavus vaadeldud kovariatsioonimaatriksiga näitab mudeli head "
+"sobitusastet."
+
+msgid ""
+"Difference between the observed and model-implied covariance matrices. Small "
+"residuals indicate that the model reproduces the observed covariances well."
+msgstr ""
+"Vaadeldud ja mudelist tuleneva kovariatsioonimaatriksi erinevus. Väikesed "
+"jäägid näitavad, et mudel taastab vaadeldud kovariatsioonid hästi."
+
+msgid "Standardized Residual Covariance Matrix"
+msgstr "Standarditud jääkide kovariatsioonimaatriks"
+
+msgid ""
+"Standardized residual covariances. Values exceeding |2| may indicate "
+"localized areas of poor fit for specific pairs of variables."
+msgstr ""
+"Standarditud jääkide kovariatsioonid. Väärtused üle |2| võivad viidata "
+"kindlate tunnusepaaride lokaalselt halvale sobivusele."
+
+msgid ""
+"The standardized residual covariance table is currently unavailable when the "
+"error calculation method is 'Bootstrap'"
+msgstr ""
+"Standarditud jääkide kovariatsioonitabel ei ole praegu saadaval, kui vigade "
+"arvutamise meetod on 'Bootstrap'"
+
+msgid "The standardized residual covariance matrix could not be computed"
+msgstr "Standarditud jääkide kovariatsioonimaatriksit ei õnnestunud arvutada"
+
+msgid ""
+"The standardized residual covariance tables are currently unavailable when "
+"the error calculation method is 'Bootstrap'"
+msgstr ""
+"Standarditud jääkide kovariatsioonitabelid ei ole praegu saadaval, kui "
+"vigade arvutamise meetod on 'Bootstrap'"
+
+msgid "The standardized residual covariance matrices could not be computed"
+msgstr "Standarditud jääkide kovariatsioonimaatrikseid ei õnnestunud arvutada"
+
+msgid "Modification Indices"
+msgstr "Modifikatsiooniindeksid"
+
+msgid ""
+"Modification indices (MI) estimate the expected decrease in the model chi-"
+"square statistic if a currently fixed parameter were freed. The expected "
+"parameter change (EPC) indicates the approximate value of the freed "
+"parameter."
+msgstr ""
+"Modifikatsiooniindeksid (MI) hindavad mudeli hii-ruut-statistiku oodatavat "
+"vähenemist, kui praegu fikseeritud parameeter vabastataks. Oodatav "
+"parameetri muutus (EPC) näitab vabastatud parameetri ligikaudset väärtust."
+
+msgid ""
+"MI is the expected chi-square decrease if a fixed parameter is freed. EPC is "
+"the expected parameter change. SEPC columns show standardized versions (lv = "
+"latent only, all = fully, nox = excluding exogenous observed)."
+msgstr ""
+"MI on oodatav hii-ruudu vähenemine, kui fikseeritud parameeter vabastatakse. "
+"EPC on oodatav parameetri muutus. SEPC veerud näitavad standarditud "
+"versioone (lv = ainult latentsed, all = täielikult, nox = ilma eksogeensete "
+"vaadeldavate tunnusteta)."
+
+msgid "MI"
+msgstr "MI"
+
+msgid "EPC"
+msgstr "EPC"
+
+msgid "SEPC (lv)"
+msgstr "SEPC (lv)"
+
+msgid "SEPC (all)"
+msgstr "SEPC (all)"
+
+msgid "SEPC (nox)"
+msgstr "SEPC (nox)"
+
+msgid ""
+"The modification indices could not be computed, most likely because the "
+"model's information matrix is singular. This often indicates that the model "
+"is not identified (for example, with ordinal indicators combined with "
+"(near-)collinear predictors)."
+msgstr ""
+"Modifikatsiooniindekseid ei õnnestunud arvutada, tõenäoliselt seetõttu, et "
+"mudeli informatsioonimaatriks on singulaarne. See viitab sageli sellele, et "
+"mudel ei ole identifitseeritav (näiteks kui ordinaalsed indikaatorid on koos "
+"(peaaegu) kollineaarsete prediktoritega)."
+
+msgid "Sensitivity Analysis"
+msgstr "Tundlikkusanalüüs"
+
+msgid ""
+"Sensitivity analysis using phantom variables to assess the robustness of "
+"path estimates to unmeasured confounding. Evaluates whether conclusions "
+"change when an unobserved common cause is introduced."
+msgstr ""
+"Fantoomtunnustega tundlikkusanalüüs, millega hinnatakse rajahinnangute "
+"robustsust mõõtmata segavate tegurite suhtes. Hindab, kas järeldused "
+"muutuvad, kui lisada vaatlemata ühine põhjus."
+
+msgid "Summary of Sensitivity Analysis"
+msgstr "Tundlikkusanalüüsi kokkuvõte"
+
+msgid ""
+"Summary of how path estimates and their significance change when phantom "
+"variables representing unmeasured confounders are introduced. P* denotes the "
+"p-value from the sensitivity model."
+msgstr ""
+"Kokkuvõte sellest, kuidas rajahinnangud ja nende olulisus muutuvad, kui "
+"lisada mõõtmata segavaid tegureid esindavaid fantoomtunnuseid. P* tähistab "
+"tundlikkusmudeli p-väärtust."
+
+msgid "Path"
+msgstr "Tee"
+
+msgid "Standardized estimate"
+msgstr "Standarditud hinnang"
+
+msgid "Original model"
+msgstr "Algne mudel"
+
+msgid "p*"
+msgstr "p*"
+
+msgid "Sensitivity model"
+msgstr "Tundlikkusmudel"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Max"
+msgstr "Max"
+
+msgid ""
+"Please include at least one regression path in the model to perform a "
+"sensitivity analysis."
+msgstr ""
+"Tundlikkusanalüüsi tegemiseks lisage palun mudelisse vähemalt üks "
+"regressioonirada."
+
+msgid "Performing sensitivity analysis (model: %1$s, group: %2$s)"
+msgstr "Tundlikkusanalüüsi tegemine (mudel: %1$s, rühm: %2$s)"
+
+msgid "Performing sensitivity analysis (model: %1$s)"
+msgstr "Tundlikkusanalüüsi tegemine (mudel: %1$s)"
+
+msgid "Sensitivity Parameters That Led to a Change in Significance"
+msgstr "Olulisuse muutuseni viinud tundlikkusparameetrid"
+
+msgid ""
+"Phantom variable coefficients from sensitivity models where the statistical "
+"significance of a path changed compared to the original model."
+msgstr ""
+"Fantoomtunnuste kordajad nendest tundlikkusmudelitest, kus raja statistiline "
+"olulisus algse mudeliga võrreldes muutus."
+
+msgid "Sensitivity parameters"
+msgstr "Tundlikkusparameetrid"
+
+msgid "Summary of Sensitivity Parameters"
+msgstr "Tundlikkusparameetrite kokkuvõte"
+
+msgid ""
+"Summary statistics (mean, min, max) of the phantom variable coefficients "
+"across all sensitivity analyses, indicating the range of unmeasured "
+"confounding explored."
+msgstr ""
+"Fantoomtunnuste kordajate koondstatistikud (keskmine, min, max) üle kõigi "
+"tundlikkusanalüüside, mis näitavad uuritud mõõtmata segavate tegurite "
+"ulatust."
+
+msgid "Sensitivity parameter"
+msgstr "Tundlikkusparameeter"
+
+msgid "Path Diagram"
+msgstr "Radade diagramm"
+
+msgid ""
+"Graphical representation of the model showing latent variables (circles), "
+"observed variables (squares), and the paths between them."
+msgstr ""
+"Mudeli graafiline kujutis, mis näitab latentseid tunnuseid (ringid), "
+"vaadeldavaid tunnuseid (ruudud) ja nendevahelisi radu."
+
+msgid "Satorra-Bentler"
+msgstr "Satorra-Bentler"
+
+msgid "Yuan-Bentler"
+msgstr "Yuan-Bentler"
+
+msgid "Yuan-Bentler Mplus"
+msgstr "Yuan-Bentler Mplus"
+
+msgid "mean and variance-adjusted"
+msgstr "keskmise ja dispersiooni järgi korrigeeritud"
+
+msgid "scaled and shifted"
+msgstr "skaleeritud ja nihutatud"
+
+msgid "bootstrap (Bollen-Stine)"
+msgstr "bootstrap (Bollen-Stine)"
+
+msgid "Browne residual based (ADF)"
+msgstr "Browne'i jäägipõhine (ADF)"
+
+msgid "Browne residual based (NT)"
+msgstr "Browne'i jäägipõhine (NT)"
+
+msgid "robust"
+msgstr "robustne"
+
+msgid "robust Huber-White"
+msgstr "robustne Huber-White"
+
+msgid "first-order"
+msgstr "esimest järku"

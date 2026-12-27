@@ -66,20 +66,34 @@ SEMInternal <- function(jaspResults, dataset, options, ...) {
 }
 
 .semReadData <- function(dataset, options) {
+  # preloaded data holds only the model columns, which does not work for a covariance matrix
+  if (options[["dataType"]] == "varianceCovariance")
+    return(.semReadCovarianceData())
+
   # Native syntax can preload the row count before resolving the model columns.
   if (!is.null(dataset) && ncol(dataset) > 0L) return(dataset)
 
-  if (options[["dataType"]] == "raw") {
-    variablesToRead <- if (options[["group"]] == "") character() else options[["group"]]
-    for (model in options[["models"]])
-      variablesToRead <- unique(c(variablesToRead, model[["columns"]]))
+  variablesToRead <- if (options[["group"]] == "") character() else options[["group"]]
+  for (model in options[["models"]])
+    variablesToRead <- unique(c(variablesToRead, model[["columns"]]))
 
-    dataset <- .readDataSetToEnd(columns = variablesToRead)
-  } else {
-    dataset <- .readDataSetToEnd(all.columns = TRUE)
-  }
+  return(.readDataSetToEnd(columns = variablesToRead))
+}
 
-  return(dataset)
+.semReadCovarianceData <- function() {
+  columns <- colnames(.readDataSetHeader(all.columns = TRUE))
+
+  # row i of the matrix belongs to column i of the data, but the columns are not returned in data order
+  position <- vapply(columns, jaspBase:::columnIndexInData, numeric(1))
+  # outside JASP Desktop every index is -1, there jaspSyntax loads the columns in alphabetical order
+  if (all(position == -1))
+    position <- order(order(jaspBase::decodeColNames(columns), method = "radix"))
+
+  # read as numeric to get the values of nominal and ordinal columns instead of their labels
+  dataset <- .readDataSetToEnd(columns.as.numeric = columns[order(position)])
+
+  # a column with variable names is not part of the matrix
+  return(dataset[!vapply(dataset, function(x) all(is.na(x)), logical(1))])
 }
 
 .semIsReady <- function(dataset, options) {
@@ -407,6 +421,9 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   if (inherits(mat, "try-error") || any(is.na(mat)))
     .quitAnalysis("Input data does not seem to be a covariance matrix! Please check the format of the input data.
                    All cells must be numeric, and the number of rows must equal the number of columns.")
+  # check all of it: with a missing row or an extra column the selected part can still look fine
+  if (!isSymmetric(unname(as.matrix(dataset)), tol = 1e-6))
+    .quitAnalysis(gettext("The data is not a symmetric covariance matrix. It needs one row and one column per variable, in the same order."))
   .hasErrors(mat, type = "varCovMatrix", message='default', exitAnalysisIfErrors = TRUE)
 
   colnames(mat) <- rownames(mat) <- colnames(dataset)[var_idx]
