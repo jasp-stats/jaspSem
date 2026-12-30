@@ -34,6 +34,7 @@
 
 ## Fixed
 * MIMIC models with a binary nominal predictor could fail to converge when no predictor covariances were specified. These predictors now use 0/1 coding, with the first level as the reference ([#4733](https://github.com/jasp-stats/jasp-issues/issues/4733)).
+* Mediation analysis now shows the underlying lavaan error when estimation fails ([#4296](https://github.com/jasp-stats/jasp-issues/issues/4296)). A footnote explains when lavaan uses two-stage estimation for missing values with GLS, WLS or ULS.
 * The transposed MNLFA **Global Invariance Fit** table now leaves the header above the fit measures blank.
 * MNLFA now keeps the Scalar and Strict equivalence note when spacing settings differ only for items with two observed categories. The Invariance Tests help clarifies that an anchor's average threshold stays fixed even when the gaps vary.
 * Structural Equation Modeling with a variance-covariance matrix as input used the wrong rows of the matrix unless the model contained the first variables of the matrix, which gave wrong results without an error. Data that is not a square, symmetric matrix now gives an error.
