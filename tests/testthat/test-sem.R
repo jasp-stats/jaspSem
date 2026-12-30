@@ -798,15 +798,16 @@ test_that("Regression coefficients table results match", {
                                  ))
 })
 
-test_that("Total effects table results match", {
-  table <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_params"]][["collection"]][["modelContainer_params_toteff"]][["data"]]
-  jaspTools::expect_equal_tables(table,
-                                 list(0.249609318439143, 0.447867133100657, 0.35517815931248, "x2 <unicode> x1",
-                                      3.13082892944294e-14, 0.0467810929527117, 7.592344190665, -0.0367152972775892,
-                                      0.199977912531745, 0.0779182588187363, "x3 <unicode> x1", 0.112759818779595,
-                                      0.0491315892354855, 1.58590959566314, 0.00301905807224416, 0.0567699557699216,
-                                      0.0306885890333796, "y1 <unicode> x1", 0.0358943957021141, 0.0146266963291099,
-                                      2.09812170450983))
+test_that("Bootstrap total effects equal their only direct paths", {
+  params <- results$results$modelContainer$collection$modelContainer_params$collection
+  totals <- params$modelContainer_params_toteff$data
+  paths <- params$modelContainer_params_reg$data
+  expect_length(totals, 3L)
+  for (i in seq_along(totals)) {
+    expect_equal(totals[[i]]$path, paste(paths[[i]]$rhs, "\u2192", paths[[i]]$lhs))
+    fields <- c("est", "se", "z", "pvalue", "ci.lower", "ci.upper")
+    expect_equal(totals[[i]][fields], paths[[i]][fields])
+  }
 })
 
 test_that("Residual variances table results match", {
