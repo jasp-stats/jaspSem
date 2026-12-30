@@ -33,6 +33,7 @@
 * All analyses: added contextual help text to all output tables, containers, and QML controls ([PR #360](https://github.com/jasp-stats/jaspSem/pull/360))
 
 ## Fixed
+* SEM now uses the bootstrap draws for unstandardized indirect, total and user-defined effect standard errors, including models with binary ordinal mediators. Previously these could retain the original standard error or show zero. The selected seed now controls the resamples. Estimates remain available if bias-corrected intervals fail. Model Fit reports failed bootstrap samples and explains how to handle missing data with ordered outcomes ([#4001](https://github.com/jasp-stats/jasp-issues/issues/4001)).
 * MIMIC models with a binary nominal predictor could fail to converge when no predictor covariances were specified. These predictors now use 0/1 coding, with the first level as the reference ([#4733](https://github.com/jasp-stats/jasp-issues/issues/4733)).
 * Mediation analysis now shows the underlying lavaan error when estimation fails ([#4296](https://github.com/jasp-stats/jasp-issues/issues/4296)). A footnote explains when lavaan uses two-stage estimation for missing values with GLS, WLS or ULS.
 * The transposed MNLFA **Global Invariance Fit** table now leaves the header above the fit measures blank.

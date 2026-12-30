@@ -264,6 +264,31 @@ checkLavaanModel <- function(model, availableVars) {
   return(modelContainer)
 }
 
+.semBootstrap <- function(fit, options) {
+  type <- switch(options[["standardizedEstimateType"]],
+                 "all" = "std.all",
+                 "latents" = "std.lv",
+                 "nox" = "std.nox")
+  fit <- lavBootstrap(fit, samples = options[["bootstrapSamples"]],
+                      standard = options[["standardizedEstimate"]], typeStd = type,
+                      iseed = if (options[["userGaveSeed"]]) options[["bootSeed"]] else NULL)
+
+  # lavBootstrap removes failed fits. A single remaining draw cannot give a standard error.
+  draws <- fit@boot$coef
+  if (nrow(draws) < 2L)
+    stop(gettextf("Only %1$d of %2$d bootstrap samples succeeded. Standard errors require at least two successful samples. Check model convergence and increase the number of bootstrap samples.",
+                  nrow(draws), options[["bootstrapSamples"]]), call. = FALSE)
+
+  # Unstandardized draws contain only the free coefficients. Evaluate each defined
+  # effect on each draw, using the same function as lavaan's bootstrap intervals.
+  defined <- which(fit@ParTable$op == ":=")
+  if (!options[["standardizedEstimate"]] && length(defined) > 0L) {
+    effects <- apply(draws, 1L, fit@Model@def.function)
+    fit@ParTable$se[defined] <- if (length(defined) == 1L) stats::sd(effects) else apply(effects, 1L, stats::sd)
+  }
+  return(fit)
+}
+
 .semComputeResults <- function(modelContainer, dataset, options) {
 
   # find reusable results
@@ -288,8 +313,7 @@ checkLavaanModel <- function(model, availableVars) {
     results[seq_along(reuse)] <- oldresults[reuse]
     syntaxTables <- oldSyntax[reuse]
     r2s[seq_along(reuse)] <- oldr2[reuse]
-    # in order to avoid assigning NULL in some cases
-    warnings[seq_along(reuse)] <- ifelse(is.null(oldwarnings[reuse]), list(NULL), oldwarnings[reuse])
+    warnings[seq_along(reuse)] <- oldwarnings[reuse]
   }
 
   # generate lavaan options list
@@ -355,6 +379,9 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
       if (grepl(c("no variance"), err))
         err <- gettext("One or more variables are constants or contain only missing values. ")
 
+      if (identical(lavArgs[["missing"]], "ml") && grepl("not available in the categorical setting", err, fixed = TRUE))
+        err <- gettext("FIML is unavailable for models with ordered outcomes. Under Missing data handling, select Listwise deletion or another method compatible with your model.")
+
       errmsg <- gettextf("Estimation failed. Message: %s", err)
 
       modelContainer$setError(paste0("Error in \"", options[["models"]][[i]][["name"]], "\" - ",
@@ -380,21 +407,21 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
     r2s[[i]] <- lavaan::inspect(fit$value, "r2")
 
     if (options[["errorCalculationMethod"]] == "bootstrap") {
-      type <- switch(options[["standardizedEstimateType"]],
-                     "all" = "std.all",
-                     "latents" = "std.lv",
-                     "nox" = "std.nox")
-      fit$value <- lavBootstrap(fit$value,
-                                samples = options[["bootstrapSamples"]],
-                                standard = options[["standardizedEstimate"]],
-                                typeStd = type)
       modelContainer$dependOn(optionsFromObject = modelContainer,
                               options = c("bootstrapSamples", "standardizedEstimate", "standardizedEstimateType"))
+      boot <- try(.withWarnings(.semBootstrap(fit$value, options)), silent = TRUE)
+      if (isTryError(boot)) {
+        modelContainer$setError(gettextf("Bootstrapping failed for model '%1$s'. %2$s",
+                                         options[["models"]][[i]][["name"]], .extractErrorMessage(boot)))
+        modelContainer$dependOn("models")
+        break
+      }
+      fit$value <- boot$value
+      fit$warnings <- c(fit$warnings, boot$warnings)
     }
 
     results[[i]] <- fit$value
-    # in order to avoid assigning NULL in some cases
-    warnings[i] <- ifelse(is.null(fit$warnings), list(NULL), fit$warnings)
+    warnings[i] <- list(vapply(fit$warnings, conditionMessage, character(1)))
   }
 
   # store in model container
@@ -750,6 +777,15 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
   if (modelContainer$getError()) return()
 
+  if (options[["errorCalculationMethod"]] == "bootstrap") {
+    for (i in seq_along(semResults)) {
+      retained <- nrow(semResults[[i]]@boot$coef)
+      if (retained < options[["bootstrapSamples"]])
+        fittab$addFootnote(gettextf("Model '%1$s' used %2$d of %3$d bootstrap samples. The other fits failed or did not converge. Interpret the standard errors and confidence intervals with caution.",
+                                    options[["models"]][[i]][["name"]], retained, options[["bootstrapSamples"]]))
+    }
+  }
+
   # handle the warnings
   fnote <- ""
 
@@ -923,14 +959,14 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   warns <- unlist(warnings)
 
   if (length(warns) > 0) {
-    if (length(unique(warns)) == 1) warns <- warns[1] # all warnings across models are the same
-    warns <- sub("^[^:]*: ?", "", warns)
-    warns <- gsub("\n", "", warns)
-    warns <- paste(warns, collapse = ".")
+    # A numerical warning can recur in many bootstrap samples.
+    warns <- sub("^lavaan->[^:]*:", "", unique(warns))
+    warns <- trimws(gsub("[[:space:]]+", " ", warns))
+    warns <- paste(warns, collapse = "<br>")
 
     warnings <- createJaspHtml(text = gettextf("<b>Warnings:</b> %s", warns))
 
-    warnings$dependOn("warnings")
+    warnings$dependOn(c("warnings", "models"))
     warnings$position <- 0.1
 
     modelContainer[["warningsHtml"]] <- warnings
@@ -1126,6 +1162,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   # thresholds
   if (fit@Options$categorical) {
     thrtab <- createJaspTable(title = gettext("Thresholds"))
+    allTables[[length(allTables) + 1L]] <- thrtab
     thrtab$info <- gettext("Threshold parameters for ordinal observed variables. These define the cut-points on the underlying continuous distribution that separate the observed categories.")
 
     if (options[["group"]] != "")
@@ -1147,7 +1184,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
   if (hasDefinedParameters) {
     deftab <- createJaspTable(title = gettext("Defined Parameters"))
-    deftab$info <- gettext("User-defined parameters specified with the := operator. These are functions of existing model parameters, such as indirect effects or sums of coefficients. Standard errors are computed using the Delta method.")
+    deftab$info <- gettext("User-defined parameters specified with the := operator. These are functions of existing model parameters, such as indirect effects or sums of coefficients. Standard errors use the delta method unless bootstrap standard errors are requested.")
     allTables[[length(allTables) + 1]] <- deftab
 
     deftab$addColumnInfo(name = "lhs",      title = gettext("Name"),       type = "string")
@@ -1222,8 +1259,22 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   #' in the fit object, and we only need to call parameterEstimates
   if (!options[["standardizedEstimate"]] ||
       (options[["standardizedEstimate"]] && options[["errorCalculationMethod"]] == "bootstrap")) {
-    pe <- lavaan::parameterestimates(fit, level = options[["ciLevel"]],
-                                     boot.ci.type = bootstrapCiType)
+    pe <- tryCatch(
+      lavaan::parameterestimates(fit, level = options[["ciLevel"]], boot.ci.type = bootstrapCiType),
+      error = function(err) {
+        if (options[["errorCalculationMethod"]] != "bootstrap" || bootstrapCiType != "bca.simple")
+          stop(err)
+
+        # If every draw lies on one side of an estimate, lavaan can fail to return
+        # the entire set of bias-corrected intervals. Keep the estimates and SEs.
+        estimates <- lavaan::parameterestimates(fit, ci = FALSE)
+        estimates$ci.lower <- estimates$ci.upper <- NA_real_
+        note <- gettext("Bias-corrected confidence intervals could not be computed. Increase the number of bootstrap samples or select Percentile intervals.")
+        for (table in allTables)
+          table$addFootnote(note)
+        return(estimates)
+      }
+    )
     pe <- lavaan::lavMatrixRepresentation(lavaan::lav_partable_complete(pe))
 
   } else {
