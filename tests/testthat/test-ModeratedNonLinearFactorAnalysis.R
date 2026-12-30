@@ -770,15 +770,29 @@ rescorOptions <- function(item1 = "o1", item2 = "o2", sign = "positive", ...) {
 rescorTable <- function(results) results[["results"]][["mofiaRescorTable"]]
 
 test_that("A residual correlation adds one parameter and is reported as its estimate only", {
-  results <- runMnlfa(ordinalData(), rescorOptions(parameterEstimatesFactorVariance = TRUE,
-                                                   parameterEstimatesFactorMeans = TRUE, showSyntax = TRUE))
+  # The residual factor makes quadrature two-dimensional. Moderate loadings keep this fit fast.
+  set.seed(1)
+  n <- 120L
+  common <- stats::rnorm(n)
+  pair <- stats::rnorm(n)
+  data <- data.frame(Age = stats::rnorm(n, 50, 10))
+  for (j in 1:5) {
+    value <- 1.5 * common + stats::rlogis(n)
+    if (j <= 2)
+      value <- value + pair
+    cuts <- if (j == 3) c(-1, 1) else c(-1.5, 0, 1.5)
+    data[[paste0("o", j)]] <- ordered(findInterval(value, cuts) + 1L)
+  }
+  results <- runMnlfa(data, rescorOptions(parameterEstimatesFactorVariance = TRUE,
+                                         parameterEstimatesFactorMeans = TRUE, showSyntax = TRUE))
   expect_identical(results[["status"]], "complete")
   expect_identical(fitTable(results)[[1]][["npar"]], 22L)                  # 21 without the pair, plus its variance
   table <- rescorTable(results)
   expect_length(table[["data"]], 1)
   expect_identical(table[["data"]][[1]][["indicators"]], "o1 – o2")
   expect_identical(table[["data"]][[1]][["sign"]], "Positive")
-  expect_equal(table[["data"]][[1]][["rho"]], 0.1268, tolerance = 1e-3)
+  # Standalone MoFIA fit with Age moderating the factor mean and variance.
+  expect_equal(table[["data"]][[1]][["rho"]], 0.28279, tolerance = 1e-3)
   notes <- vapply(table[["footnotes"]], `[[`, "", "text")
   expect_true(any(grepl("Poorly determined by these data", notes, fixed = TRUE)))
   expect_true(any(grepl("not a hypothesis the model tests", notes, fixed = TRUE)))
