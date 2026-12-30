@@ -40,6 +40,16 @@ test_that("Mediation reports two-stage estimation only when lavaan uses it", {
     expect_identical(results[["status"]], "complete")
     estimates <- results[["results"]][["modelContainer"]][["collection"]][["modelContainer_parest"]]
     direct <- estimates[["collection"]][["modelContainer_parest_dir"]]
+
+    # Before 0.7-2, lavaan rejected FIML for GLS, WLS and ULS instead of switching to two-stage estimation.
+    if (twoStage && utils::packageVersion("lavaan") < "0.7-2") {
+      expect_length(direct[["data"]], 0)
+      message <- direct[["error"]][["errorMessage"]]
+      expect_match(message, "^Estimation failed")
+      expect_match(message, paste0("missing=.+ml.+is not allowed for estimator .", toupper(estimator)))
+      return(invisible(NULL))
+    }
+
     expect_equal(direct[["data"]][[1]][["est"]], -4.212345, tolerance = 1e-6)
     notes <- vapply(direct[["footnotes"]], `[[`, "", "text")
     expect_identical(any(grepl("two-stage estimation", notes, fixed = TRUE)), twoStage)
