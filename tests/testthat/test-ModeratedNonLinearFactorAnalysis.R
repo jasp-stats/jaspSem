@@ -27,7 +27,7 @@ mnlfaModerator <- function(variable, square = FALSE, cube = FALSE) {
 # (several defaults come out wrong, and the nested boxes are not built), and jaspSyntax 1.4.8 builds the factor rows
 # of the boxes too late. The defaults are the form's (QML) defaults.
 mnlfaDefaults <- function() {
-  list(addGroupVariableToData = FALSE, categoricalIndicatorLink = "logit", checkModelFitPerGroup = FALSE,
+  list(categoricalIndicatorLink = "logit", checkModelFitPerGroup = FALSE,
        errorCalculationMethod = "robustHuberWhite", factorScoreColumnPrefix = "FS_", factorScoreMethod = "eap",
        factorScoreModel = "", factorScoreSavedToData = FALSE, factorScoreStandardErrorSavedToData = FALSE,
        factorScoreStandardErrorColumnPostfix = "_SE",
@@ -498,6 +498,8 @@ test_that("Show syntax: the shown code refits the model outside JASP with the sa
 test_that("An analysis saved with jaspSem 0.97.1 (OpenMx) opens and is refitted with MoFIA, its plot included", {
   jaspFile <- testthat::test_path("mnlfa", "saved-0.97.1.jasp")
   options  <- jaspTools::analysisOptions(jaspFile)
+  # jaspTools reads the saved options directly, bypassing the 0.98.0.2 removal in Upgrades.qml.
+  options[["addGroupVariableToData"]] <- NULL
   dataset  <- jaspTools::extractDatasetFromJASPFile(jaspFile)
   results  <- runMnlfa(dataset, options)
   expect_identical(results[["status"]], "complete")
@@ -770,15 +772,29 @@ rescorOptions <- function(item1 = "o1", item2 = "o2", sign = "positive", ...) {
 rescorTable <- function(results) results[["results"]][["mofiaRescorTable"]]
 
 test_that("A residual correlation adds one parameter and is reported as its estimate only", {
-  results <- runMnlfa(ordinalData(), rescorOptions(parameterEstimatesFactorVariance = TRUE,
-                                                   parameterEstimatesFactorMeans = TRUE, showSyntax = TRUE))
+  # The residual factor makes quadrature two-dimensional. Moderate loadings keep this fit fast.
+  set.seed(1)
+  n <- 120L
+  common <- stats::rnorm(n)
+  pair <- stats::rnorm(n)
+  data <- data.frame(Age = stats::rnorm(n, 50, 10))
+  for (j in 1:5) {
+    value <- 1.5 * common + stats::rlogis(n)
+    if (j <= 2)
+      value <- value + pair
+    cuts <- if (j == 3) c(-1, 1) else c(-1.5, 0, 1.5)
+    data[[paste0("o", j)]] <- ordered(findInterval(value, cuts) + 1L)
+  }
+  results <- runMnlfa(data, rescorOptions(parameterEstimatesFactorVariance = TRUE,
+                                         parameterEstimatesFactorMeans = TRUE, showSyntax = TRUE))
   expect_identical(results[["status"]], "complete")
   expect_identical(fitTable(results)[[1]][["npar"]], 22L)                  # 21 without the pair, plus its variance
   table <- rescorTable(results)
   expect_length(table[["data"]], 1)
   expect_identical(table[["data"]][[1]][["indicators"]], "o1 – o2")
   expect_identical(table[["data"]][[1]][["sign"]], "Positive")
-  expect_equal(table[["data"]][[1]][["rho"]], 0.1268, tolerance = 1e-3)
+  # Standalone MoFIA fit with Age moderating the factor mean and variance.
+  expect_equal(table[["data"]][[1]][["rho"]], 0.28279, tolerance = 1e-3)
   notes <- vapply(table[["footnotes"]], `[[`, "", "text")
   expect_true(any(grepl("Poorly determined by these data", notes, fixed = TRUE)))
   expect_true(any(grepl("not a hypothesis the model tests", notes, fixed = TRUE)))
