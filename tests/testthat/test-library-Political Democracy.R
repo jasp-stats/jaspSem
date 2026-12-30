@@ -6,7 +6,7 @@ context("Library: Political Democracy")
 test_that("SEM results match", {
 
   # Load from JASP example file
-  jaspFile <- testthat::test_path("..", "..", "inst", "examples", "Political Democracy.jasp")
+  jaspFile <- jaspTools::examplePath("Political Democracy.jasp", source = "library")
   opts <- jaspTools::analysisOptions(jaspFile)
   dataset <- jaspTools::extractDatasetFromJASPFile(jaspFile)
 

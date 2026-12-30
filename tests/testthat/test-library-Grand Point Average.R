@@ -6,7 +6,7 @@ context("Library: Grand Point Average")
 test_that("LatentGrowthCurve results match", {
 
   # Load from JASP example file
-  jaspFile <- testthat::test_path("..", "..", "inst", "examples", "Grand Point Average.jasp")
+  jaspFile <- jaspTools::examplePath("Grand Point Average.jasp", source = "library")
   opts <- jaspTools::analysisOptions(jaspFile)
   dataset <- jaspTools::extractDatasetFromJASPFile(jaspFile)
 

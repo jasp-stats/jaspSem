@@ -113,6 +113,7 @@ MediationAnalysisInternal <- function(jaspResults, dataset, options, ...) {
     fixed.x         = TRUE,
     mimic           = options$emulation,
     estimator       = options$estimator,
+    ordered         = .lavaanOrderedArgument(options$estimator),
     missing         = miss
     )))
 

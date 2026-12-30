@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.96.4\n"
-"POT-Creation-Date: 2026-11-14 02:41\n"
+"POT-Creation-Date: 2026-12-26 02:41\n"
 "PO-Revision-Date: 2026-09-15 04:05+0000\n"
 "Last-Translator: Sohrab Delshad <sdel4030@gmail.com>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/jasp/jaspsem-r/"
@@ -1091,6 +1091,11 @@ msgid "Estimation failed! Message: %s did not converge!"
 msgstr ""
 
 msgid "Estimation failed! Message: %s has negative degrees of freedom."
+msgstr ""
+
+msgid ""
+"The data is not a symmetric covariance matrix. It needs one row and one "
+"column per variable, in the same order."
 msgstr ""
 
 msgid ""

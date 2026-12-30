@@ -66,20 +66,34 @@ SEMInternal <- function(jaspResults, dataset, options, ...) {
 }
 
 .semReadData <- function(dataset, options) {
+  # preloaded data holds only the model columns, which does not work for a covariance matrix
+  if (options[["dataType"]] == "varianceCovariance")
+    return(.semReadCovarianceData())
+
   # Native syntax can preload the row count before resolving the model columns.
   if (!is.null(dataset) && ncol(dataset) > 0L) return(dataset)
 
-  if (options[["dataType"]] == "raw") {
-    variablesToRead <- if (options[["group"]] == "") character() else options[["group"]]
-    for (model in options[["models"]])
-      variablesToRead <- unique(c(variablesToRead, model[["columns"]]))
+  variablesToRead <- if (options[["group"]] == "") character() else options[["group"]]
+  for (model in options[["models"]])
+    variablesToRead <- unique(c(variablesToRead, model[["columns"]]))
 
-    dataset <- .readDataSetToEnd(columns = variablesToRead)
-  } else {
-    dataset <- .readDataSetToEnd(all.columns = TRUE)
-  }
+  return(.readDataSetToEnd(columns = variablesToRead))
+}
 
-  return(dataset)
+.semReadCovarianceData <- function() {
+  columns <- colnames(.readDataSetHeader(all.columns = TRUE))
+
+  # row i of the matrix belongs to column i of the data, but the columns are not returned in data order
+  position <- vapply(columns, jaspBase:::columnIndexInData, numeric(1))
+  # outside JASP Desktop every index is -1, there jaspSyntax loads the columns in alphabetical order
+  if (all(position == -1))
+    position <- order(order(jaspBase::decodeColNames(columns), method = "radix"))
+
+  # read as numeric to get the values of nominal and ordinal columns instead of their labels
+  dataset <- .readDataSetToEnd(columns.as.numeric = columns[order(position)])
+
+  # a column with variable names is not part of the matrix
+  return(dataset[!vapply(dataset, function(x) all(is.na(x)), logical(1))])
 }
 
 .semIsReady <- function(dataset, options) {
@@ -232,19 +246,6 @@ checkLavaanModel <- function(model, availableVars) {
                    USE.NAMES = FALSE)])
 }
 
-.semOrderedVars <- function(dataset, syntaxTable) {
-  observedEndogenous <- lavaan::lavNames(syntaxTable, type = "ov.nox")
-  observedEndogenous <- intersect(observedEndogenous, colnames(dataset))
-
-  isBinary <- vapply(observedEndogenous, function(variable) {
-    values <- dataset[[variable]]
-    (is.integer(values) || is.factor(values)) &&
-      length(unique(stats::na.omit(values))) == 2L
-  }, logical(1))
-
-  observedEndogenous[isBinary]
-}
-
 .semModelContainer <- function(jaspResults) {
   if (!is.null(jaspResults[["modelContainer"]])) {
     modelContainer <- jaspResults[["modelContainer"]]
@@ -305,15 +306,9 @@ checkLavaanModel <- function(model, availableVars) {
     if(options[["group"]] == "")
       syntaxTable <- lavaan::lavaanify(originalSyntax)
     if (options[["group"]] != "") {
-      fit <- lavaan::sem(model = originalSyntax, data = dataset, group = options[["group"]])
+      fit <- .semLavaanFit(model = originalSyntax, data = dataset, group = options[["group"]])
       syntaxTable <- lavaan::parTable(fit)
     }
-
-    # DWLS/WLSMV require categorical handling to be explicit. Only observed
-    # endogenous binary variables in the current model should be ordered;
-    # exogenous and unused binary columns must not affect its estimation.
-    if (options[["estimator"]] %in% c("dwls", "wlsmv"))
-      lavArgs[["ordered"]] <- .semOrderedVars(dataset, syntaxTable)
 
     syntaxTables[[i]] <- syntaxTable
     if (!any(syntaxTable$op == ":=") && any(syntaxTable$op == "~")) {
@@ -342,12 +337,13 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
       lavArgs[["sample.nobs"]] <- options[["sampleSize"]]
     }
 
-    # fit the enriched model
-    fit <- try(.withWarnings(do.call(lavaan::lavaan, lavArgs)))
+    # Since lavaan 0.7-2, lavaan() forces a mean structure when either intercept
+    # option is free. sem() leaves mean-structure selection to the model options.
+    fit <- try(.withWarnings(do.call(.semLavaanFit, lavArgs)))
 
     if (isTryError(fit)) { # if try-error, fit original model
       lavArgs[["model"]] <- originalSyntax
-      fit <- try(.withWarnings(do.call(lavaan::lavaan, lavArgs)))
+      fit <- try(.withWarnings(do.call(.semLavaanFit, lavArgs)))
     }
 
 
@@ -425,6 +421,9 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   if (inherits(mat, "try-error") || any(is.na(mat)))
     .quitAnalysis("Input data does not seem to be a covariance matrix! Please check the format of the input data.
                    All cells must be numeric, and the number of rows must equal the number of columns.")
+  # check all of it: with a missing row or an extra column the selected part can still look fine
+  if (!isSymmetric(unname(as.matrix(dataset)), tol = 1e-6))
+    .quitAnalysis(gettext("The data is not a symmetric covariance matrix. It needs one row and one column per variable, in the same order."))
   .hasErrors(mat, type = "varCovMatrix", message='default', exitAnalysisIfErrors = TRUE)
 
   colnames(mat) <- rownames(mat) <- colnames(dataset)[var_idx]
@@ -470,7 +469,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
   # estimation options
   lavOptions[["estimator"]]   <- options[["estimator"]]
-
+  lavOptions[["ordered"]]     <- .lavaanOrderedArgument(options[["estimator"]])
   lavOptions[["se"]]        <- switch(options[["errorCalculationMethod"]],
                                    "default" = "default",
                                    "bootstrap" = "standard",
@@ -769,15 +768,14 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
     lrt <- lavaan::lavTestLRT(semResults[[1]], type = "Chisq")[-1, ]
     rownames(lrt) <- options[["models"]][[1]][["name"]]
   } else {
-    lrt_args <- semResults
-    names(lrt_args) <- "object" # (the first result is object, the others NA, so rename)
-    lrt_args[["model.names"]] <- vapply(options[["models"]], getElement, name = "name", "")
-    lrt_args[["type"]] <- "Chisq"
-    lrt <- do.call(lavaan::lavTestLRT, lrt_args)
+    modelNames <- vapply(options[["models"]], getElement, name = "name", "")
+    # Pass fits positionally so lavaan does not receive missing argument names.
+    lrtArgs <- c(unname(semResults), list(model.names = modelNames, type = "Chisq"))
+    lrt <- do.call(lavaan::lavTestLRT, lrtArgs)
 
     # lavaan orders the comparison rows by df. Align all statistics, including
     # sample sizes and parameter counts, without changing the cached fit order.
-    semResults <- semResults[match(rownames(lrt), lrt_args[["model.names"]])]
+    semResults <- semResults[match(rownames(lrt), modelNames)]
   }
 
   tests <- lapply(semResults, function(fit) lavaan::lavInspect(fit, "test")[[testName]])
@@ -2998,7 +2996,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
 .computeFitMeasures <- function(fit, alpha = 0.05, standard = TRUE) {
 
-  fm <- lavaan::fitMeasures(fit, fit.measures = "all")
+  fm <- .lavaanFitMeasures(fit)
 
   # lavaan only produces '*.scaled' fit measures for genuinely scaled test statistics
   # (satorra.bentler, scaled.shifted, mean.var.adjusted, yuan.bentler, ...). For residual-based

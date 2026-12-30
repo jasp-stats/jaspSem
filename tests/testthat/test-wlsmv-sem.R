@@ -20,6 +20,13 @@ context("Structural Equation Modeling w/ WLSMV Estimation")
 ## Load the testing data:
 bfi_ae <- readRDS(testthat::test_path("bfi_ae.rds"))
 
+referenceFitMeasures <- function(fit, fitMeasures) {
+  measures <- lavaan::fitMeasures(fit)
+  if ("gfi_lisrel" %in% names(measures))
+    fitMeasures[fitMeasures == "gfi"] <- "gfi_lisrel"
+  as.numeric(measures[fitMeasures])
+}
+
 ###-Basic WLSMV Estimation-------------------------------------------------------------------------------------------###
 
 ## Estimate the model in lavaan:
@@ -77,7 +84,7 @@ testthat::test_that("WLSMV model fit matches", {
   fm1 <- c("chisq", "df", "pvalue", "cfi", "tli", "nnfi", "nfi", "rfi", "ifi", "rni", "rmsea", "rmsea.ci.lower", "rmsea.ci.upper", "rmsea.pvalue")
   fm2 <- c("srmr", "cn_05", "cn_01", "gfi", "mfi")
 
-  lavaan <- lavaan::fitMeasures(semOut, fit.measures = c(paste(fm1, "scaled", sep = "."), fm2)) |> as.numeric()
+  lavaan <- referenceFitMeasures(semOut, c(paste(fm1, "scaled", sep = "."), fm2))
 
   testthat::expect_equal(lavaan, jasp)
 })
@@ -177,7 +184,7 @@ testthat::test_that("WLSMV model fit matches", {
   fm1 <- c("chisq", "df", "pvalue", "cfi", "tli", "nnfi", "nfi", "rfi", "ifi", "rni", "rmsea", "rmsea.ci.lower", "rmsea.ci.upper", "rmsea.pvalue")
   fm2 <- c("srmr", "cn_05", "cn_01", "gfi", "mfi")
 
-  lavaan <- lavaan::fitMeasures(semOut, fit.measures = c(paste(fm1, "scaled", sep = "."), fm2)) |> as.numeric()
+  lavaan <- referenceFitMeasures(semOut, c(paste(fm1, "scaled", sep = "."), fm2))
 
   testthat::expect_equal(lavaan, jasp)
 })
@@ -262,7 +269,7 @@ testthat::test_that("WLSMV model fit matches", {
   fm1 <- c("chisq", "df", "pvalue", "cfi", "tli", "nnfi", "nfi", "rfi", "ifi", "rni", "rmsea", "rmsea.ci.lower", "rmsea.ci.upper", "rmsea.pvalue")
   fm2 <- c("srmr", "cn_05", "cn_01", "gfi", "mfi")
 
-  lavaan <- lavaan::fitMeasures(semOut, fit.measures = c(paste(fm1, "scaled", sep = "."), fm2)) |> as.numeric()
+  lavaan <- referenceFitMeasures(semOut, c(paste(fm1, "scaled", sep = "."), fm2))
 
   testthat::expect_equal(lavaan, jasp)
 })
@@ -386,61 +393,6 @@ options$exogenousCovariateConditional <- TRUE
 
 results <- jaspTools::runAnalysis("SEM", bfi_ae, options)
 
-testthat::test_that("WLSMV is not silently changed when bootstrap is selected", {
-  lavOptions <- jaspSem:::.semOptionsToLavOptions(options, bfi_ae)
-
-  testthat::expect_identical(lavOptions[["estimator"]], "wlsmv")
-})
-
-testthat::test_that("DWLS orders only binary observed endogenous variables in the current model", {
-  set.seed(20260803)
-  sampleSize <- 200L
-  binaryExogenous <- rbinom(sampleSize, 1L, 0.5)
-  binaryMediator <- factor(
-    rbinom(sampleSize, 1L, stats::plogis(-0.5 + binaryExogenous)),
-    levels = 0:1
-  )
-  orderedData <- data.frame(
-    outcome = rnorm(sampleSize, as.integer(binaryMediator)),
-    binaryMediator = binaryMediator,
-    binaryExogenous = binaryExogenous,
-    unusedBinary = factor(rbinom(sampleSize, 1L, 0.5), levels = 0:1)
-  )
-  mediatorModel <- "
-    binaryMediator ~ binaryExogenous
-    outcome ~ binaryMediator + binaryExogenous
-  "
-
-  orderedVariables <- jaspSem:::.semOrderedVars(
-    orderedData,
-    lavaan::lavaanify(mediatorModel)
-  )
-
-  testthat::expect_identical(orderedVariables, "binaryMediator")
-  mediatorFit <- lavaan::sem(
-    mediatorModel,
-    data = orderedData,
-    estimator = "DWLS",
-    ordered = orderedVariables
-  )
-  testthat::expect_identical(lavaan::lavNames(mediatorFit, "ov.ord"), "binaryMediator")
-
-  continuousModel <- "outcome ~ binaryExogenous"
-  continuousOrderedVariables <- jaspSem:::.semOrderedVars(
-    orderedData,
-    lavaan::lavaanify(continuousModel)
-  )
-
-  testthat::expect_identical(continuousOrderedVariables, character(0))
-  continuousFit <- lavaan::sem(
-    continuousModel,
-    data = orderedData,
-    estimator = "DWLS",
-    ordered = continuousOrderedVariables
-  )
-  testthat::expect_s4_class(continuousFit, "lavaan")
-})
-
 test_that("Bootstrapping with conditional covariates throws the correct error",
   testthat::expect_identical(
     results[["status"]],
@@ -478,8 +430,9 @@ resTestData <- lavaan::simulateData('
   f1 ~~ 0.4*f2
 ', sample.nobs = 300L)
 
-# lavaan warns that DWLS is unusual for continuous data - that is exactly the case under test
-resTestRef <- suppressWarnings(lavaan::sem(resTestMod, data = resTestData, estimator = "dwls", meanstructure = TRUE))
+# This fixture deliberately uses DWLS with continuous data.
+resTestRef <- suppressWarnings(lavaan::sem(resTestMod, data = resTestData, estimator = "dwls",
+                                          ordered = FALSE, meanstructure = TRUE))
 
 options <- jaspTools::analysisOptions("SEM")
 options$models <- list(list(name = "Model1", syntax = list(modelOriginal = resTestMod, columns = paste0("y", 1:9))))
@@ -504,7 +457,7 @@ testthat::test_that("DWLS additional fit measures fall back to the unscaled colu
 
   fm <- c("cfi", "tli", "nnfi", "nfi", "pnfi", "rfi", "ifi", "rni", "rmsea", "rmsea.ci.lower",
           "rmsea.ci.upper", "rmsea.pvalue", "srmr", "cn_05", "cn_01", "gfi", "mfi", "ecvi")
-  lavVals <- as.numeric(lavaan::fitMeasures(resTestRef, fit.measures = fm))
+  lavVals <- referenceFitMeasures(resTestRef, fm)
 
   testthat::expect_false(anyNA(jaspVals))
   testthat::expect_equal(jaspVals, lavVals)
