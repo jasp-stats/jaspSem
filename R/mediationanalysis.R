@@ -117,10 +117,10 @@ MediationAnalysisInternal <- function(jaspResults, dataset, options, ...) {
     missing         = miss
     )))
 
-  if (inherits(medResult$value, "try-error")) {
-    errmsg <- gettextf("Estimation failed\nMessage:\n%s", attr(medResult$value, "condition")$message)
+  if (inherits(medResult, "try-error")) {
+    errmsg <- gettextf("Estimation failed\nMessage:\n%s", attr(medResult, "condition")$message)
     modelContainer$setError(.decodeVarsInMessage(names(dataset), errmsg))
-    return(medResult$value)
+    return(medResult)
   }
 
   # there seems to be cases where warnings from the model say: "model estimation failed, returning starting values"
@@ -615,6 +615,9 @@ MediationAnalysisInternal <- function(jaspResults, dataset, options, ...) {
     fit <- modelContainer[["model"]][["object"]]
     if (options[["estimator"]] == "default")
       fnote <- gettextf("Estimator is %s.", fit@Options$estimator)
+    if (options[["naAction"]] == "fiml" && identical(fit@Options$missing, "two.stage"))
+      fnote <- gettextf("FIML is unavailable for %s. Missing values were handled using two-stage estimation.",
+                        fit@Options$estimator)
     if (options$errorCalculationMethod == "bootstrap" && nrow(fit@boot[["coef"]]) < options$bootstrapSamples)
       fnote <- gettextf("%1$s Not all bootstrap samples were successful: CI based on %2$.0f samples.", fnote, nrow(fit@boot[["coef"]]))
   }

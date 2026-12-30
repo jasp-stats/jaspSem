@@ -36,10 +36,21 @@ MIMICInternal <- function(jaspResults, dataset, options, ...) {
 
 # Preprocessing functions ----
 .mimicReadData <- function(dataset, options) {
-  if (!is.null(dataset)) return(dataset)
+  if (is.null(dataset))
+    dataset <- .readDataSetToEnd(columns = c(options[["predictors"]], options[["indicators"]]))
 
-  vars <- c(options$predictors, options$indicators)
-  return(.readDataSetToEnd(columns = vars))
+  # Without explicit covariances lavaan treats predictors as exogenous and needs numeric dummy codes.
+  if (!.mimicHasPredictorCovariances(options)) {
+    for (pred in options[["predictors"]]) {
+      x <- dataset[[pred]]
+      if (is.factor(x) && !is.ordered(x)) {
+        x <- droplevels(x)
+        if (nlevels(x) == 2L)
+          dataset[[pred]] <- as.integer(x) - 1L
+      }
+    }
+  }
+  return(dataset)
 }
 
 .mimicCheckErrors <- function(dataset, options) {
@@ -107,7 +118,7 @@ MIMICInternal <- function(jaspResults, dataset, options, ...) {
 
 .mimicComputeResults <- function(modelContainer, dataset, options, ready) {
 
-  # convert binary factors to ordered so lavaan can compute polychoric correlations
+  # Binary factors retained for explicit predictor covariances need polychoric correlations.
   for (pred in options[["predictors"]]) {
     if (is.factor(dataset[[pred]]) && !is.ordered(dataset[[pred]]))
       dataset[[pred]] <- as.ordered(dataset[[pred]])
@@ -186,10 +197,13 @@ MIMICInternal <- function(jaspResults, dataset, options, ...) {
   return(paste(header, measurement, structural, covariances, sep = "\n"))
 }
 
+.mimicHasPredictorCovariances <- function(options) {
+  isTRUE(options[["includePredictorCovariances"]]) && length(options[["predictors"]]) > 1L
+}
+
 .mimicPredictorCovariances <- function(options) {
-  if (!isTRUE(options[["includePredictorCovariances"]])) return("")
+  if (!.mimicHasPredictorCovariances(options)) return("")
   preds <- options[["predictors"]]
-  if (length(preds) < 2) return("")
 
   pairs <- utils::combn(preds, 2, simplify = FALSE)
   paste(vapply(pairs, function(p) paste(" ", p[1], "~~", p[2]), character(1)), collapse = "\n")
