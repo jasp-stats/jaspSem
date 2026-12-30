@@ -90,12 +90,6 @@ MediationAnalysisInternal <- function(jaspResults, dataset, options, ...) {
 
       if (!all(admissible))
         gettextf("FIML missing value handling only available when all endogenous variables are of scale type. Ordinal endogenous variables in the model: %s", paste(endo[!admissible], collapse = ", "))
-    },
-
-    checkEstimatorMissing = function() {
-      # lavaan refuses full information maximum likelihood (missing = "ml") for these estimators
-      if (anyNA(dataset) && options$naAction == "fiml" && options$estimator %in% c("gls", "wls", "uls"))
-        gettextf("FIML missing value handling is not available for the %s estimator. Select listwise missing value handling or another estimator.", toupper(options$estimator))
     }
 
   )
@@ -621,6 +615,9 @@ MediationAnalysisInternal <- function(jaspResults, dataset, options, ...) {
     fit <- modelContainer[["model"]][["object"]]
     if (options[["estimator"]] == "default")
       fnote <- gettextf("Estimator is %s.", fit@Options$estimator)
+    if (options[["naAction"]] == "fiml" && identical(fit@Options$missing, "two.stage"))
+      fnote <- gettextf("FIML is unavailable for %s. Missing values were handled using two-stage estimation.",
+                        fit@Options$estimator)
     if (options$errorCalculationMethod == "bootstrap" && nrow(fit@boot[["coef"]]) < options$bootstrapSamples)
       fnote <- gettextf("%1$s Not all bootstrap samples were successful: CI based on %2$.0f samples.", fnote, nrow(fit@boot[["coef"]]))
   }
