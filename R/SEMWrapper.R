@@ -148,6 +148,9 @@
 #'    Defaults to \code{FALSE}.
 #' @param warnings, Display warnings produced by lavaan during estimation.
 #'    Defaults to \code{FALSE}.
+#' @param ... options that are not an argument of this function: the options of an older version of the
+#'   analysis, to be used together with `version`. They are upgraded to the options of this version.
+#' @export
 SEM <- function(
           data = NULL,
           version = "1",
@@ -226,14 +229,15 @@ SEM <- function(
           standardizedVariable = FALSE,
           threshold = TRUE,
           userGaveSeed = FALSE,
-          warnings = FALSE) {
+          warnings = FALSE,
+          ...) {
 
-   defaultArgCalls <- formals(jaspSem::SEM)
-   defaultArgs <- lapply(defaultArgCalls, eval)
-   options <- as.list(match.call())[-1L]
-   options <- lapply(options, eval)
-   defaults <- setdiff(names(defaultArgs), names(options))
-   options[defaults] <- defaultArgs[defaults]
+   options <- mget(setdiff(names(formals(sys.function())), "..."), envir = environment(), inherits = FALSE)
+   options <- c(options, list(...))
+   if (!all(nzchar(names(options))) || anyDuplicated(names(options)))
+      stop("The extra options given to SEM must be named, each name once.")
+   if (...length() > 0L && missing(version))
+      stop("SEM has no option ", paste(names(list(...)), collapse = ", "), ". Options of an older version need the `version` they were written for.")
    options[["data"]] <- NULL
    options[["version"]] <- NULL
 
@@ -246,5 +250,7 @@ SEM <- function(
    for (name in optionsWithFormula) {
       if ((name %in% optionsWithFormula) && inherits(options[[name]], "formula")) options[[name]] = jaspBase::jaspFormula(options[[name]], data)   }
 
+   # Options not given in the call get their default from the form, which can depend on the other options.
+   options <- options[names(options) %in% names(match.call())[-1L]]
    return(jaspBase::runWrappedAnalysis("jaspSem", "SEM", "SEM.qml", options, version, TRUE))
 }

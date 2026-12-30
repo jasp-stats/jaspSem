@@ -1,0 +1,75 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "col5": "",
+      "est": 0.5216234848874083,
+      "f2": 0.3737982116016909,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "ind60"
+    },
+    {
+      "col5": "",
+      "est": 0.946324373734241,
+      "f2": 8.572109506240075,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "dem60"
+    },
+    {
+      "col5": "",
+      "est": 0.319599163621636,
+      "f2": 0.1137638805891975,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "ind60"
+    },
+    {
+      "col5": "",
+      "est": 0.9966504857972969,
+      "f2": 148.52579777234405,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "dem60"
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_params_path",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "combine": true,
+        "name": "group",
+        "title": "Group",
+        "type": "string"
+      },
+      {
+        "combine": true,
+        "name": "lhs",
+        "title": "Outcome",
+        "type": "string"
+      },
+      {
+        "name": "rhs",
+        "title": "Predictor",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "est",
+        "title": "Estimate",
+        "type": "number"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "f2",
+        "title": "f²",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Regression Coefficients"
+}

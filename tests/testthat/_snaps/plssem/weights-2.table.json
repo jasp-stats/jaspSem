@@ -1,0 +1,191 @@
+{
+  "casesAcrossColumns": false,
+  "data": [
+    {
+      "col4": "",
+      "est": 0.2933455839191937,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "y1"
+    },
+    {
+      "col4": "",
+      "est": 0.293945595376005,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "y2"
+    },
+    {
+      "col4": "",
+      "est": 0.21934436340248886,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "y3"
+    },
+    {
+      "col4": "",
+      "est": 0.3445779441564028,
+      "group": "1",
+      "lhs": "dem60",
+      "rhs": "y4"
+    },
+    {
+      "col4": "",
+      "est": 0.29932560927146845,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "y5"
+    },
+    {
+      "col4": "",
+      "est": 0.29981088133262584,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "y6"
+    },
+    {
+      "col4": "",
+      "est": 0.28564645387684195,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "y7"
+    },
+    {
+      "col4": "",
+      "est": 0.26249408332620006,
+      "group": "1",
+      "lhs": "dem65",
+      "rhs": "y8"
+    },
+    {
+      "col4": "",
+      "est": 0.3621086834340202,
+      "group": "1",
+      "lhs": "ind60",
+      "rhs": "x1"
+    },
+    {
+      "col4": "",
+      "est": 0.37560516286734197,
+      "group": "1",
+      "lhs": "ind60",
+      "rhs": "x2"
+    },
+    {
+      "col4": "",
+      "est": 0.3087983956940228,
+      "group": "1",
+      "lhs": "ind60",
+      "rhs": "x3"
+    },
+    {
+      "col4": "",
+      "est": 0.30476777614861833,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "y1"
+    },
+    {
+      "col4": "",
+      "est": 0.24220866401305066,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "y2"
+    },
+    {
+      "col4": "",
+      "est": 0.30723551835423735,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "y3"
+    },
+    {
+      "col4": "",
+      "est": 0.3256320139591886,
+      "group": "2",
+      "lhs": "dem60",
+      "rhs": "y4"
+    },
+    {
+      "col4": "",
+      "est": 0.29916155441158804,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "y5"
+    },
+    {
+      "col4": "",
+      "est": 0.2515232376231588,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "y6"
+    },
+    {
+      "col4": "",
+      "est": 0.28217824537894526,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "y7"
+    },
+    {
+      "col4": "",
+      "est": 0.32535310342573204,
+      "group": "2",
+      "lhs": "dem65",
+      "rhs": "y8"
+    },
+    {
+      "col4": "",
+      "est": 0.4210909746541433,
+      "group": "2",
+      "lhs": "ind60",
+      "rhs": "x1"
+    },
+    {
+      "col4": "",
+      "est": 0.35112245253693175,
+      "group": "2",
+      "lhs": "ind60",
+      "rhs": "x2"
+    },
+    {
+      "col4": "",
+      "est": 0.2969266586253916,
+      "group": "2",
+      "lhs": "ind60",
+      "rhs": "x3"
+    }
+  ],
+  "footnotes": [],
+  "name": "modelContainer_params_weight",
+  "overTitle": false,
+  "schema": {
+    "fields": [
+      {
+        "combine": true,
+        "name": "group",
+        "title": "Group",
+        "type": "string"
+      },
+      {
+        "combine": true,
+        "name": "lhs",
+        "title": "Construct",
+        "type": "string"
+      },
+      {
+        "name": "rhs",
+        "title": "Indicator",
+        "type": "string"
+      },
+      {
+        "format": "sf:4;dp:3",
+        "name": "est",
+        "title": "Estimate",
+        "type": "number"
+      }
+    ]
+  },
+  "status": "complete",
+  "title": "Weights"
+}

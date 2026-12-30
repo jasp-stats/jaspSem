@@ -121,6 +121,7 @@ MIMICInternal <- function(jaspResults, dataset, options, ...) {
     se              = ifelse(options$errorCalculationMethod == "bootstrap", "standard", options$errorCalculationMethod),
     mimic           = options$emulation,
     estimator       = options$estimator,
+    ordered         = .lavaanOrderedArgument(options$estimator),
     missing         = miss,
     std.lv          = TRUE,
     fixed.x         = options[["fixPredictorVariancesAndCovariances"]]
@@ -137,6 +138,8 @@ MIMICInternal <- function(jaspResults, dataset, options, ...) {
     modelContainer$setError(errormsg)
     return()
   }
+
+  modelContainer[["r2"]] <- createJaspState(lavaan::inspect(mimicResult, "r2"))
 
   if (options$errorCalculationMethod == "bootstrap") {
     type <- switch(options[["standardizedEstimateType"]],
@@ -418,7 +421,7 @@ MIMICInternal <- function(jaspResults, dataset, options, ...) {
 
   if (!ready || modelContainer$getError()) return()
 
-  r2res              <- lavaan::inspect(modelContainer[["model"]][["object"]], "r2")
+  r2res              <- modelContainer[["r2"]][["object"]]
   tabr2[["__var__"]] <- names(r2res)
   tabr2[["rsq"]]     <- r2res
 }

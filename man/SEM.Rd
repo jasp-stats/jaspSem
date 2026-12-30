@@ -83,7 +83,8 @@ SEM(
   standardizedVariable = FALSE,
   threshold = TRUE,
   userGaveSeed = FALSE,
-  warnings = FALSE
+  warnings = FALSE,
+  ...
 )
 }
 \arguments{
@@ -286,6 +287,9 @@ Defaults to \code{FALSE}.}
 
 \item{warnings, }{Display warnings produced by lavaan during estimation.
 Defaults to \code{FALSE}.}
+
+\item{...}{options that are not an argument of this function: the options of an older version of the
+analysis, to be used together with `version`. They are upgraded to the options of this version.}
 }
 \description{
 Structural Equation Modeling

@@ -27,7 +27,8 @@ MIMIC(
   rSquared = FALSE,
   standardizedEstimate = FALSE,
   standardizedEstimateType = "all",
-  syntax = FALSE
+  syntax = FALSE,
+  ...
 )
 }
 \arguments{
@@ -104,6 +105,9 @@ Defaults to \code{FALSE}.}
 
 \item{syntax, }{Display the lavaan syntax used to estimate the model.
 Defaults to \code{FALSE}.}
+
+\item{...}{options that are not an argument of this function: the options of an older version of the
+analysis, to be used together with `version`. They are upgraded to the options of this version.}
 }
 \description{
 MIMIC Model

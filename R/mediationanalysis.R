@@ -119,6 +119,7 @@ MediationAnalysisInternal <- function(jaspResults, dataset, options, ...) {
     fixed.x         = TRUE,
     mimic           = options$emulation,
     estimator       = options$estimator,
+    ordered         = .lavaanOrderedArgument(options$estimator),
     missing         = miss
     )))
 
@@ -136,6 +137,8 @@ MediationAnalysisInternal <- function(jaspResults, dataset, options, ...) {
     modelContainer$setError(gettext("Estimation failed"))
     return(medResult$value)
   }
+
+  modelContainer[["r2"]] <- createJaspState(lavaan::inspect(medResult$value, "r2"))
 
   if (options$errorCalculationMethod == "bootstrap") {
     type <- switch(options[["standardizedEstimateType"]],
@@ -638,7 +641,7 @@ MediationAnalysisInternal <- function(jaspResults, dataset, options, ...) {
 
   if (!ready || modelContainer$getError()) return()
 
-  r2res              <- lavaan::inspect(modelContainer[["model"]][["object"]], "r2")
+  r2res              <- modelContainer[["r2"]][["object"]]
   tabr2[["__var__"]] <- names(r2res)
   tabr2[["rsq"]]     <- r2res
 }

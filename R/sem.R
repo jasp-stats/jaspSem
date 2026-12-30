@@ -66,19 +66,34 @@ SEMInternal <- function(jaspResults, dataset, options, ...) {
 }
 
 .semReadData <- function(dataset, options) {
-  if (!is.null(dataset)) return(dataset)
+  # preloaded data holds only the model columns, which does not work for a covariance matrix
+  if (options[["dataType"]] == "varianceCovariance")
+    return(.semReadCovarianceData())
 
-  if (options[["dataType"]] == "raw") {
-    variablesToRead <- if (options[["group"]] == "") character() else options[["group"]]
-    for (model in options[["models"]])
-      variablesToRead <- unique(c(variablesToRead, model[["columns"]]))
+  # Native syntax can preload the row count before resolving the model columns.
+  if (!is.null(dataset) && ncol(dataset) > 0L) return(dataset)
 
-    dataset <- .readDataSetToEnd(columns = variablesToRead)
-  } else {
-    dataset <- .readDataSetToEnd(all.columns = TRUE)
-  }
+  variablesToRead <- if (options[["group"]] == "") character() else options[["group"]]
+  for (model in options[["models"]])
+    variablesToRead <- unique(c(variablesToRead, model[["columns"]]))
 
-  return(dataset)
+  return(.readDataSetToEnd(columns = variablesToRead))
+}
+
+.semReadCovarianceData <- function() {
+  columns <- colnames(.readDataSetHeader(all.columns = TRUE))
+
+  # row i of the matrix belongs to column i of the data, but the columns are not returned in data order
+  position <- vapply(columns, jaspBase:::columnIndexInData, numeric(1))
+  # outside JASP Desktop every index is -1, there jaspSyntax loads the columns in alphabetical order
+  if (all(position == -1))
+    position <- order(order(jaspBase::decodeColNames(columns), method = "radix"))
+
+  # read as numeric to get the values of nominal and ordinal columns instead of their labels
+  dataset <- .readDataSetToEnd(columns.as.numeric = columns[order(position)])
+
+  # a column with variable names is not part of the matrix
+  return(dataset[!vapply(dataset, function(x) all(is.na(x)), logical(1))])
 }
 
 .semIsReady <- function(dataset, options) {
@@ -216,11 +231,15 @@ checkLavaanModel <- function(model, availableVars) {
 }
 
 
+.semVarTokenPattern <- function(var) {
+  #' match `var` only as a whole token in lavaan model syntax, never as a substring of a
+  #' longer name (e.g. "Factor1" must not match inside "Factor12")
+  paste0("(?<=[\\s\\+\\^\\=\\~\\<\\*\\>\\:\\%\\|\\+]|^)\\Q", var, "\\E(?=[\\s\\+\\^\\=\\~\\<\\*\\>\\:\\%\\|\\+]|$)")
+}
+
 .semGetUsedVars <- function(syntax, availablevars) {
   vv <- availablevars
-  findpattern <- paste0("(?<=[\\s\\+\\^\\=\\~\\<\\*\\>\\:\\%\\|\\+]|^)\\Q",
-                        vv,
-                        "\\E(?=[\\s\\+\\^\\=\\~\\<\\*\\>\\:\\%\\|\\+]|$)")
+  findpattern <- .semVarTokenPattern(vv)
   return(vv[vapply(findpattern,
                    function(p) stringr::str_detect(syntax, p),
                    FUN.VALUE = TRUE,
@@ -251,17 +270,24 @@ checkLavaanModel <- function(model, availableVars) {
   oldmodels  <- modelContainer[["models"]][["object"]]
   oldresults <- modelContainer[["results"]][["object"]]
   oldwarnings <- modelContainer[["warnings"]][["object"]]
+  oldr2 <- modelContainer[["r2"]][["object"]]
+  oldSyntax <- modelContainer[["originalSyntax"]][["object"]]
+  # Older multi-model states only retained the last model's syntax.
+  if (length(oldSyntax) != length(oldmodels)) oldmodels <- NULL
+  if (identical(options[["models"]], oldmodels)) return(oldresults)
   reuse <- match(options[["models"]], oldmodels)
-
-  if (identical(reuse, seq_along(reuse))) return(oldresults) # reuse everything
 
   # create results list
   results <- vector("list", length(options[["models"]]))
   warnings <- vector("list", length(options[["models"]]))
+  r2s <- vector("list", length(options[["models"]]))
+  syntaxTables <- vector("list", length(results))
 
   if (any(!is.na(reuse))) {
     # where possible, prefill results with old results
     results[seq_along(reuse)] <- oldresults[reuse]
+    syntaxTables <- oldSyntax[reuse]
+    r2s[seq_along(reuse)] <- oldr2[reuse]
     # in order to avoid assigning NULL in some cases
     warnings[seq_along(reuse)] <- ifelse(is.null(oldwarnings[reuse]), list(NULL), oldwarnings[reuse])
   }
@@ -274,26 +300,23 @@ checkLavaanModel <- function(model, availableVars) {
 
     # create options
     lavArgs <- lavOptions
-    originalSyntax   <- .semTranslateModel(options[["models"]][[i]][["syntax"]], dataset)
+    originalSyntax <- .semTranslateModel(options[["models"]][[i]][["syntax"]], dataset)
+    # Start each fit from its own model, even when it needs no generated effects.
+    lavArgs[["model"]] <- originalSyntax
     if(options[["group"]] == "")
       syntaxTable <- lavaan::lavaanify(originalSyntax)
     if (options[["group"]] != "") {
-      fit <- lavaan::sem(model = originalSyntax, data = dataset, group = options[["group"]])
+      fit <- .semLavaanFit(model = originalSyntax, data = dataset, group = options[["group"]])
       syntaxTable <- lavaan::parTable(fit)
     }
 
-    if (nrow(syntaxTable[syntaxTable$op == ":=",]) == 0) {
-      regressions <- syntaxTable[syntaxTable$op == "~",]
-      if (nrow(regressions) > 0) {
-        syntax <- .semEffectsSyntax(originalSyntax, syntaxTable, regressions, dataset, options)
-      }
+    syntaxTables[[i]] <- syntaxTable
+    if (!any(syntaxTable$op == ":=") && any(syntaxTable$op == "~")) {
+      regressions <- syntaxTable[syntaxTable$op == "~", ]
+      lavArgs[["model"]] <- .semEffectsSyntax(originalSyntax, syntaxTable, regressions, dataset, options,
+                                              lavOptions[["group.partial"]])
     }
 
-    if (exists("syntax")) {
-      lavArgs[["model"]] <- syntax
-    } else {
-      lavArgs[["model"]] <- originalSyntax
-    }
     if (options[["dataType"]] == "raw") {
       if (options[["standardizedVariable"]]) {
 modelVariables <- unique(unlist(lapply(options[["models"]], `[[`, "columns")))
@@ -314,12 +337,13 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
       lavArgs[["sample.nobs"]] <- options[["sampleSize"]]
     }
 
-    # fit the enriched model
-    fit <- try(.withWarnings(do.call(lavaan::lavaan, lavArgs)))
+    # Since lavaan 0.7-2, lavaan() forces a mean structure when either intercept
+    # option is free. sem() leaves mean-structure selection to the model options.
+    fit <- try(.withWarnings(do.call(.semLavaanFit, lavArgs)))
 
     if (isTryError(fit)) { # if try-error, fit original model
       lavArgs[["model"]] <- originalSyntax
-      fit <- try(.withWarnings(do.call(lavaan::lavaan, lavArgs)))
+      fit <- try(.withWarnings(do.call(.semLavaanFit, lavArgs)))
     }
 
 
@@ -353,6 +377,8 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
       break
     }
 
+    r2s[[i]] <- lavaan::inspect(fit$value, "r2")
+
     if (options[["errorCalculationMethod"]] == "bootstrap") {
       type <- switch(options[["standardizedEstimateType"]],
                      "all" = "std.all",
@@ -375,9 +401,11 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   if (!modelContainer$getError()) {
     modelContainer[["results"]] <- createJaspState(results)
     modelContainer[["results"]]$dependOn(optionsFromObject = modelContainer)
+    modelContainer[["r2"]]      <- createJaspState(r2s)
+    modelContainer[["r2"]]$dependOn(optionsFromObject = modelContainer)
     modelContainer[["models"]]  <- createJaspState(options[["models"]])
     modelContainer[["models"]]$dependOn(optionsFromObject = modelContainer)
-    modelContainer[["originalSyntax"]] <- createJaspState(list(syntaxTable))
+    modelContainer[["originalSyntax"]] <- createJaspState(syntaxTables)
     modelContainer[["originalSyntax"]]$dependOn(optionsFromObject = modelContainer)
     modelContainer[["warnings"]] <- createJaspState(warnings)
     modelContainer[["warnings"]]$dependOn(optionsFromObject = modelContainer)
@@ -393,6 +421,9 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   if (inherits(mat, "try-error") || any(is.na(mat)))
     .quitAnalysis("Input data does not seem to be a covariance matrix! Please check the format of the input data.
                    All cells must be numeric, and the number of rows must equal the number of columns.")
+  # check all of it: with a missing row or an extra column the selected part can still look fine
+  if (!isSymmetric(unname(as.matrix(dataset)), tol = 1e-6))
+    .quitAnalysis(gettext("The data is not a symmetric covariance matrix. It needs one row and one column per variable, in the same order."))
   .hasErrors(mat, type = "varCovMatrix", message='default', exitAnalysisIfErrors = TRUE)
 
   colnames(mat) <- rownames(mat) <- colnames(dataset)[var_idx]
@@ -438,6 +469,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
   # estimation options
   lavOptions[["estimator"]]   <- options[["estimator"]]
+  lavOptions[["ordered"]]     <- .lavaanOrderedArgument(options[["estimator"]])
   lavOptions[["se"]]        <- switch(options[["errorCalculationMethod"]],
                                    "default" = "default",
                                    "bootstrap" = "standard",
@@ -528,68 +560,73 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   return(syntax)
 }
 
-.semEffectsSyntax <- function(originalSyntax, syntaxTable, regressions, dataset, options) {
+.semEffectLabels <- function(n, usedLabels, nGroups = 0) {
+  #' `n` unique labels for the regression paths, none of which (nor their per-group versions
+  #' "<label>_<group>") clash with a label already used in the model
+  prefix <- "jaspEffect"
+  repeat {
+    labels <- paste0(prefix, seq_len(n))
+    allLabels <- if (nGroups > 0) outer(labels, seq_len(nGroups), paste, sep = "_") else labels
+    if (!any(usedLabels %in% allLabels)) return(labels)
+    prefix <- paste0(prefix, "X")
+  }
+}
 
-    if(options[["group"]] == "") {
-    regressionLabels <- letters[1:nrow(regressions)]
-    if (!any(syntaxTable[, "label"] %in% regressionLabels)) {
-      regressions[, "label"] <- letters[1:nrow(regressions)]
-    } else {
-      while (any(syntaxTable[, "label"] %in% regressionLabels)) {
-        regressionLabels <- paste0(sample(letters, nrow(regressions)), sample(letters, nrow(regressions)))
-      }
-      regressions[, "label"] <- regressionLabels
-    }
+.semEffectsSyntax <- function(originalSyntax, syntaxTable, regressions, dataset, options, groupPartial = character()) {
+
+  # unlimited, always-unique base labels (a plain letters[1:n] scheme runs out at 26 paths and
+  # yields NA labels beyond that); shared by the grouped and ungrouped case
+  if (options[["group"]] == "") {
+    regressions[, "label"] <- .semEffectLabels(nrow(regressions), syntaxTable[, "label"])
   } else {
     groups <- unique(dataset[, options[["group"]]])
     groupLevels <- length(groups)
     regressions <- regressions[1:(nrow(regressions) / groupLevels),]
-    regressionsPerGroup <- list()
-    labelsPerGroup <- list()
-    for (group in seq_along(groups)) {
-      regressionsPerGroup[[group]] <- regressions
-      labelsPerGroup[[group]] <- paste(letters[1:nrow(regressions)], group, sep = "")
-    }
-    if (!any(syntaxTable[, "label"] %in% unlist(labelsPerGroup))) {
-      for (group in seq_along(groups)) {
-        regressionsPerGroup[[group]][, "label"] <- labelsPerGroup[[group]]
-        labelsLetters <- NULL
-      }
-    } else {
-      while (any(syntaxTable[, "label"] %in% unlist(labelsPerGroup))) {
-        labelsLetters <- paste0(sample(letters, nrow(regressions)), sample(letters, nrow(regressions)))
-        for (group in seq_along(groups)) {
-          labelsPerGroup[[group]] <- paste(labelsLetters, group, sep = "")
-        }
-        if(!any(syntaxTable[, "label"] %in% unlist(labelsPerGroup))) {
-          for (group in seq_along(groups)) {
-            regressionsPerGroup[[group]][, "label"] <- labelsPerGroup[[group]]
-          }
-        }
-      }
-    }
-
-
-    if(is.null(labelsLetters)) {
-      for (label in 1:nrow(regressions)) {
-        regressions[label, "label"] <- .create_group_vector(letters[label], groupLevels)
-      }
-    } else {
-      for (label in seq_along(labelsLetters)) {
-        regressions[label, "label"] <- .create_group_vector(labelsLetters[label], groupLevels)
-      }
-    }
+    baseLabels <- .semEffectLabels(nrow(regressions), syntaxTable[, "label"], groupLevels)
+    # Distinct explicit labels override lavaan's group.equal. Share the label
+    # across groups except on paths explicitly released by group.partial.
+    paths <- paste0(regressions$lhs, "~", regressions$rhs)
+    shared <- isTRUE(options[["equalRegression"]]) & !paths %in% gsub("[[:space:]]", "", groupPartial)
+    regressionsPerGroup <- lapply(seq_len(groupLevels), function(group) {
+      regressionsGroup <- regressions
+      regressionsGroup[, "label"] <- paste(baseLabels, ifelse(shared, 1L, group), sep = "_")
+      regressionsGroup
+    })
+    # Use the same labels in the regression syntax and the derived effects.
+    groupLabels <- do.call(cbind, lapply(regressionsPerGroup, `[[`, "label"))
+    regressions[, "label"] <- paste0("c(", apply(groupLabels, 1L, paste, collapse = ", "), ")")
   }
 
   # add labels to syntax
   syntax_splitted <- stringr::str_split_1(originalSyntax, "\n")
   syntax_splitted <- unlist(lapply(syntax_splitted, trimws))
 
+  # a lavaan statement can span several physical lines (e.g. a long "lhs ~ ..." regression
+  # ending mid-line with "+"). Group continuation lines with the line that started the
+  # statement so label injection below isn't confined to a single physical line -- otherwise
+  # terms after a line break silently never get labelled.
+  startsStatementPattern <- "^[^\\s\\+\\*~=<:]+\\s*(=~|~~|<~|:=|~)"
+  statementId <- cumsum(stringr::str_detect(syntax_splitted, startsStatementPattern))
+  statementId[syntax_splitted == ""] <- NA
+
   for (j in 1:nrow(regressions)) {
-    idx <- unlist(lapply(syntax_splitted, function(x) {
-      all(c(startsWith(x, regressions[j, "lhs"]), grepl(regressions[j, "rhs"], x)))
-    }))
-    syntax_splitted[idx] <- gsub(regressions[j, "rhs"], paste0(regressions[j, "label"], "*", regressions[j, "rhs"]), syntax_splitted[idx])
+    lhs   <- regressions[j, "lhs"]
+    rhs   <- regressions[j, "rhs"]
+    label <- regressions[j, "label"]
+
+    # match the "lhs ~ ..." regression statement only (not a "lhs =~ ..." factor definition or
+    # a "lhs ~~ ..." covariance), and label rhs only where it appears as a whole token -- naive
+    # substring matching corrupts unrelated statements whenever one variable name is a text
+    # prefix of another (e.g. "Factor1" also matching inside "Factor12")
+    lhsRegressionPattern <- paste0("^\\Q", lhs, "\\E\\s*~(?!~)")
+    rhsTokenPattern      <- .semVarTokenPattern(rhs)
+
+    # the same lhs may start several statements ("y ~ a" and "y ~ b" on separate lines)
+    startLines <- which(stringr::str_detect(syntax_splitted, lhsRegressionPattern))
+    if (length(startLines) == 0) next
+    idx <- !is.na(statementId) & statementId %in% statementId[startLines]
+
+    syntax_splitted[idx] <- stringr::str_replace_all(syntax_splitted[idx], rhsTokenPattern, paste0(label, "*", rhs))
   }
   syntax <- paste0(syntax_splitted, collapse = "\n")
 
@@ -634,13 +671,15 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
     }
 
     total_effects <- c()
+    # first predictor and final outcome of each indirect effect (matched exactly: a prefix match on
+    # the effect name would also pick up e.g. "x12_m_y" as an effect of "x1")
+    indirectPred <- pred
+    indirectOut  <- out
     for (pred in unique(c(pred, regressions[[group]][["rhs"]]))) {
       for (out in unique(c(out, regressions[[group]][["lhs"]]))) {
         total_effect <- NULL
         total_effect_name <- paste0("total_", groups[group], "__", pred, "__", out)
-        indirect_effect_idx <- unlist(lapply(names(indirect_effects), function(x) {
-          startsWith(x, pred) && endsWith(x, out)
-        }))
+        indirect_effect_idx <- indirectPred == pred & indirectOut == out
         if(sum(indirect_effect_idx > 0)) {
           total_effect <- paste(indirect_effects_with_parentheses[indirect_effect_idx], collapse = "+")
         }
@@ -727,34 +766,26 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
   if (length(semResults) == 1) {
     lrt <- lavaan::lavTestLRT(semResults[[1]], type = "Chisq")[-1, ]
-    lavIns <- lavaan::lavInspect(semResults[[1]], what = "test")[[testName]]
-    chiSq <- lavIns$stat
-    dfs <- lavIns$df
-    pvalue <- lavIns$pvalue
     rownames(lrt) <- options[["models"]][[1]][["name"]]
-    Ns <- lavaan::lavInspect(semResults[[1]], "ntotal")
-    npar <- lavaan::lavInspect(semResults[[1]], "npar")
-    nfree <- semResults[[1]]@loglik$npar
   } else {
-    Ns <- vapply(semResults, lavaan::lavInspect, 0, what = "ntotal")
-    npar <- vapply(semResults, lavaan::lavInspect, 0, what = "npar") # without eq constraints
-    nfree <- sapply(semResults, function(x) x@loglik$npar) # with eq constraints
+    modelNames <- vapply(options[["models"]], getElement, name = "name", "")
+    # Pass fits positionally so lavaan does not receive missing argument names.
+    lrtArgs <- c(unname(semResults), list(model.names = modelNames, type = "Chisq"))
+    lrt <- do.call(lavaan::lavTestLRT, lrtArgs)
 
-    lrt_args <- semResults
-    names(lrt_args) <- "object" # (the first result is object, the others NA, so rename)
-    lrt_args[["model.names"]] <- vapply(options[["models"]], getElement, name = "name", "")
-    lrt_args[["type"]] <- "Chisq"
-    lrt <- do.call(lavaan::lavTestLRT, lrt_args)
-
-    chiSq <- unlist(lapply(semResults, function(x) {lavaan::lavInspect(x, what = "test")[[testName]]$stat}))
-    dfs <- unlist(lapply(semResults, function(x) {round(lavaan::lavInspect(x, what = "test")[[testName]]$df, 3)}))
-    # because the LRT orders the models according to the df, we need to reorder this as well
-    chiSq <- chiSq[order(dfs)]
-    pvalue <- unlist(lapply(semResults, function(x) {lavaan::lavInspect(x, what = "test")[[testName]]$pvalue}))
-    pvalue <- pvalue[order(dfs)]
-    dfs <- sort(dfs)
-
+    # lavaan orders the comparison rows by df. Align all statistics, including
+    # sample sizes and parameter counts, without changing the cached fit order.
+    semResults <- semResults[match(rownames(lrt), modelNames)]
   }
+
+  tests <- lapply(semResults, function(fit) lavaan::lavInspect(fit, "test")[[testName]])
+  chiSq <- vapply(tests, `[[`, numeric(1L), "stat")
+  dfs <- vapply(tests, `[[`, numeric(1L), "df")
+  if (length(semResults) > 1L) dfs <- round(dfs, 3)
+  pvalue <- vapply(tests, `[[`, numeric(1L), "pvalue")
+  Ns <- vapply(semResults, lavaan::lavInspect, numeric(1L), what = "ntotal")
+  npar <- vapply(semResults, lavaan::lavInspect, numeric(1L), what = "npar")
+  nfree <- vapply(semResults, function(fit) fit@loglik$npar, numeric(1L))
 
   dtFill <- data.frame(matrix(ncol = 0, nrow = length(rownames(lrt))))
   dtFill[["Model"]]    <- rownames(lrt)
@@ -833,23 +864,14 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
     groupNames <- semResults[[1]]@Data@group.label
     models <- rep(rownames(lrt), each = length(groupNames))
-    modelDfs <- unlist(lapply(semResults, function(x) {lavaan::lavInspect(x, what = "test")[[testName]]$df}))
-    ord <- match(modelDfs, sort(modelDfs))
-    modelDfs <- modelDfs[ord]
-
-    chiSq <- sapply(semResults, function(x) {lavaan::lavInspect(x, what = "test")[[testName]]$stat.group})
+    modelDfs <- vapply(tests, `[[`, numeric(1L), "df")
+    chiSq <- sapply(tests, `[[`, "stat.group")
     logLGroup <- sapply(semResults, function(x) x@loglik$loglik.group)
-
-    nfree <- sapply(semResults, function(x) x@loglik$npar)
-    npar <- sapply(semResults, lavaan::lavInspect, 0, what = "npar") # without eq constraints
 
     aics <- -2 * logLGroup + 2 * matrix(npar, nrow(logLGroup), ncol(logLGroup), byrow = TRUE)
     Ns  <- sapply(semResults, function(x) x@Data@nobs)
     bics <- -2 * logLGroup + matrix(npar, nrow(logLGroup), ncol(logLGroup), byrow = TRUE) * matrix(sapply(Ns, log), nrow(Ns), ncol(Ns))
 
-    aics <- aics[, ord]
-    bics <- bics[, ord]
-    chiSq <- chiSq[, ord]
     modelDfsRep <- rep(modelDfs, each = length(groupNames))
 
     dtFillGroup <- data.frame(matrix(ncol = 0, nrow = length(models)))
@@ -859,8 +881,8 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
     dtFillGroup[["AIC"]]      <- c(aics)
     dtFillGroup[["BIC"]]      <- c(bics)
     dtFillGroup[["N"]]        <- c(Ns)
-    dtFillGroup[["npar"]]     <- c(npar)
-    dtFillGroup[["nfree"]]    <- c(nfree)
+    dtFillGroup[["npar"]]     <- rep(npar, each = length(groupNames))
+    dtFillGroup[["nfree"]]    <- rep(nfree, each = length(groupNames))
     dtFillGroup[["Chisq"]]    <- c(chiSq)
     dtFillGroup[["Df"]]       <- c(modelDfsRep)
 
@@ -929,19 +951,16 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
   modelContainer[["params"]] <- params
 
-  if (length(options[["models"]]) < 2) {
-    .semParameterTables(modelContainer[["results"]][["object"]][[1]], NULL, params, options, ready, modelContainer, dataset)
-  } else {
-
-    for (i in seq_along(options[["models"]])) {
-      fit <- modelContainer[["results"]][["object"]][[i]]
-      model <- options[["models"]][[i]]
-      .semParameterTables(fit, model, params, options, ready, modelContainer, dataset)
-    }
+  fits <- modelContainer[["results"]][["object"]]
+  syntaxTables <- modelContainer[["originalSyntax"]][["object"]]
+  for (i in seq_along(options[["models"]])) {
+    model <- if (length(options[["models"]]) > 1L) options[["models"]][[i]] else NULL
+    hasDefinedParameters <- any(syntaxTables[[i]]$op == ":=")
+    .semParameterTables(fits[[i]], model, params, options, ready, hasDefinedParameters, dataset)
   }
 }
 
-.semParameterTables <- function(fit, model, parentContainer, options, ready, modelContainer, dataset) {
+.semParameterTables <- function(fit, model, parentContainer, options, ready, hasDefinedParameters, dataset) {
   if (!ready) return()
   if (is.null(model)) {
     pecont <- parentContainer
@@ -1126,8 +1145,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
     pecont[["thr"]] <- thrtab
   }
 
-  originalSyntaxTable <- modelContainer[["originalSyntax"]][["object"]][[1]]
-  if (nrow(originalSyntaxTable[originalSyntaxTable$op == ":=",]) > 0) {
+  if (hasDefinedParameters) {
     deftab <- createJaspTable(title = gettext("Defined Parameters"))
     deftab$info <- gettext("User-defined parameters specified with the := operator. These are functions of existing model parameters, such as indirect effects or sums of coefficients. Standard errors are computed using the Delta method.")
     allTables[[length(allTables) + 1]] <- deftab
@@ -1255,7 +1273,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
   regtab[["lhs"]]      <- pe_reg[["lhs"]]
   regtab[["rhs"]]      <- pe_reg[["rhs"]]
-  if (nrow(originalSyntaxTable[originalSyntaxTable$op == ":=",]) > 0)
+  if (hasDefinedParameters)
     regtab[["label"]]    <- pe_reg[["label"]]
   regtab[["est"]]      <- pe_reg[["est"]]
   regtab[["se"]]       <- pe_reg[["se"]]
@@ -1369,7 +1387,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   }
 
   # defined parameters
-  if (nrow(originalSyntaxTable[originalSyntaxTable$op == ":=",]) > 0) {
+  if (hasDefinedParameters) {
     pe_def <- pe[pe$op == ":=",]
     if (nrow(pe_def) == 0) pecont[["def"]] <- NULL # remove if no estimates
 
@@ -1444,16 +1462,18 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
         groupvec <- c(groupvec, rep(group, (nrow(pe_indeff) / length(groups))))
 
       path <- list()
+      columnPattern <- "(JaspColumn_[0-9]+|JASPColumn_D[0-9]+_F[0-9]+_[0-9]+)_Encoded"
       for (idx in 1:nrow(pe_indeff)) {
         pathStr <- pe_indeff[idx, "lhs"]
-        matches <- regmatches(pathStr, gregexpr("JaspColumn_[0-9]+_Encoded", pathStr))
-        if (length(matches[[1]]) > 0) {
-          decoded_matches <- sapply(matches[[1]], jaspBase::decodeColNames)
-          regmatches(pathStr, gregexpr("JaspColumn_[0-9]+_Encoded", pathStr)) <- list(decoded_matches)
-        }
-        path[[idx]] <- gsub("_", " \u2192 ", pathStr)
+        positions <- gregexpr(columnPattern, pathStr)
+        parts <- regmatches(pathStr, positions, invert = NA)[[1L]]
+        # regmatches alternates the gaps with encoded columns. Only the gaps contain separators.
+        isColumn <- seq_along(parts) %% 2L == 0L
+        parts[!isColumn] <- gsub("_", " \u2192 ", parts[!isColumn], fixed = TRUE)
         for (group in groups)
-          path[[idx]] <- gsub(paste0(" ", group, " \u2192"), "", path[[idx]])
+          parts[!isColumn] <- gsub(paste0(" ", group, " \u2192"), "", parts[!isColumn], fixed = TRUE)
+        parts[isColumn] <- vapply(parts[isColumn], jaspBase::decodeColNames, character(1L))
+        path[[idx]] <- paste0(parts, collapse = "")
       }
 
       if (options[["group"]] != "")
@@ -1538,8 +1558,14 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   fitinds[["index"]] <- indexStrings
 
   fnote <- ""
-  if (testName != "standard") {
-    fnote <- gettextf("%s Fit indices are based on the scaled test statistic.", fnote)
+  scaledTests <- c("satorra.bentler", "yuan.bentler", "yuan.bentler.mplus", "mean.var.adjusted", "scaled.shifted")
+  if (any(testName %in% scaledTests)) {
+    fnote <- gettext("Fit indices are based on the scaled test statistic.")
+  } else if (!all(testName == "standard")) {
+    testLabels <- .optionsForOutput()
+    prettyName <- testLabels[["jaspNames"]][match(testName[1], testLabels[["lavNames"]])]
+    if (is.na(prettyName)) prettyName <- testName[1]
+    fnote <- gettextf("Fit indices are based on the %s test statistic.", prettyName)
   }
 
   estimateNames <- c("cfi", "tli", "nnfi", "nfi", "pnfi", "rfi", "ifi", "rni",
@@ -1560,7 +1586,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
     }
   }
 
-  fitinds$addFootnote(fnote)
+  if (nzchar(fnote)) fitinds$addFootnote(fnote)
 
   # a table only with the T-size stuff
   ftsize <- createJaspTable(gettext("T-Size Fit Indices"))
@@ -1635,14 +1661,14 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
     if (length(options[["models"]]) < 2) {
 
-      r2res              <- lavaan::inspect(modelContainer[["results"]][["object"]][[1]], "r2")
+      r2res              <- modelContainer[["r2"]][["object"]][[1]]
       tabr2[["__var__"]] <- names(r2res)
       tabr2[["rsq"]]     <- r2res
 
     } else {
 
       # determine variable names
-      r2li <- lapply(modelContainer[["results"]][["object"]], lavaan::inspect, what = "r2")
+      r2li <- modelContainer[["r2"]][["object"]]
 
       # generate df with these names
       r2df <- data.frame("varname__" = unique(unlist(lapply(r2li, names))))
@@ -1661,7 +1687,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
     if (length(options[["models"]]) < 2) {
 
-      r2res              <- lavaan::inspect(modelContainer[["results"]][["object"]][[1]], "r2")
+      r2res              <- modelContainer[["r2"]][["object"]][[1]]
       tabr2[["__grp__"]] <- rep(names(r2res), vapply(r2res, length, 0))
       tabr2[["__var__"]] <- unlist(lapply(r2res, names))
       tabr2[["rsq"]]     <- unlist(r2res)
@@ -1670,7 +1696,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
       # here is the most difficult case with multiple groups and multiple models
       # create a list with r2 results per model. each element is a list with ngroup elements
-      r2li <- lapply(modelContainer[["results"]][["object"]], lavaan::inspect, what = "r2")
+      r2li <- modelContainer[["r2"]][["object"]]
 
       # now comes the difficult part: determine unique variable names in each group
       # for each group, find all variable names in each model
@@ -2946,14 +2972,6 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 }
 
 
-.create_group_vector <- function(letter, n) {
-  groups <- paste(letter, 1:n, sep="")
-  groups <- paste0(groups, collapse = ", ")
-  groups <- paste0("c(", groups, ")")
-  return(groups)
-}
-
-
 .get_indirect_effects <- function(df, current_indirect = "", current_predictor = "", idx){
   outcome <- df$lhs
   predictor <- df$rhs
@@ -2978,10 +2996,18 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
 .computeFitMeasures <- function(fit, alpha = 0.05, standard = TRUE) {
 
-  fm <- lavaan::fitMeasures(fit, fit.measures = "all")
+  fm <- .lavaanFitMeasures(fit)
 
-  if (!standard) {
-    fm[c("chisq", "df", "baseline.chisq", "baseline.df", "cfi", "tli", "nnfi", "nfi", "rfi", "ifi", "rni", "rmsea", "rmsea.ci.lower", "rmsea.ci.upper", "rmsea.pvalue")] <- fm[c("chisq.scaled", "df.scaled", "baseline.chisq.scaled", "baseline.df.scaled", "cfi.scaled", "tli.scaled", "nnfi.scaled", "nfi.scaled",  "rfi.scaled", "ifi.scaled", "rni.scaled", "rmsea.scaled", "rmsea.ci.lower.scaled", "rmsea.ci.upper.scaled", "rmsea.pvalue.scaled")]
+  # lavaan only produces '*.scaled' fit measures for genuinely scaled test statistics
+  # (satorra.bentler, scaled.shifted, mean.var.adjusted, yuan.bentler, ...). For residual-based
+  # tests (browne.residual.nt/adf, the lavaan default for DWLS/ULS on continuous data) and the
+  # standard test the test-appropriate values already live in the unsuffixed columns, so only
+  # swap when the scaled columns are actually present.
+  haveScaled <- "cfi.scaled" %in% names(fm) && !is.na(fm[["cfi.scaled"]])
+  if (!standard && haveScaled) {
+    baseNames <- c("chisq", "df", "baseline.chisq", "baseline.df", "cfi", "tli", "nnfi", "nfi",
+                   "rfi", "ifi", "rni", "rmsea", "rmsea.ci.lower", "rmsea.ci.upper", "rmsea.pvalue")
+    fm[baseNames] <- fm[paste0(baseNames, ".scaled")]
     fm["pnfi"] <- NA
   }
 
