@@ -27,7 +27,7 @@ mnlfaModerator <- function(variable, square = FALSE, cube = FALSE) {
 # (several defaults come out wrong, and the nested boxes are not built), and jaspSyntax 1.4.8 builds the factor rows
 # of the boxes too late. The defaults are the form's (QML) defaults.
 mnlfaDefaults <- function() {
-  list(addGroupVariableToData = FALSE, categoricalIndicatorLink = "logit", checkModelFitPerGroup = FALSE,
+  list(categoricalIndicatorLink = "logit", checkModelFitPerGroup = FALSE,
        errorCalculationMethod = "robustHuberWhite", factorScoreColumnPrefix = "FS_", factorScoreMethod = "eap",
        factorScoreModel = "", factorScoreSavedToData = FALSE, factorScoreStandardErrorSavedToData = FALSE,
        factorScoreStandardErrorColumnPostfix = "_SE",
@@ -498,6 +498,8 @@ test_that("Show syntax: the shown code refits the model outside JASP with the sa
 test_that("An analysis saved with jaspSem 0.97.1 (OpenMx) opens and is refitted with MoFIA, its plot included", {
   jaspFile <- testthat::test_path("mnlfa", "saved-0.97.1.jasp")
   options  <- jaspTools::analysisOptions(jaspFile)
+  # jaspTools reads the saved options directly, bypassing the 0.98.0.2 removal in Upgrades.qml.
+  options[["addGroupVariableToData"]] <- NULL
   dataset  <- jaspTools::extractDatasetFromJASPFile(jaspFile)
   results  <- runMnlfa(dataset, options)
   expect_identical(results[["status"]], "complete")
