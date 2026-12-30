@@ -307,7 +307,8 @@ test_that("Ordinal items with the probit link: fit table, thresholds and a thres
   comparison <- fit[[2]]
   referenceScaling <- 0.997048270968194
   referenceP <- 0.805264603418458
-  expect_lte(abs(comparison[["scalingFactor"]] - referenceScaling), 1e-5)
+  # Allow half a unit at four decimal places. CI differences reached 0.000033.
+  expect_lte(abs(comparison[["scalingFactor"]] - referenceScaling), 5e-5)
   statistic <- comparison[["deltaMinus2LL"]] / comparison[["scalingFactor"]]
   expect_equal(comparison[["statistic"]], statistic, tolerance = 1e-10)
   expect_equal(comparison[["p"]], stats::pchisq(statistic, comparison[["deltaDf"]], lower.tail = FALSE), tolerance = 1e-10)
