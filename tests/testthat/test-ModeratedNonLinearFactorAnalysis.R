@@ -303,16 +303,23 @@ test_that("Ordinal items with the probit link: fit table, thresholds and a thres
                                                        parameter = "intercepts", indicator = "o2", moderator = "Age"))
   results <- runMnlfa(ordinalData(), options)
   fit <- fitTable(results)
+  # Small platform differences in the robust scaling factor and p-value can cross rounding boundaries.
+  comparison <- fit[[2]]
+  referenceScaling <- 0.997048270968194
   referenceP <- 0.805264603418458
-  # The robust comparison p-value can cross a rounding boundary in CI.
-  expect_equal(fit[[2]][["p"]], referenceP, tolerance = 5e-5)
+  expect_lte(abs(comparison[["scalingFactor"]] - referenceScaling), 1e-5)
+  statistic <- comparison[["deltaMinus2LL"]] / comparison[["scalingFactor"]]
+  expect_equal(comparison[["statistic"]], statistic, tolerance = 1e-10)
+  expect_equal(comparison[["p"]], stats::pchisq(statistic, comparison[["deltaDf"]], lower.tail = FALSE), tolerance = 1e-10)
+  expect_equal(comparison[["p"]], referenceP, tolerance = 5e-5)
+  fit[[2]][["scalingFactor"]] <- referenceScaling
   fit[[2]][["p"]] <- referenceP
   jaspTools::expect_equal_tables(fit,
     list(1, 2746.38168616274, 2862.13415802887, "", "", "", 2688.38168616274,
         "Configural", 29, "", 2751.08438886544, 2770.1152356526, "",
         "", 1, 2734.90980406183, 2818.7305595511, "Configural",
         8, 4.5281178990881, 2692.90980406183, "Scalar", 21, referenceP,
-        2737.35424850627, 2752.09616748552, 0.997048270968194, 4.54152324509928))
+        2737.35424850627, 2752.09616748552, referenceScaling, 4.54152324509928))
   expect_mnlfa_parameter_table(parameterTable(results, "invarianceTestScalar", "intercepts"),
     list("Threshold (1 | 2)", -4.1150871898388, "o1", -5.3074645487549,
         1.3409148216237e-11, 0.608366974251271, -2.9227098309227, -6.76415282881409,
