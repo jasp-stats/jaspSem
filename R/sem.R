@@ -39,7 +39,7 @@ SEMInternal <- function(jaspResults, dataset, options, ...) {
   .semAdditionalFits(modelContainer, dataset, options, ready)
   .semRsquared(modelContainer, dataset, options, ready)
   .semAve(modelContainer, dataset, options, ready)
-  .semReliability(modelContainer, dataset, options, ready)
+  .semReliability(modelContainer, options, ready)
   .semHtmt(modelContainer, dataset, options, ready)
   .semMardiasCoefficient(modelContainer, dataset, options, ready)
   .semCov(modelContainer, dataset, options, ready)
@@ -1898,7 +1898,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   }
 }
 
-.semMeasurementModelOmega <- function(fit, higherOrder, ordScale) {
+.semMeasurementModelOmega <- function(fit, ordScale) {
   partab  <- lavaan::parameterTable(fit)
   inds    <- unique(partab[partab$op == "=~", "rhs"])
   latents <- unique(partab[partab$op == "=~", "lhs"])
@@ -1906,7 +1906,7 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
 
   trueArg <- stats::setNames(as.list(endoFac), endoFac)
 
-  omega <- semTools::compRelSEM(fit, tau.eq = FALSE, higher = higherOrder,
+  omega <- semTools::compRelSEM(fit, tau.eq = FALSE,
                                 return.total = TRUE, simplify = TRUE,
                                 ord.scale = ordScale, true = trueArg)
 
@@ -1927,205 +1927,163 @@ dataset[variablesToStandardize] <- scale(dataset[variablesToStandardize])
   omega
 }
 
-.semReliability <- function(modelContainer, dataset, options, ready) {
-  if (!options[["reliability"]] || !is.null(modelContainer[["reliability"]])) return()
+# The names of the composites define rows. Each coefficient contains one value per group.
+.semSecondOrderReliability <- function(fit, indicators, higher, ordScale, paths, measurementModel) {
+  items <- indicators[setdiff(names(indicators), higher)]
+  # semTools needs an entirely latent second-order measurement model. A mixed
+  # or third-order factor must not suppress the other scores in the table.
+  lower <- Filter(function(children) all(children %in% names(items)), indicators[higher])
 
-  # init table
-  reliabilitytab <- createJaspTable(gettext("Reliability"))
-  reliabilitytab$info <- gettext("Composite reliability coefficients for each latent construct. Coefficient \u03b1 (alpha) assumes tau-equivalence (equal loadings), while coefficient \u03c9 (omega) allows for congeneric indicators (unequal loadings) and is generally preferred. Values above 0.7 are commonly considered acceptable.")
-  if (options[["group"]] != "")
-    reliabilitytab$addColumnInfo(name = "group", title = gettext("Group"), type = "string", combine = TRUE)
-  reliabilitytab$addColumnInfo(name = "factor", title = "", type = "string")
-  if (length(options[["models"]]) < 2) {
-    reliabilitytab$addColumnInfo(name = "reliabilityAlpha", title = gettext("Coefficient \u03B1"), type = "number")
-    reliabilitytab$addColumnInfo(name = "reliabilityOmega", title = gettext("Coefficient \u03C9"), type = "number")
-  } else {
-    for (i in seq_along(options[["models"]])) {
-      reliabilitytab$addColumnInfo(name = paste0("reliabilityAlpha_", i), title = gettext("Coefficient \u03B1"),
-                                  overtitle = options[["models"]][[i]][["name"]], type = "number")
-      reliabilitytab$addColumnInfo(name = paste0("reliabilityOmega_", i), title = gettext("Coefficient \u03C9"),
-                                  overtitle = options[["models"]][[i]][["name"]], type = "number")
-    }
+  # A second-order score sums all its observed items once. A cross-loading
+  # contributes common variance even if its factor is outside this hierarchy.
+  scales <- lapply(lower, function(children) unique(unlist(items[children], use.names = FALSE)))
+  sources <- lapply(scales, function(score) {
+    names(Filter(function(x) any(x %in% score), items))
+  })
+  # With paths between the contributing factors, compRelSEM uses the
+  # regression paths instead of their direct loadings. Do not report that
+  # quantity as omega total. Direct items of mixed factors pose the same issue.
+  direct <- setdiff(unlist(indicators[higher]), names(indicators))
+  supported <- vapply(names(scales), function(name) {
+    factors <- sources[[name]]
+    !any(paths$lhs %in% factors & paths$rhs %in% factors) && !any(scales[[name]] %in% direct)
+  }, logical(1))
+  scales <- scales[supported]
+  omitted <- setdiff(higher, names(scales))
+
+  subscales <- items[lengths(items) > 1L]
+  weights <- function(sets) {
+    rhs <- vapply(sets, paste, "", collapse = " + ")
+    paste(names(sets), "<~", rhs, collapse = "\n")
   }
 
-  reliabilitytab$dependOn(c("reliability", "measurementModelReliability", "models"))
-  reliabilitytab$position <- .95
+  # With semTools >= 0.5-8, leaving 'true' unspecified counts only variance
+  # attributable to the higher-order factor, even for the subscales.
+  # Leave unrelated latent regression outcomes on their usual setting.
+  structural <- if (!measurementModel) setdiff(paths$lhs, unlist(indicators[higher]))
+  subNames <- setdiff(names(subscales), structural)
+  totalSources <- c(stats::setNames(as.list(subNames), subNames), sources[supported])
+  higherSources <- stats::setNames(as.list(names(scales)), names(scales))
+  scores <- c(subscales, scales)
+  omega <- if (length(scores))
+    semTools::compRelSEM(fit, W = weights(scores), true = totalSources, ord.scale = ordScale)
+  hierarchical <- if (length(scales))
+    semTools::compRelSEM(fit, W = weights(scales), true = higherSources, ord.scale = ordScale)
+  alpha <- if (length(subscales))
+    semTools::compRelSEM(fit, W = weights(subscales), tau.eq = TRUE, ord.scale = ordScale)
 
-  modelContainer[["reliability"]] <- reliabilitytab
+  return(list(alpha = alpha, omega = omega, omegaH = hierarchical, omitted = omitted,
+              ordinal = !ordScale, totalOnly = !length(structural) && !anyDuplicated(unlist(items))))
+}
 
-  if (!ready || modelContainer$getError()) return()
+.semReliabilityEstimates <- function(fit, measurementModel) {
+  if (.semFitLatentCount(fit) == 0L)
+    return(NULL)
 
-  # reliability requires latent variables; a factor-less model (e.g. a pure regression) has none
-  if (all(vapply(modelContainer[["results"]][["object"]], .semFitLatentCount, integer(1)) == 0)) {
-    reliabilitytab$setError(gettext("Reliability requires a model with at least one latent variable."))
+  pt <- lavaan::parameterTable(fit)
+  loadings <- unique(pt[pt$op == "=~", c("lhs", "rhs")])
+  factors <- unique(loadings$lhs)
+  higher <- unique(loadings$lhs[loadings$rhs %in% factors])
+  ordScale <- !lavaan::lavInspect(fit, "options")$categorical
+  if (length(higher)) {
+    indicators <- split(loadings$rhs, factor(loadings$lhs, levels = factors))
+    paths <- pt[pt$op == "~" & pt$lhs %in% factors & pt$rhs %in% factors, c("lhs", "rhs")]
+    return(.semSecondOrderReliability(fit, indicators, higher, ordScale, paths, measurementModel))
+  }
+
+  alpha <- semTools::compRelSEM(fit, tau.eq = TRUE, return.total = TRUE, simplify = TRUE, ord.scale = ordScale)
+  omega <- if (measurementModel)
+    .semMeasurementModelOmega(fit, ordScale)
+  else
+    semTools::compRelSEM(fit, return.total = TRUE, simplify = TRUE, ord.scale = ordScale)
+
+  # Simplified multigroup output has the group label in its first column.
+  values <- function(x) if (is.data.frame(x)) as.list(x[-1L]) else as.list(x)
+  return(list(alpha = values(alpha), omega = values(omega)))
+}
+
+.semReliability <- function(modelContainer, options, ready) {
+  if (!options[["reliability"]] || !is.null(modelContainer[["reliability"]])) return()
+
+  table <- createJaspTable(gettext("Reliability"))
+  table$dependOn(c("reliability", "measurementModelReliability", "models"))
+  table$position <- .95
+  modelContainer[["reliability"]] <- table
+  table$info <- gettext("Composite reliability for each scale. Alpha assumes equal loadings. Omega allows unequal loadings. For a second-order factor, both omega coefficients refer to the sum across its subscales. Ordinal items use the underlying continuous responses.")
+  grouped <- options[["group"]] != ""
+  if (grouped)
+    table$addColumnInfo(name = "group", title = gettext("Group"), type = "string", combine = TRUE)
+  table$addColumnInfo(name = "factor", title = "", type = "string")
+
+  models <- options[["models"]]
+  fits <- if (ready && !modelContainer$getError()) modelContainer[["results"]][["object"]]
+  measurementModel <- options[["measurementModelReliability"]]
+  estimates <- try(lapply(fits, .semReliabilityEstimates, measurementModel = measurementModel && !grouped),
+                   silent = TRUE)
+  if (inherits(estimates, "try-error")) {
+    table$setError(conditionMessage(attr(estimates, "condition")))
     return()
   }
 
-  # compute data and fill table
-  if (options[["group"]] == "") {
+  multiple <- length(models) > 1L
+  column <- function(key, i) if (multiple) paste0(key, "_", i) else key
+  higher <- vapply(estimates, function(x) length(x$omegaH) > 0L, logical(1))
+  for (i in seq_len(max(1L, length(models)))) {
+    title <- if (multiple) models[[i]][["name"]] else ""
+    hasHigher <- isTRUE(higher[i])
+    omegaTitle <- if (hasHigher && estimates[[i]]$totalOnly)
+      gettextf("%s total", "\u03C9")
+    else
+      gettextf("Coefficient %s", "\u03C9")
+    table$addColumnInfo(name = column("reliabilityAlpha", i), title = gettextf("Coefficient %s", "\u03B1"),
+                        overtitle = title, type = "number")
+    table$addColumnInfo(name = column("reliabilityOmega", i), title = omegaTitle, overtitle = title, type = "number")
+    if (hasHigher)
+      table$addColumnInfo(name = column("reliabilityOmegaH", i), title = gettextf("%s hierarchical", "\u03C9"),
+                          overtitle = title, type = "number")
+  }
 
-    if (length(options[["models"]]) < 2) {
+  if (!length(fits)) return()
+  if (all(vapply(estimates, is.null, logical(1)))) {
+    table$setError(gettext("Reliability requires a model with at least one latent variable."))
+    return()
+  }
 
-      fitObj   <- modelContainer[["results"]][["object"]][[1]]
-      parTable <- lavaan::parameterTable(fitObj)
-      parTable <- parTable[parTable$op == "=~",]
-      higherOrder <- unique(parTable[!parTable$rhs %in% names(dataset),]$lhs)
-      ordScale <- !isTRUE(lavaan::lavInspect(fitObj, "options")$categorical)
+  if (grouped && measurementModel)
+    table$addFootnote(gettext("Measurement-model reliability is not yet supported with grouping; default omega values are shown."))
+  if (any(higher))
+    table$addFootnote(gettext("For second-order scores, the first omega column reports omega total, including all common variance in the item sum. Omega hierarchical includes only the variance explained by the second-order factor."))
 
-      rel <- try({
-        list(
-          alpha = semTools::compRelSEM(fitObj, tau.eq = TRUE, return.total = TRUE, simplify = TRUE, ord.scale = ordScale),
-          omega = if (isTRUE(options[["measurementModelReliability"]]))
-                    .semMeasurementModelOmega(fitObj, higherOrder, ordScale)
-                  else
-                    semTools::compRelSEM(fitObj, tau.eq = FALSE, higher = higherOrder, return.total = TRUE, simplify = TRUE, ord.scale = ordScale)
-        )
-      })
-      if (inherits(rel, "try-error")) {
-        reliabilitytab$setError(conditionMessage(attr(rel, "condition")))
-        return()
-      }
-      reliabilitytab[["factor"]]           <- names(rel$omega)
-      reliabilitytab[["reliabilityAlpha"]] <- rel$alpha
-      reliabilitytab[["reliabilityOmega"]] <- rel$omega
-
-    } else {
-      alphalist <- list()
-      omegalist <- list()
-      for (i in seq_along(options[["models"]])) {
-        fitObj   <- modelContainer[["results"]][["object"]][[i]]
-        parTable <- lavaan::parameterTable(fitObj)
-        parTable <- parTable[parTable$op == "=~",]
-        higherOrder <- unique(parTable[!parTable$rhs %in% names(dataset),]$lhs)
-        ordScale <- !isTRUE(lavaan::lavInspect(fitObj, "options")$categorical)
-
-        rel <- try({
-          list(
-            alpha = semTools::compRelSEM(fitObj, tau.eq = TRUE,  higher = higherOrder, return.total = TRUE, simplify = TRUE, ord.scale = ordScale),
-            omega = if (isTRUE(options[["measurementModelReliability"]]))
-                      .semMeasurementModelOmega(fitObj, higherOrder, ordScale)
-                    else
-                      semTools::compRelSEM(fitObj, tau.eq = FALSE, higher = higherOrder, return.total = TRUE, simplify = TRUE, ord.scale = ordScale)
-          )
-        })
-        if (inherits(rel, "try-error")) {
-          reliabilitytab$setError(conditionMessage(attr(rel, "condition")))
-          return()
-        }
-        alphalist[[i]] <- rel$alpha
-        omegalist[[i]] <- rel$omega
-      }
-      alphadf <- data.frame("factor" = unique(unlist(lapply(omegalist, names))))
-      omegadf <- data.frame("factor" = unique(unlist(lapply(omegalist, names))))
-      reliabilitytab[["factor"]] <- unique(unlist(lapply(omegalist, names)))
-
-      for (i in 1:length(alphalist)) {
-          # fill matching vars from model with df
-          alphadf[match(names(alphalist[[i]]), alphadf[["factor"]]), i + 1] <- alphalist[[i]]
-          omegadf[match(names(omegalist[[i]]), omegadf[["factor"]]), i + 1] <- omegalist[[i]]
-          # add column to table
-          reliabilitytab[[paste0("reliabilityAlpha_", i)]] <- alphadf[[i + 1]]
-          reliabilitytab[[paste0("reliabilityOmega_", i)]] <- omegadf[[i + 1]]
-        }
-      }
-  } else {
-    if (isTRUE(options[["measurementModelReliability"]]))
-      reliabilitytab$addFootnote(gettext("Measurement-model reliability is not yet supported with grouping; default omega values are shown."))
-
-    if (length(options[["models"]]) < 2) {
-
-      fitObj   <- modelContainer[["results"]][["object"]][[1]]
-      parTable <- lavaan::parameterTable(fitObj)
-      parTable <- parTable[parTable$op == "=~",]
-      higherOrder <- unique(parTable[!parTable$rhs %in% names(dataset),]$lhs)
-      ordScale <- !isTRUE(lavaan::lavInspect(fitObj, "options")$categorical)
-
-      rel <- try({
-        list(
-          alpha = semTools::compRelSEM(fitObj, tau.eq = TRUE,  higher = higherOrder, return.total = TRUE, simplify = TRUE, ord.scale = ordScale),
-          omega = semTools::compRelSEM(fitObj, tau.eq = FALSE, higher = higherOrder, return.total = TRUE, simplify = TRUE, ord.scale = ordScale)
-        )
-      })
-      if (inherits(rel, "try-error")) {
-        reliabilitytab$setError(conditionMessage(attr(rel, "condition")))
-        return()
-      }
-      reliability_alpha <- rel$alpha
-      reliability_omega <- rel$omega
-      groups <- reliability_alpha[, "group"]
-      reliability_alpha <- reliability_alpha[, -1]
-      if(length(higherOrder > 0))
-        for (i in 1:length(higherOrder))
-          reliability_alpha <- cbind(reliability_alpha, rep(NA, length(groups)))
-      reliability_omega <- reliability_omega[, -1]
-
-      reliabilitytab[["group"]]   <- rep(groups, rep(ncol(reliability_omega), length(groups)))
-      reliabilitytab[["factor"]]  <- rep(names(reliability_omega), length(groups))
-      reliabilitytab[["reliabilityAlpha"]]     <- c(t(reliability_alpha))
-      reliabilitytab[["reliabilityOmega"]]     <- c(t(reliability_omega))
-
-    } else {
-      alphalist <- list()
-      omegalist <- list()
-      for (i in seq_along(options[["models"]])) {
-        fitObj   <- modelContainer[["results"]][["object"]][[i]]
-        parTable <- lavaan::parameterTable(fitObj)
-        parTable <- parTable[parTable$op == "=~",]
-        higherOrder <- unique(parTable[!parTable$rhs %in% names(dataset),]$lhs)
-        ordScale <- !isTRUE(lavaan::lavInspect(fitObj, "options")$categorical)
-
-        rel <- try({
-          list(
-            alpha = semTools::compRelSEM(fitObj, tau.eq = TRUE,  higher = higherOrder, return.total = TRUE, simplify = TRUE, ord.scale = ordScale),
-            omega = semTools::compRelSEM(fitObj, tau.eq = FALSE, higher = higherOrder, return.total = TRUE, simplify = TRUE, ord.scale = ordScale)
-          )
-        })
-        if (inherits(rel, "try-error")) {
-          reliabilitytab$setError(conditionMessage(attr(rel, "condition")))
-          return()
-        }
-        alphalist[[i]] <- rel$alpha
-        omegalist[[i]] <- rel$omega
-      }
-      # for each group, find all variable names in each model
-      groups <- unique(unlist(lapply(alphalist, function(reliability_alpha) { reliability_alpha[, "group"] })))
-      alphalist <- lapply(alphalist, function(reliability_alpha) { reliability_alpha[, -1] })
-      omegalist <- lapply(omegalist, function(reliability_omega) { reliability_omega[, -1] })
-      all_names <- unique(unlist(lapply(omegalist, names)))
-
-      # generate df with these names
-      alphadf <- data.frame(
-        "group" = rep(groups, rep(length(all_names), length(groups))),
-        "factor" = rep(all_names, length(groups)),
-        stringsAsFactors = FALSE
-      )
-      omegadf <- data.frame(
-        "group" = rep(groups, rep(length(all_names), length(groups))),
-        "factor" = rep(all_names, length(groups)),
-        stringsAsFactors = FALSE
-      )
-
-      for (mod_idx in seq_along(alphalist)) {
-        alphadf[mod_idx + 2] <- NA
-        omegadf[mod_idx + 2] <- NA
-        for (grp in seq_along(groups)) {
-          grp_idx_alpha <- which(alphadf[["group"]] == groups[grp])
-          grp_idx_omega <- which(omegadf[["group"]] == groups[grp])
-          row_idx_alpha <- grp_idx_alpha[match(names(alphalist[[mod_idx]]), alphadf[grp_idx_alpha, "factor"])]
-          for (row in row_idx_alpha)
-            alphadf[row, mod_idx + 2] <- c(alphalist[[mod_idx]][grp, which(names(alphalist[[mod_idx]]) == alphadf[row, "factor"])])
-          row_idx_omega <- grp_idx_omega[match(names(omegalist[[mod_idx]]), omegadf[grp_idx_omega, "factor"])]
-          for (row in row_idx_omega)
-            omegadf[row, mod_idx + 2] <- c(omegalist[[mod_idx]][grp, which(names(omegalist[[mod_idx]]) == omegadf[row, "factor"])])
-        }
-      }
-
-      # fill jasp table with data
-      reliabilitytab[["group"]] <- alphadf[["group"]]
-      reliabilitytab[["factor"]] <- alphadf[["factor"]]
-      for (i in seq_along(alphalist)) reliabilitytab[[paste0("reliabilityAlpha_", i)]] <- alphadf[[i + 2]]
-      for (i in seq_along(omegalist)) reliabilitytab[[paste0("reliabilityOmega_", i)]] <- omegadf[[i + 2]]
+  if (any(vapply(estimates, function(x) isTRUE(x$ordinal), logical(1))))
+    table$addFootnote(gettext("For ordinal items, reliability refers to the underlying continuous responses."))
+  for (i in seq_along(estimates)) {
+    omitted <- estimates[[i]]$omitted
+    if (length(omitted)) {
+      label <- paste(omitted, collapse = ", ")
+      if (multiple) label <- gettextf("%1$s (%2$s)", label, models[[i]][["name"]])
+      table$addFootnote(gettextf("Reliability is unavailable for %s. Second-order scores require first-order indicators with no regressions between contributing factors or direct item loadings on higher-order factors.", label))
     }
+  }
+
+  # Align the three statistics by factor name, including when models differ.
+  factors <- unique(unlist(lapply(estimates, function(x) names(x$omega))))
+  if (!length(factors)) return()
+  groups <- if (grouped) lavaan::lavInspect(fits[[1]], "group.label") else ""
+  if (grouped)
+    table[["group"]] <- rep(groups, each = length(factors))
+  table[["factor"]] <- rep(factors, length(groups))
+  align <- function(values) {
+    out <- matrix(NA_real_, length(factors), length(groups), dimnames = list(factors, groups))
+    for (name in names(values))
+      out[name, ] <- as.numeric(values[[name]])
+    as.vector(out)
+  }
+  for (i in seq_along(estimates)) {
+    rel <- estimates[[i]]
+    table[[column("reliabilityAlpha", i)]] <- align(rel$alpha)
+    table[[column("reliabilityOmega", i)]] <- align(rel$omega)
+    if (length(rel$omegaH))
+      table[[column("reliabilityOmegaH", i)]] <- align(rel$omegaH)
   }
 }
 
