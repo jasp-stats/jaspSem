@@ -345,7 +345,7 @@ Form
 			{
 				name:  "reliability"
 				label: qsTr("Reliability measures")
-				info:  qsTr("Display reliability metrics such as coefficient alpha and composite (omega) reliability per latent variable.")
+				info:  qsTr("Show alpha and omega for each subscale. For each second-order factor, show omega total and omega hierarchical for the sum of its items. Ordinal items use the underlying continuous responses.")
 
 				CheckBox
 				{
