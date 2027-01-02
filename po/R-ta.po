@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.19.2\n"
-"POT-Creation-Date: 2026-12-26 02:41\n"
+"POT-Creation-Date: 2027-01-02 02:40\n"
 "PO-Revision-Date: 2026-03-22 08:09+0000\n"
 "Last-Translator: தமிழ்நேரம் <tamilneram247@gmail.com>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/jasp/jaspsem-r/ta/"
@@ -418,6 +418,11 @@ msgid "Estimator is %s."
 msgstr "மதிப்பீட்டாளர் %s."
 
 msgid ""
+"FIML is unavailable for %s. Missing values were handled using two-stage "
+"estimation."
+msgstr ""
+
+msgid ""
 "%1$s Not all bootstrap samples were successful: CI based on %2$.0f samples."
 msgstr ""
 "%1$s அனைத்து தொடக்கவார் மாதிரிகள் வெற்றிகரமாக இல்லை: தொஒ %2$.0f மாதிரிகளின் "
@@ -542,80 +547,212 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Specify both factor indicator variables and moderator variables to run the "
-"analysis."
+"Indicator '%s' is assigned as a continuous (scale) variable, but its column "
+"is not numeric."
 msgstr ""
-"பகுப்பாய்வை இயக்க காரணி காட்டி மாறிகள் மற்றும் மதிப்பீட்டாளர் மாறிகள் இரண்டையும் "
-"குறிப்பிடவும்."
-
-msgid "Check the 'Sync Analysis' box to run the analysis."
-msgstr "பகுப்பாய்வை இயக்க, 'ஒத்திசைவு பகுப்பாய்வு' பெட்டியை சரிபார்க்கவும்."
 
 msgid ""
-"The moderator variable '%s' already has '_squared' in its name. Please "
-"rename the variable before proceeding."
+"Indicator '%s' is assigned as an ordinal variable, but its column is not "
+"categorical."
 msgstr ""
-"மதிப்பீட்டாளர் மாறி '%s' ஏற்கனவே அதன் பெயரில் '_squared' உள்ளது. தொடர்வதற்கு முன் "
-"மாறியின் பெயரை மாற்றவும்."
+
+msgid "Indicator '%s' has no observed values."
+msgstr ""
+
+msgid "Moderator '%s' is a scale variable, but its column is not numeric."
+msgstr ""
 
 msgid ""
-"The moderator variable '%s' already has '_cubic' in its name. Please rename "
-"the variable before proceeding."
+"Moderator '%s' is a nominal variable, but its column is not categorical."
 msgstr ""
-"மதிப்பீட்டாளர் மாறி '%s' ஏற்கனவே அதன் பெயரில் '_cubic' உள்ளது. தொடர்வதற்கு முன் மாறியின் "
-"பெயரை மாற்றவும்."
-
-msgid "Fitting invariance model"
-msgstr "பொருத்தம் மாறாத மாதிரி"
-
-msgid "Fit per Group Test"
-msgstr "ஒரு குழு சோதனைக்கு பொருத்தம்"
 
 msgid ""
-"CFA fit statistics computed separately for each group defined by the "
-"moderator. This checks whether the baseline factor model fits adequately "
-"within each group before testing invariance."
+"No cases remain after excluding cases with a missing moderator value and "
+"cases without any observed indicator."
 msgstr ""
 
-msgid "Group Model"
-msgstr "குழு மாதிரி"
-
-msgid "Error in fit per group test. Internal error message(s): %s"
-msgstr "ஒரு குழு சோதனைக்கு பொருத்துவதில் பிழை. உள் பிழை செய்தி(கள்): %s"
-
-msgid "N"
-msgstr "என்"
-
-msgid "RMSEA"
-msgstr "Rmsea"
-
-msgid "CFI"
-msgstr "சி.எஃப்.ஐ."
-
-msgid "SRMR"
-msgstr "எச்.ஆர்.எம்.ஆர்"
-
-msgid "The model for group %s did not converge."
-msgstr "குழு %sக்கான மாதிரி ஒன்றிணைக்கவில்லை."
-
-msgid "Global Invariance Fit"
-msgstr "உலகளாவிய மாறாத பொருத்தம்"
+msgid "Indicator '%s' has no observed values in the analysed sample."
+msgstr ""
 
 msgid ""
-"Comparison of MNLFA invariance models (configural, metric, scalar, strict) "
-"using -2 log-likelihood difference tests. Significant differences indicate "
-"that the more constrained model fits significantly worse, suggesting non-"
-"invariance at that level."
+"Indicator preprocessing applies to continuous indicators only; no continuous "
+"indicators are assigned, so it had no effect."
 msgstr ""
 
-msgid "Type"
-msgstr "வகை"
+msgid ""
+"Indicator '%s' has no variance in the analysed sample, so it cannot be z-"
+"standardized."
+msgstr ""
 
-msgid "n(Par)"
-msgstr "n(மூலம்)"
+msgid "Continuous indicators were z-standardized on the analysed sample."
+msgstr ""
 
-msgid "Fit (-2LL)"
-msgstr "பொருத்தம் (-2LL)"
+msgid "The moderator '%s' is constant in the analysed sample."
+msgstr ""
+
+msgid ""
+"The moderator '%s' has fewer than two levels with cases in the analysed "
+"sample."
+msgstr ""
+
+msgid ""
+"The squared and cubic terms of the binary moderator '%s' were not included: "
+"they are collinear with its linear term."
+msgstr ""
+
+msgid ""
+"Squared and cubic terms are not defined for the nominal moderator '%s'; they "
+"were not included."
+msgstr ""
+
+msgid "MoFIA reported a quadrature problem: %s"
+msgstr ""
+
+msgid ""
+"Model %s could not be fitted: the distance between two adjacent thresholds "
+"of an indicator reached zero at some moderator values. Log-linear threshold "
+"spacing keeps the thresholds ordered; fewer moderator terms (squares, cubes, "
+"interactions) or merging sparse categories can also help."
+msgstr ""
+
+msgid ""
+"Model %s could not be fitted: the estimation did not reach a valid solution. "
+"The model may not be identified by these data; check the anchor indicators."
+msgstr ""
+
+#, fuzzy
+msgid "Model %1$s could not be fitted. MoFIA reported: %2$s"
+msgstr "மாதிரி மதிப்பீட்டைக் கணக்கிட முடியவில்லை: %s"
+
+msgid ""
+"The residual variance of %s, an indicator of the residual correlation, is "
+"practically 0 for some or all cases, where the residual correlation has no "
+"effect; refits from other starting values did not resolve this, so the "
+"solution is not a verified maximum. Standard errors and tests are not shown."
+msgstr ""
+
+msgid ""
+"The model did not converge (Newton decrement %s). Standard errors and tests "
+"are not shown."
+msgstr ""
+
+msgid ""
+"The solution is a saddle point, not a maximum. Standard errors and tests are "
+"not available."
+msgstr ""
+
+msgid ""
+"The information matrix is singular, so standard errors and tests are not "
+"available. Separation can make it singular, e.g. when the group with the "
+"extreme responses is the reference level or the moderator is not coded 0/1."
+msgstr ""
+
+msgid ""
+"The information matrix is singular: the model is not identified by these "
+"data. Standard errors and tests are not available. Check the anchor "
+"indicators."
+msgstr ""
+
+msgid ""
+"A moderator is far from 0 relative to its spread (%s); this can make an "
+"identified model look singular. Recoding it, e.g. to 0/1, helps."
+msgstr ""
+
+msgid ""
+"MoFIA reported the fit status '%s', which this version does not recognize. "
+"Standard errors and tests are not shown."
+msgstr ""
+
+msgid "The estimated factor correlation matrix is not positive definite."
+msgstr ""
+
+#, fuzzy
+msgid "%1$s (%2$s)"
+msgstr "J %1$sRECKO இன் %2$s"
+
+#, fuzzy
+msgid "%1$s by %2$s"
+msgstr "J %1$sRECKO இன் %2$s"
+
+msgid ""
+"Separation (%s): in a group of cases, or along a moderator, all responses to "
+"the indicator are in its lowest or in its highest category, so its "
+"thresholds or threshold shifts concerned have no finite estimate (they "
+"diverge)."
+msgstr ""
+
+msgid ""
+"Loadings that only these cases informed are not informed by the data (%s)."
+msgstr ""
+
+msgid ""
+"Their standard errors, tests and intervals are not shown, and likelihood-"
+"ratio tests that involve this model are not available. Remove that "
+"moderation, or combine groups or categories."
+msgstr ""
+
+msgid "The coefficients of the MoFIA fit do not match its parameter table."
+msgstr ""
+
+msgid ""
+"The model log-likelihood was approximated using %d quadrature points per "
+"factor. The number of refits after the accuracy check could not be "
+"determined."
+msgstr ""
+
+msgid ""
+"The quadrature check failed at its limit, so the estimates may miss the "
+"maximum; standard errors and tests are not shown. Very discriminating "
+"indicators can cause this."
+msgstr ""
+
+msgid ""
+"The quadrature check failed at its limit. The log-likelihood could not be "
+"evaluated with the intermediate rule of %d quadrature points per factor. The "
+"estimates may therefore miss the maximum, so standard errors and tests are "
+"not shown. Very discriminating indicators can cause this."
+msgstr ""
+
+msgid ""
+"The quadrature check failed at its limit. Using %1$d instead of %2$d "
+"quadrature points per factor changed the total log-likelihood by %3$s in "
+"absolute value (allowed maximum 0.005). The estimates may therefore miss the "
+"maximum, so standard errors and tests are not shown. Very discriminating "
+"indicators can cause this."
+msgstr ""
+
+msgid ""
+"The quadrature check failed at its limit. Using %1$d instead of %2$d "
+"quadrature points per factor changed the log-likelihood by %3$s, summed over "
+"cases in absolute value (allowed maximum 0.005). The estimates may therefore "
+"miss the maximum, so standard errors and tests are not shown. Very "
+"discriminating indicators can cause this."
+msgstr ""
+
+#, fuzzy
+msgid "Unknown standard error choice: %s"
+msgstr "நிலையான பிழைகள் %s."
+
+msgid ""
+"Standard errors with reduced information are not computed for a model with a "
+"residual variance at the boundary of the parameter space (see the Heywood "
+"note). The default (exact information) standard errors are available."
+msgstr ""
+
+msgid ""
+"Standard errors with reduced information are not available for this model, "
+"because the reduced information matrix is not positive definite. The default "
+"(exact information) standard errors are available."
+msgstr ""
+
+#, fuzzy
+msgid "Standard errors are not available for this model."
+msgstr ""
+"மாறிகளின் எண்ணிக்கையைவிட அதிகமான வழக்குகள் இல்லை. உங்கள் தரவு மாறுபாடு-கோவாரன்ச் "
+"மேட்ரிக்சா."
+
+msgid "n(par)"
+msgstr ""
 
 msgid "AIC"
 msgstr "எஐசி"
@@ -629,172 +766,1284 @@ msgstr "பிஐசி"
 msgid "SABIC"
 msgstr "SABIC"
 
-msgid "Choose one of the global invariance tests to perform the test."
-msgstr "சோதனையைச் செய்ய உலகளாவிய மாறாத சோதனைகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்."
-
-msgid "Δ(LL)"
-msgstr "Δ(LL)"
-
-msgid "Δ(df)"
-msgstr "Δ(df)"
-
-msgid "%1$s Error in fitting the %2$s model. Internal error message(s): %3$s"
-msgstr "%1$s %2$s மாதிரியைப் பொருத்துவதில் பிழை. அகப் பிழைச் செய்தி(கள்): %3$s"
-
-msgid "OK"
+msgid "Compared with"
 msgstr ""
 
-msgid "%1$s: optimizer status '%2$s'."
+msgid "Scaling factor"
 msgstr ""
 
 #, fuzzy
+msgid "Statistic"
+msgstr "சோதனை புள்ளிவிவரம்"
+
+msgid "Global Invariance Fit"
+msgstr "உலகளாவிய மாறாத பொருத்தம்"
+
+msgid "Fit in progress."
+msgstr ""
+
+#, fuzzy
+msgid "Waiting to fit."
+msgstr "அச்சிட எதுவும் இல்லை."
+
+msgid "Not fitted: check 'Start/Sync Analysis' to fit this model."
+msgstr ""
+
+#, fuzzy
+msgid "loadings"
+msgstr "ஏற்றுதல்"
+
+msgid "intercepts or thresholds"
+msgstr ""
+
+#, fuzzy
+msgid "residual variances"
+msgstr "மீதமுள்ள மாறுபாடுகள்"
+
+#, fuzzy
+msgid "factor means"
+msgstr "காரணி பொருள்"
+
+#, fuzzy
+msgid "factor variances"
+msgstr "காரணி மாறுபாடுகள்"
+
+#, fuzzy
+msgid "factor correlations"
+msgstr "மீதமுள்ள தொடர்புகள்"
+
 msgid ""
-"Fitting the model resulted in warnings. Check the 'Show warnings' box in the "
-"Output Options to see the warnings."
-msgstr ""
-"%sமாதிரியைப் பொருத்துவதன் விளைவாக எச்சரிக்கைகள் ஏற்பட்டன. எச்சரிக்கைகளைக் காண வெளியீட்டு "
-"விருப்பங்களில் 'எச்சரிக்கை காட்டு' பெட்டியை சரிபார்க்கவும்."
-
-msgid "Warnings (from R):"
+"%1$s is not compared with %2$s: the models are not nested (%1$s has "
+"parameters that %2$s does not have)."
 msgstr ""
 
 msgid ""
-"Parameter estimates from the MNLFA invariance models. Moderation effects "
-"show how each parameter varies as a function of the moderator variable. "
-"Estimates on 'Effect' rows represent the linear change in the parameter per "
-"unit change in the moderator. For factor correlations, these coefficients "
-"are on the Fisher z scale."
+"%1$s is not compared with %2$s: the models are not nested, because %1$s "
+"moderates parameters that %2$s does not (%3$s)."
 msgstr ""
 
-msgid "The %s model could not be fitted"
+msgid ""
+"The Satorra-Bentler (2010) scaled test is used: in %1$s the residual "
+"correlation is at its bound (0) and in the other model it is not, and the "
+"correction of the 2001 version depends on whether the parameter at the bound "
+"is counted."
+msgstr ""
+
+msgid ""
+"The 2001 scaling factor was not positive; the strictly positive 2010 version "
+"is used."
+msgstr ""
+
+msgid ""
+"Its scaling factor for %1$s is %2$s at the estimates of %3$s and %4$s at its "
+"own; a large difference means that %3$s fits much worse, and the 2010 test "
+"can then be very conservative."
+msgstr ""
+
+msgid ""
+"No p-value for the test against %s: both models have the same residual "
+"variances at 0 (at the boundary of the parameter space), and the parameters "
+"tested include parameters at that boundary, so the test is about the "
+"boundary itself, whose reference distribution is not established."
+msgstr ""
+
+msgid ""
+"No p-value for the test against %s: the models differ in which residual "
+"variances are 0 (at the boundary of the parameter space). Both maxima are "
+"verified, so the statistic is shown, but its reference distribution is not "
+"established when the boundary differs between the models."
+msgstr ""
+
+msgid "No scaled test is available: the 2010 scaling factor is not positive."
+msgstr ""
+
+msgid ""
+"No scaled test is available: neither the 2001 nor the 2010 scaling factor is "
+"positive."
+msgstr ""
+
+msgid ""
+"The test against %s is not available: a likelihood-ratio test needs the "
+"maximum of both models, and one of them has not converged."
+msgstr ""
+
+msgid ""
+"The test against %s is not available: one of the models was fitted without "
+"standard errors, so its maximum is not verified."
+msgstr ""
+
+msgid ""
+"The test against %s is not available: one of the models has a parameter at "
+"its bound whose maximum is not verified."
+msgstr ""
+
+msgid ""
+"The test against %s is not available: in one of the models, the residual "
+"variance of an indicator of the residual correlation is practically 0 for "
+"some or all cases, so its maximum is not verified (see 'Residual "
+"Correlation')."
+msgstr ""
+
+msgid ""
+"The test against %s is not available: one of the models has separation (some "
+"estimates diverge), so its likelihood has no finite maximum, and the "
+"supremum the fit approaches is not verified."
+msgstr ""
+
+msgid "The test against %1$s is not available. MoFIA reported: %2$s"
+msgstr ""
+
+msgid ""
+"In %s the residual correlation is at its bound (0) and in the other model it "
+"is not; whether a model ends at the bound depends on the data, so the test "
+"is conditional on that event."
+msgstr ""
+
+msgid ""
+"In both models the residual correlation is at its bound (0), so the "
+"comparison corresponds to that of the models without it; whether the models "
+"end at the bound depends on the data, so the test is conditional on that "
+"event."
+msgstr ""
+
+msgid ""
+"The log-likelihoods for %1$s and %2$s were approximated using different "
+"numbers of quadrature points. For each model, a finer rule changed the log-"
+"likelihood by at most 0.005 at the fitted estimates. Changes of this size "
+"can shift Δ(−2LL) by up to 0.02."
+msgstr ""
+
+msgid ""
+"Test of %1$s (fit0) against %2$s (fit1): MoFIA reported a quadrature "
+"problem: %3$s"
+msgstr ""
+
+msgid "Test of %1$s (fit0) against %2$s (fit1): MoFIA warning: %3$s"
+msgstr ""
+
+msgid "%1$s has separation (%2$s): some estimates diverge."
+msgstr ""
+
+msgid ""
+"%1$s has a large threshold shift that may diverge (%2$s): if its responses "
+"are separated, this test is not valid."
+msgstr ""
+
+msgid ""
+"With only continuous indicators, the model log-likelihood is calculated by "
+"integrating over the factors exactly, up to rounding."
+msgstr ""
+
+msgid ""
+"With only categorical indicators, the scalar and strict models are identical."
+msgstr ""
+
+msgid ""
+"Δ(−2LL) is the difference in −2 log-likelihood. Test: likelihood-ratio test; "
+"Statistic = Δ(−2LL)."
+msgstr ""
+
+msgid ""
+"Δ(−2LL) is the difference in −2 log-likelihood. Test: Satorra-Bentler (2001) "
+"scaled likelihood-ratio test; Statistic = Δ(−2LL) / Scaling factor."
+msgstr ""
+
+msgid ""
+"Continuous moderators were standardized on the analysed sample; their "
+"effects are per standard deviation."
+msgstr ""
+
+msgid "%1$s: %2$s = 0 (reference group), %3$s = 1"
+msgstr ""
+
+msgid ""
+"Two-valued moderators are coded 0 for the lower value (the reference group: "
+"the baselines refer to it) and 1 for the higher value (%s)."
+msgstr ""
+
+msgid ""
+"Estimates involving %1$s compare the group with %1$s = %2$s to the reference "
+"group (%1$s = %3$s)."
+msgstr ""
+
+#, fuzzy
+msgid "%1$s: %2$s"
+msgstr "எச்சரிக்கை! %1$s: %2$s"
+
+msgid "Nominal moderators are dummy-coded against the reference level (%s)."
+msgstr ""
+
+msgid ""
+"Residual correlation: both indicators must load on one factor only; '%s' "
+"loads on more than one factor."
+msgstr ""
+
+msgid ""
+"Residual correlation: both indicators must belong to the same factor ('%1$s' "
+"is in '%2$s', '%3$s' in '%4$s')."
+msgstr ""
+
+msgid ""
+"Residual correlation of '%1$s' and '%2$s': '%3$s' needs at least two further "
+"indicators that load only on it (it has %4$d). The residual correlation is "
+"fitted only under this condition, which guarantees that it is identified."
+msgstr ""
+
+msgid ""
+"Residual correlation of '%1$s' and '%2$s': no case answers both of them and "
+"two further indicators of '%3$s', so it cannot be estimated from these data."
+msgstr ""
+
+msgid ""
+"Residual correlation of '%1$s' and '%2$s': only %3$s cases answer both of "
+"them and two further indicators of '%4$s', so it is poorly determined by "
+"these data."
+msgstr ""
+
+#, fuzzy
+msgid "Residual correlation: MoFIA reported: %s"
+msgstr "மீதமுள்ள தொடர்புகள்"
+
+msgid "Factor '%s' needs at least two indicators."
+msgstr ""
+
+#, fuzzy
+msgid "Model %1$s could not be set up. MoFIA reported: %2$s"
+msgstr "மாதிரி மதிப்பீட்டைக் கணக்கிட முடியவில்லை: %s"
+
+msgid "Model %1$s is not identified. MoFIA reported: %2$s"
+msgstr ""
+
+msgid "Model %1$s: MoFIA reported an identification problem: %2$s"
+msgstr ""
+
+msgid ""
+"Model %s: MoFIA excluded cases that the analysis had kept. Please report "
+"this problem."
+msgstr ""
+
+msgid ""
+"Model %1$s is not identified: factor '%2$s' has only two indicators, all "
+"continuous, and neither its mean, its variance, its loadings nor its "
+"indicators' residual variances depend on the moderators, so its loadings and "
+"residual variances cannot be told apart. Use at least three indicators."
+msgstr ""
+
+msgid ""
+"Model %1$s: factor '%2$s' has only two indicators. Its loadings are "
+"identified only through the moderation of its mean, variance or loadings, or "
+"of its indicators' residual variances; estimates can be unstable. Check the "
+"fit status and the standard errors."
+msgstr ""
+
+msgid ""
+"Model %1$s: factor '%2$s' has only two indicators and nothing about it "
+"depends on the moderators. Its loadings are identified only through the "
+"shape of the logistic link: not with the probit link, nor with two binary "
+"indicators. Estimates can be unstable; check the fit status and the standard "
+"errors."
+msgstr ""
+
+msgid ""
+"Model %1$s is not identified: the mean of factor '%2$s' and the intercepts "
+"or thresholds of all its indicators depend on the moderators (%3$s), and a "
+"shift of the mean is offset exactly by shifts of the intercepts or "
+"thresholds. Keep at least one anchor indicator (leave its intercepts "
+"unchecked) or uncheck the factor mean."
+msgstr ""
+
+msgid ""
+"Moderating the loadings does not help here, because their products with "
+"these moderators are absorbed by the intercepts or thresholds."
+msgstr ""
+
+msgid ""
+"Model %1$s: the mean of factor '%2$s' and the intercepts or thresholds of "
+"all its indicators depend on the moderators (%3$s). The mean is identified "
+"only through the moderated loadings (only if those effects are not zero). "
+"Consider keeping an anchor indicator."
+msgstr ""
+
+msgid ""
+"Model %1$s is not identified: the variance of factor '%2$s' and the loadings "
+"of all its indicators depend on the binary moderator (%3$s), and a larger "
+"factor variance is offset exactly by smaller loadings. Keep at least one "
+"anchor indicator (leave its loadings unchecked) or uncheck the factor "
+"variance."
+msgstr ""
+
+msgid ""
+"Model %1$s: the variance of factor '%2$s' and the loadings of all its "
+"indicators depend on the moderators (%3$s). The variance is identified only "
+"through the functional form of the moderation (if at all). Consider keeping "
+"an anchor indicator."
+msgstr ""
+
+msgid "moderator terms not reported"
+msgstr ""
+
+msgid "means"
+msgstr ""
+
+#, fuzzy
+msgid "intercepts"
+msgstr "இடைமறிப்புகள்"
+
+#, fuzzy
+msgid "variances"
+msgstr "மாறுபாட்டெண்"
+
+msgid ""
+"Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their "
+"%4$s cannot all be separated. Give one of these factors an additional anchor "
+"(leave the %5$s of another of its indicators unchecked) or uncheck the %4$s "
+"of one of them."
+msgstr ""
+
+msgid ""
+"Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their "
+"%4$s can be hard or impossible to separate. Consider giving one of these "
+"factors an additional anchor (leave the %5$s of another of its indicators "
+"unchecked) or unchecking the %4$s of one of them."
+msgstr ""
+
+msgid "This concerns the moderators: %s."
+msgstr ""
+
+#, fuzzy
+msgid "Model Specification"
+msgstr "மாதிரி பொருத்தம்"
+
+#, fuzzy
+msgid "The model specification cannot be used"
 msgstr "%s மாதிரியை பொருத்த முடியவில்லை"
+
+msgid "Data"
+msgstr ""
+
+#, fuzzy
+msgid "Residual correlation"
+msgstr "மீதமுள்ள தொடர்புகள்"
+
+#, fuzzy
+msgid "Select at least one invariance model."
+msgstr "பொருத்தம் மாறாத மாதிரி"
+
+#, fuzzy
+msgid "Fitting the %1$s model"
+msgstr "பொருத்தம் மாறாத மாதிரி"
+
+#, fuzzy
+msgid "Fitting invariance models"
+msgstr "பொருத்தம் மாறாத மாதிரி"
+
+msgid "MoFIA error: %s"
+msgstr ""
+
+msgid "MoFIA warning: %s"
+msgstr ""
+
+#, fuzzy
+msgid "Syntax"
+msgstr "மாதிரி தொடரியல்"
+
+msgid ""
+"No code is shown: the moderation settings of this model are invalid (see the "
+"table 'Global Invariance Fit')."
+msgstr ""
 
 msgid "Loadings"
 msgstr "ஏற்றுதல்"
 
-msgid ""
-"Factor loadings and their moderation effects. Significant moderation effects "
-"indicate that the relationship between the latent factor and its indicator "
-"varies across levels of the moderator (metric non-invariance)."
-msgstr ""
-
-msgid "Factor"
-msgstr "காரணி"
-
-msgid "Effect"
-msgstr "விளைவு"
-
 msgid "Intercepts"
 msgstr "இடைமறிப்புகள்"
 
-msgid ""
-"Indicator intercepts and their moderation effects. Significant moderation "
-"effects indicate that the item difficulty or baseline level varies across "
-"the moderator (scalar non-invariance)."
+msgid "Intercepts and Thresholds"
 msgstr ""
 
-msgid ""
-"Indicator residual variances and their moderation effects. Estimates are on "
-"the log scale internally and back-transformed for display. Significant "
-"moderation indicates that measurement precision varies across the moderator "
-"(strict non-invariance)."
-msgstr ""
+msgid "Thresholds"
+msgstr "வாசல்கள்"
 
 msgid "Factor Variances"
 msgstr "காரணி மாறுபாடுகள்"
 
-msgid ""
-"Latent factor variances and their moderation effects. Estimates are on the "
-"log scale internally and back-transformed for display. Significant "
-"moderation indicates that the spread of the latent trait changes across the "
-"moderator."
-msgstr ""
-
 msgid "Factor Means"
 msgstr "காரணி பொருள்"
 
-msgid ""
-"Latent factor means and their moderation effects. Significant moderation "
-"indicates that the average level of the latent trait differs across the "
-"moderator."
+#, fuzzy
+msgid "Factor Correlations"
+msgstr "காரணி பொருள்"
+
+msgid "Factor"
+msgstr "காரணி"
+
+msgid "%s%% CI"
 msgstr ""
 
-msgid "Factor Correlations (Fisher z)"
-msgstr ""
+msgid "Effect"
+msgstr "விளைவு"
 
-msgid ""
-"Regression coefficients for Fisher z-transformed latent factor correlations. "
-"The baseline is the Fisher z-transformed correlation when all moderators are "
-"zero. Moderation coefficients describe changes on this scale. Covariances "
-"also depend on the factor standard deviations."
+msgid "SE"
 msgstr ""
-
-msgid "Parameter Plots"
-msgstr "அளவுரு அடுக்குகள்"
 
 msgid ""
-"Plots showing how model parameters (loadings, intercepts, variances) vary as "
-"a function of the moderator variable. Each plot displays the estimated "
-"parameter value across the range of the moderator. Factor correlations are "
-"shown on the Fisher z scale."
+"The estimated sampling variance of this parameter is negative or not finite; "
+"its standard error, test and interval are not shown."
 msgstr ""
 
-msgid "total"
-msgstr "மொத்தம்"
-
-msgid "Parameter Value"
-msgstr "அளவுரு மதிப்பு"
-
-msgid "Fisher z"
+msgid ""
+"Residual variances are not defined for categorical indicators; the model has "
+"no continuous indicators."
 msgstr ""
 
-msgid "Nothing to print."
-msgstr "அச்சிட எதுவும் இல்லை."
+msgid "The model has one factor; there are no factor correlations."
+msgstr ""
 
-msgid "addedGroupVariable"
-msgstr "AddGroupVariable"
+msgid "The model has no parameters of this type."
+msgstr ""
 
-msgid "Column name %s already exists in the dataset"
-msgstr "நெடுவரிசை பெயர் %s ஏற்கனவே தரவுத்தொகுப்பில் உள்ளன"
+msgid "A positive shift lowers all thresholds of the indicator."
+msgstr ""
 
-msgid "# LOADINGS BLOCK"
-msgstr "# ஏற்றுதல் தொகுதி"
+msgid "A positive shift lowers the average threshold of the indicator."
+msgstr ""
+
+msgid ""
+"Spacing rows: the change in the distance between two adjacent thresholds per "
+"unit of the moderator term (per standard deviation for continuous "
+"moderators); a positive value widens the category between them."
+msgstr ""
+
+msgid ""
+"Spacing rows show multiplicative ratios: the distance between two adjacent "
+"thresholds is multiplied by the ratio per unit of the moderator term (per "
+"standard deviation for continuous moderators); z and p test a ratio of 1."
+msgstr ""
+
+msgid ""
+"Baseline rows show the residual variance with its standard error and "
+"interval; no z or p is shown, because a test of a residual variance of 1 "
+"depends on the scale of the indicator."
+msgstr ""
+
+msgid ""
+"Moderation rows show multiplicative ratios: the residual variance is "
+"multiplied by the ratio per unit of the moderator term (per standard "
+"deviation for continuous moderators); z and p test a ratio of 1."
+msgstr ""
+
+msgid "The baseline factor variance is fixed to 1 for identification."
+msgstr ""
+
+msgid ""
+"Moderation rows show multiplicative ratios: the factor variance is "
+"multiplied by the ratio per unit of the moderator term (per standard "
+"deviation for continuous moderators); z and p test a ratio of 1."
+msgstr ""
+
+msgid "The baseline factor mean is fixed to 0 for identification."
+msgstr ""
+
+msgid ""
+"Rows marked (Fisher z) are on the Fisher-z scale. The row 'Baseline (r)' "
+"shows the baseline correlation r = tanh(z) and the transformed Fisher-z "
+"interval."
+msgstr ""
+
+msgid "Parameters of a type this version does not display were omitted: %s."
+msgstr ""
 
 msgid "Baseline"
 msgstr "அடிப்படை"
 
-msgid "# FACTOR VARIANCES BLOCK"
-msgstr "# காரணி மாறுபாடுகள் பிளாக்"
+#, fuzzy
+msgid "Threshold (%1$s | %2$s)"
+msgstr "வாசல்கள்"
 
-msgid "# FACTOR MEANS BLOCK"
-msgstr "# காரணி என்றால் தடை"
+msgid "Shift: %s"
+msgstr ""
 
-msgid "# INTERCEPTS BLOCK"
-msgstr "# இன்டர்செப்ட்ச் பிளாக்"
+msgid "Spacing for category %1$s: %2$s (ratio)"
+msgstr ""
 
-msgid "# RESIDUAL VARIANCES BLOCK"
-msgstr "# எஞ்சிய மாறுபாடுகள் பிளாக்"
+msgid "Spacing for category %1$s: %2$s"
+msgstr ""
 
-msgid "# FACTOR COVARIANCES BLOCK"
-msgstr "# காரணி கோவாரியன்ச் பிளாக்"
+msgid "%s (ratio)"
+msgstr ""
 
 #, fuzzy
-msgid "Error"
-msgstr "நிலை. பிழை"
+msgid "Group %s"
+msgstr "குழு"
 
-msgid "Unknown"
+msgid ""
+"The residual variance in this group is not a parameter of the model: in the "
+"other group it is 0 (at the boundary of the parameter space), so the "
+"baseline and the ratio cannot express it. Its estimate, standard error and "
+"interval come from the model with that variance at 0."
 msgstr ""
 
-msgid "OK/Gradient"
+#, fuzzy
+msgid "Baseline (Fisher z)"
+msgstr "அடிப்படை சோதனை"
+
+#, fuzzy
+msgid "Baseline (r)"
+msgstr "அடிப்படை"
+
+msgid "%s (Fisher z)"
 msgstr ""
 
-msgid "Non-convex Hessian"
+msgid ""
+"Separation: in a group of cases, or along a moderator, all responses to this "
+"indicator are in its lowest or in its highest category, so this parameter "
+"has no finite estimate (it diverges). The value shown is where the "
+"estimation stopped; its standard error, test and interval are not shown."
 msgstr ""
 
-msgid "Unchecked"
+msgid ""
+"Separation: only the cases whose responses to this indicator are all in one "
+"category informed this loading parameter, so the data do not determine it. "
+"The value shown is arbitrary; its standard error, test and interval are not "
+"shown."
 msgstr ""
 
-msgid "Code %s"
+msgid "all cases"
+msgstr ""
+
+msgid ""
+"Heywood case: the residual variance of this indicator is 0 at the maximum "
+"for %s (at the boundary of the parameter space; verified with the likelihood "
+"at 0). The value shown is its limit (an infinite ratio is left empty); this "
+"parameter has no standard error, test or interval. The data may support no "
+"residual variance for this indicator, or the model may be misspecified."
+msgstr ""
+
+msgid ""
+"Heywood case: the residual variance of this indicator is practically 0 for "
+"%s (possibly at the boundary of the parameter space; not verified for this "
+"model), and its information is numerically unstable, so this parameter has "
+"no standard error, test or interval. The data may support no residual "
+"variance for this indicator, or the model may be misspecified."
+msgstr ""
+
+msgid ""
+"Heywood case: the residual variance of this indicator is practically 0 for "
+"%s (possibly at the boundary of the parameter space; not verified for this "
+"model). The standard error, test and interval of this parameter may not be "
+"valid. The data may support no residual variance for this indicator, or the "
+"model may be misspecified."
+msgstr ""
+
+msgid ""
+"Large threshold shift: the thresholds of this indicator shift by %1$s %2$s "
+"units across the cases that answered it, so its response probabilities are "
+"practically 0 or 1 for some cases. If its responses are separated there, "
+"this effect diverges and its test and interval are not valid; check the "
+"indicator's responses across the moderator."
+msgstr ""
+
+msgid ""
+"The plot refers to the indicator '%s', which is not assigned to any factor."
+msgstr ""
+
+msgid "Residual variances are not defined for the categorical indicator '%s'."
+msgstr ""
+
+msgid ""
+"The plot refers to the factor title '%s', which more than one factor has. "
+"Give the factors distinct titles to plot them."
+msgstr ""
+
+msgid "The plot refers to the factor '%s', which does not exist."
+msgstr ""
+
+msgid ""
+"Factor correlations can be plotted with exactly two factors; with more "
+"factors they are constant."
+msgstr ""
+
+msgid ""
+"The plot refers to the factor pair '%1$s', which does not match the current "
+"factors ('%2$s')."
+msgstr ""
+
+msgid "The plot setting '%1$s' / '%2$s' is not known."
+msgstr ""
+
+msgid ""
+"The plot moderator '%s' is ambiguous: it can refer to more than one pair of "
+"moderators."
+msgstr ""
+
+msgid ""
+"The plot moderator '%s' is an interaction term that is not included in the "
+"model."
+msgstr ""
+
+msgid "The plot moderator '%s' is not a moderator of the model."
+msgstr ""
+
+msgid "Select a moderator for the plot."
+msgstr ""
+
+msgid ""
+"An interaction term can only be plotted with the other moderator field "
+"empty: it then shows its first moderator on the x-axis and lines for the "
+"second. Select either the interaction term or two moderators."
+msgstr ""
+
+msgid ""
+"The interaction term %1$s is shown with %2$s on the x-axis and lines for "
+"%3$s."
+msgstr ""
+
+msgid ""
+"The moderator '%s' is selected twice; select a different second moderator or "
+"leave it empty."
+msgstr ""
+
+msgid "The moderator design of this model cannot be evaluated for plotting."
+msgstr ""
+
+msgid ""
+"The moderator columns of the plot grid do not match the model's columns."
+msgstr ""
+
+msgid "The moderator '%s' is not part of the model's design."
+msgstr ""
+
+msgid "The moderator '%s' has a type that cannot be plotted."
+msgstr ""
+
+msgid "Mean − 1 SD (%s)"
+msgstr ""
+
+#, fuzzy
+msgid "Mean (%s)"
+msgstr "இடை, சராசரி"
+
+msgid "Mean + 1 SD (%s)"
+msgstr ""
+
+msgid "%1$s at its mean (%2$s)"
+msgstr ""
+
+msgid "%1$s = %2$s (reference group)"
+msgstr ""
+
+msgid "%1$s at its reference level (%2$s)"
+msgstr ""
+
+msgid "Threshold %1$d (%2$s | %3$s)"
+msgstr ""
+
+msgid "%1$s (factor %2$d)"
+msgstr ""
+
+msgid "The indicator is not part of this model."
+msgstr ""
+
+msgid "The factor is not part of this model."
+msgstr ""
+
+msgid "The factor pair is not part of this model."
+msgstr ""
+
+msgid "The plotted parameter was not found in the model's parameters."
+msgstr ""
+
+msgid "%1$s (%2$d)"
+msgstr ""
+
+msgid "Other moderators: %s."
+msgstr ""
+
+#, fuzzy
+msgid "Loading"
+msgstr "ஏற்றுதல்"
+
+msgid "Effective threshold (%s scale)"
+msgstr ""
+
+#, fuzzy
+msgid "Residual variance"
+msgstr "மீதமுள்ள மாறுபாடுகள்"
+
+#, fuzzy
+msgid "Factor variance"
+msgstr "காரணி மாறுபாடுகள்"
+
+#, fuzzy
+msgid "Factor mean"
+msgstr "காரணி பொருள்"
+
+msgid "Factor correlation (r)"
+msgstr ""
+
+msgid "Factor variances"
+msgstr "காரணி மாறுபாடுகள்"
+
+#, fuzzy
+msgid "Factor means"
+msgstr "காரணி பொருள்"
+
+#, fuzzy
+msgid "Factor correlation"
+msgstr "காரணி மாதிரி"
+
+msgid "Parameter Plots"
+msgstr "அளவுரு அடுக்குகள்"
+
+#, fuzzy
+msgid "The plot could not be drawn: %s"
+msgstr "%s மாதிரியை பொருத்த முடியவில்லை"
+
+msgid "Model %s is not enabled."
+msgstr ""
+
+msgid ""
+"Model %s is refused and has no estimates; the reason is shown in the table "
+"'Global Invariance Fit'."
+msgstr ""
+
+msgid "Model %s has not been fitted. Check 'Sync Analysis'."
+msgstr ""
+
+msgid "Model %s has no estimates."
+msgstr ""
+
+msgid "Pointwise %1$s%% confidence bands."
+msgstr ""
+
+msgid "The band is computed on the log scale and exponentiated."
+msgstr ""
+
+msgid ""
+"The band is computed on the Fisher-z scale and transformed to the "
+"correlation scale."
+msgstr ""
+
+msgid ""
+"Where the estimated sampling variance of the curve is negative or not "
+"finite, no band is shown."
+msgstr ""
+
+msgid ""
+"Separation: where the curve involves a parameter without a finite estimate "
+"(it diverges), no band is shown."
+msgstr ""
+
+msgid ""
+"Separation: where the curve involves a loading parameter that the data do "
+"not inform, no band is shown."
+msgstr ""
+
+msgid ""
+"Heywood case: where the curve involves a residual-variance parameter at the "
+"boundary of the parameter space, which has no standard error, no band is "
+"shown."
+msgstr ""
+
+msgid ""
+"Heywood case: the curve involves a residual variance that is practically 0 "
+"(possibly at the boundary of the parameter space, not verified); its band "
+"may not be valid."
+msgstr ""
+
+msgid ""
+"Large threshold shift: the curve involves an effect that may diverge (see "
+"the parameter tables); its band may not be valid."
+msgstr ""
+
+msgid "The curve is shown without a confidence band."
+msgstr ""
+
+msgid "This parameter is not moderated in model %s; the curve is constant."
+msgstr ""
+
+msgid ""
+"In model %s, this parameter does not depend on the plotted moderators; the "
+"curve is constant."
+msgstr ""
+
+msgid "Threshold"
+msgstr "வாசல்"
+
+#, fuzzy
+msgid "Residual Correlation"
+msgstr "மீதமுள்ள தொடர்புகள்"
+
+#, fuzzy
+msgid "Indicators"
+msgstr "காட்டொளி"
+
+msgid "Sign"
+msgstr ""
+
+msgid "Negative"
+msgstr ""
+
+msgid "Positive"
+msgstr ""
+
+msgid ""
+"Not verified as a maximum: the residual variance of %1$s, an indicator of "
+"the pair, is practically 0 for some or all cases, where the residual "
+"correlation has no effect, and refits from other starting values did not "
+"resolve this. Comparisons with this model are not available."
+msgstr ""
+
+msgid ""
+"The correlation of the two indicators' residuals (for an ordinal indicator, "
+"its latent-response residual), conditional on the factors and moderators. It "
+"is part of each model's definition, not a hypothesis the model tests, so it "
+"is reported without standard error, test or interval."
+msgstr ""
+
+msgid ""
+"At its bound (0): the data show no dependence in the chosen direction. There "
+"may be little dependence, the opposite sign, or a small dependence that ends "
+"at 0 by sampling variation. At the bound the model equals the model without "
+"the pair."
+msgstr ""
+
+msgid ""
+"At its bound (0), but this solution is not verified as a maximum, so "
+"comparisons with this model are not available."
+msgstr ""
+
+msgid ""
+"Poorly determined by these data: its internal standard error exceeds 0.10."
+msgstr ""
+
+msgid ""
+"The model did not reach a verified maximum (see 'Global Invariance Fit'); "
+"the estimate is shown for information only."
+msgstr ""
+
+msgid ""
+"No estimate: the model was not fitted or not accepted (see 'Global "
+"Invariance Fit')."
+msgstr ""
+
+msgid "The factor scores do not match the analysed cases."
+msgstr ""
+
+msgid ""
+"No factor scores were saved: WLE scores are not available for a model with a "
+"residual correlation. Use EAP scores."
+msgstr ""
+
+#, fuzzy
+msgid "Factor Scores"
+msgstr "காட்டி மதிப்பெண்கள்"
+
+msgid "Column"
+msgstr ""
+
+#, fuzzy
+msgid "Standard error column"
+msgstr "நிலையான பிழைகள் %s."
+
+msgid "Cases with a score"
+msgstr ""
+
+msgid "Cases without a score"
+msgstr ""
+
+msgid ""
+"No factor scores were saved: select an enabled model for the factor scores."
+msgstr ""
+
+msgid ""
+"No factor scores were saved: model %s is refused; the reason is shown in the "
+"table 'Global Invariance Fit'."
+msgstr ""
+
+msgid "No factor scores were saved: model %s has not been fitted."
+msgstr ""
+
+msgid ""
+"No factor scores were saved: model %s did not converge to a usable solution."
+msgstr ""
+
+msgid ""
+"The factor scores cannot be saved: two columns would get the same name (%s). "
+"Check the factor titles and the standard error postfix."
+msgstr ""
+
+msgid "No factor scores were saved: MoFIA could not compute them (%s)."
+msgstr ""
+
+msgid ""
+"Expected a posteriori (EAP) factor scores of model %s, saved to the data. "
+"The scores include the moderated factor means and variances; their posterior "
+"standard deviations do not include parameter uncertainty."
+msgstr ""
+
+msgid "The standard error of a score is its posterior standard deviation."
+msgstr ""
+
+msgid ""
+"Weighted likelihood estimates (WLE) of the factors of model %s, saved to the "
+"data. They use each case's moderated indicator parameters but not the "
+"moderated factor means and variances, and are on the scale of the factors at "
+"moderator value 0 (the mean of standardized moderators, the reference level "
+"of nominal ones)."
+msgstr ""
+
+msgid ""
+"The standard error of a WLE score is 1/√I, with I the test information at "
+"the score; this large-sample approximation is poor with few indicators or "
+"extreme response patterns."
+msgstr ""
+
+msgid ""
+"Analysed cases without a score on a factor have no observed indicator of "
+"that factor, or no WLE was found for them."
+msgstr ""
+
+msgid ""
+"Cases excluded from the analysis (a missing moderator value or no observed "
+"indicator) have no score."
+msgstr ""
+
+msgid "Configural"
+msgstr ""
+
+msgid "Metric"
+msgstr ""
+
+msgid "Scalar"
+msgstr ""
+
+msgid "Strict"
+msgstr ""
+
+msgid "Custom"
+msgstr ""
+
+#, fuzzy
+msgid "threshold spacing"
+msgstr "வாசல்கள்"
+
+#, fuzzy
+msgid "factor correlation"
+msgstr "மீதமுள்ள தொடர்புகள்"
+
+msgid "The indicator types of factor '%s' do not match its indicators."
+msgstr ""
+
+msgid "Indicator '%s' is assigned with different types to different factors."
+msgstr ""
+
+msgid ""
+"Indicator '%1$s' has type '%2$s'; only scale (continuous) and ordinal "
+"(categorical) indicators are supported."
+msgstr ""
+
+msgid "The moderator types do not match the moderators."
+msgstr ""
+
+msgid "Moderator '%s' must be a scale or nominal variable."
+msgstr ""
+
+msgid "The squared/cubic settings of moderator '%s' are invalid."
+msgstr ""
+
+msgid "Variable '%s' cannot be both an indicator and a moderator."
+msgstr ""
+
+msgid "The setting of interaction term '%s' is invalid."
+msgstr ""
+
+msgid "The interaction term '%s' does not refer to two assigned moderators."
+msgstr ""
+
+msgid ""
+"The interaction term '%s' is ambiguous: it can refer to more than one pair "
+"of moderators. Rename a moderator whose name contains ':'."
+msgstr ""
+
+msgid "The interaction term '%s' is included more than once."
+msgstr ""
+
+msgid "The categorical indicator link must be logit or probit."
+msgstr ""
+
+#, fuzzy
+msgid "The standard error choice is invalid."
+msgstr "நிலையான பிழைகள் %s."
+
+msgid "The threshold spacing choice is invalid."
+msgstr ""
+
+msgid "The indicator preprocessing choice is invalid."
+msgstr ""
+
+msgid "Model %s: its moderation settings are missing."
+msgstr ""
+
+msgid "Model %s: its moderation settings occur more than once."
+msgstr ""
+
+msgid ""
+"Residual correlation: choose a second indicator; until then no residual "
+"correlation is modelled."
+msgstr ""
+
+msgid "Residual correlation: '%s' is not an indicator of the model."
+msgstr ""
+
+msgid ""
+"Residual correlation: choose two different indicators ('%s' is chosen twice)."
+msgstr ""
+
+msgid "Residual correlation: the sign must be positive or negative."
+msgstr ""
+
+msgid "Model %1$s: unknown moderation settings '%2$s'."
+msgstr ""
+
+msgid "Model %1$s: the %2$s settings are missing or occur more than once."
+msgstr ""
+
+msgid ""
+"Model %s: a factor correlation setting exists, but correlations can only be "
+"moderated with exactly two factors."
+msgstr ""
+
+msgid ""
+"Model %1$s: the settings for the %2$s are missing or occur more than once."
+msgstr ""
+
+msgid ""
+"Residual variances are not defined for categorical indicators; the setting "
+"for %s was ignored."
+msgstr ""
+
+msgid ""
+"Threshold spacing is not defined for continuous indicators; the setting for "
+"%s was ignored."
+msgstr ""
+
+msgid ""
+"Model %1$s: the %2$s setting '%3$s' refers to an indicator that is not "
+"assigned to any factor."
+msgstr ""
+
+msgid "Model %1$s: the %2$s settings contain '%3$s' more than once."
+msgstr ""
+
+msgid "Model %1$s: the %2$s setting of '%3$s' is not a checkbox value."
+msgstr ""
+
+msgid ""
+"Model %1$s: the %2$s settings contain '%3$s', which is not allowed there."
+msgstr ""
+
+msgid ""
+"Model %1$s: the moderators of the %2$s setting of '%3$s' cannot be read."
+msgstr ""
+
+msgid ""
+"Model %1$s: the %2$s settings have no row for indicator '%3$s'. Settings are "
+"never filled in from defaults. Remove '%3$s' from its factor and assign it "
+"again to rebuild the settings."
+msgstr ""
+
+msgid "Model %1$s: the %2$s setting '%3$s' does not refer to a current factor."
+msgstr ""
+
+msgid ""
+"Model %1$s: the %2$s settings have no row for factor '%3$s'. Settings are "
+"never filled in from defaults."
+msgstr ""
+
+msgid ""
+"Model %1$s: there must be exactly one factor correlation setting ('%2$s')."
+msgstr ""
+
+msgid ""
+"Model %1$s: the factor correlation setting refers to '%2$s', which matches "
+"neither the current factor names ('%3$s') nor the current factor titles "
+"('%4$s')."
+msgstr ""
+
+msgid "Model %s: the factor correlation setting is not a checkbox value."
+msgstr ""
+
+msgid "Prepare the data"
+msgstr ""
+
+msgid "Use the level order from JASP"
+msgstr ""
+
+msgid "Set the reference groups"
+msgstr ""
+
+msgid "Center the continuous indicators"
+msgstr ""
+
+msgid "Standardize the continuous indicators"
+msgstr ""
+
+msgid ""
+"The single moderators cannot be written as code with these variable names."
+msgstr ""
+
+msgid "Specify the model"
+msgstr ""
+
+msgid "Fit the model and summarize the estimates"
+msgstr ""
+
+msgid "See Global Invariance Fit for the reason JASP could not fit this model."
+msgstr ""
+
+msgid ""
+"Specify both factor indicator variables and moderator variables to run the "
+"analysis."
+msgstr ""
+"பகுப்பாய்வை இயக்க காரணி காட்டி மாறிகள் மற்றும் மதிப்பீட்டாளர் மாறிகள் இரண்டையும் "
+"குறிப்பிடவும்."
+
+msgid "Check the 'Sync Analysis' box to run the analysis."
+msgstr "பகுப்பாய்வை இயக்க, 'ஒத்திசைவு பகுப்பாய்வு' பெட்டியை சரிபார்க்கவும்."
+
+msgid ""
+"Group %1$s has %2$d cases with all indicators observed, not more than its "
+"%3$d indicators; it is not fitted."
+msgstr ""
+
+#, fuzzy
+msgid "The model for group %1$s could not be fitted: %2$s"
+msgstr "%s மாதிரியை பொருத்த முடியவில்லை"
+
+msgid "The model for group %s did not converge."
+msgstr "குழு %sக்கான மாதிரி ஒன்றிணைக்கவில்லை."
+
+#, fuzzy
+msgid "Group %1$s: %2$s could not be computed."
+msgstr "VIF -ஐ கணக்கிட முடியவில்லை."
+
+msgid ""
+"Group %s: the solution is not admissible (an estimated variance is negative, "
+"or a correlation matrix is not positive definite); interpret its fit with "
+"caution."
+msgstr ""
+
+msgid ""
+"Group %s: its residual correlations are outside the possible range (the fit "
+"is numerically degenerate) and are not listed."
+msgstr ""
+
+msgid ""
+"%1$s has %2$s values; each value forms a group (group 1 has the lowest "
+"value)."
+msgstr ""
+
+msgid "%1$s was split at its median (%2$s); group 1 has the lower values."
+msgstr ""
+
+msgid "%1$s was split at its quantiles (%2$s); group 1 has the lowest values."
+msgstr ""
+
+msgid "Because of tied values, %1$s forms %2$s instead of %3$s groups."
+msgstr ""
+
+msgid ""
+"Each group's model includes the residual correlation of %1$s and %2$s, as "
+"the MNLFA models do; this pair is not ranked among the largest residual "
+"correlations."
+msgstr ""
+
+msgid "Χ² (scaled)"
+msgstr ""
+
+#, fuzzy
+msgid "RMSEA (robust)"
+msgstr "வலுவான"
+
+msgid "RMSEA"
+msgstr "Rmsea"
+
+#, fuzzy
+msgid "CFI (robust)"
+msgstr "வலுவான"
+
+msgid "CFI"
+msgstr "சி.எஃப்.ஐ."
+
+msgid "SRMR"
+msgstr "எச்.ஆர்.எம்.ஆர்"
+
+msgid "Fit per Group Test"
+msgstr "ஒரு குழு சோதனைக்கு பொருத்தம்"
+
+msgid ""
+"CFA fit statistics computed separately for each group defined by the "
+"moderators, after removing the linear trends of the indicators in the "
+"continuous moderators within each group. This checks whether the factor "
+"model fits adequately within each group before testing invariance."
+msgstr ""
+
+msgid "Group Model"
+msgstr "குழு மாதிரி"
+
+msgid "No case has a value on every moderator, so there are no groups."
+msgstr ""
+
+msgid "N"
+msgstr "என்"
+
+msgid ""
+"Within each group, every indicator was regressed on %s and the model was "
+"fitted to the residuals. This removes changes of the item and factor means "
+"within a group, which the MNLFA models itself."
+msgstr ""
+
+msgid ""
+"Within each group, the model includes a regression of every indicator on %s "
+"(WLSMV). This removes changes of the item and factor means within a group, "
+"which the MNLFA models itself. Χ² is the scaled and shifted test statistic."
+msgstr ""
+
+msgid ""
+"RMSEA and CFI are not available for ordinal indicators with moderators in "
+"the model, and uncorrected ones overstate fit."
+msgstr ""
+
+msgid ""
+"With ordinal indicators, the model is estimated by WLSMV. Χ² is the scaled "
+"and shifted test statistic; RMSEA and CFI are the robust versions for "
+"categorical data, which approximate the values the data would give had they "
+"not been categorized."
+msgstr ""
+
+#, fuzzy
+msgid "Largest Residual Correlations per Group"
+msgstr "மீதமுள்ள தொடர்புகள்"
+
+msgid ""
+"The three largest residual correlations (observed minus model-implied) of "
+"each group's fit."
+msgstr ""
+
+#, fuzzy
+msgid "Indicator 1"
+msgstr "காட்டொளி"
+
+#, fuzzy
+msgid "Indicator 2"
+msgstr "காட்டொளி"
+
+msgid ""
+"For each group, the table shows up to three correlation residuals (observed "
+"minus model-implied), ranked by absolute value with their signs retained. "
+"Large residuals may indicate local misfit. Differences in rankings across "
+"groups may reflect sampling variation."
 msgstr ""
 
 msgid "Grouping variable has fewer than 3 observations in group %s"
@@ -1103,6 +2352,9 @@ msgstr "மறைமுகமான காட்டி தொடர்புக�
 msgid "Implied construct correlations could not be computed: %s"
 msgstr "மறைமுகமான கட்டுமான தொடர்புகளை கணக்கிட முடியவில்லை: %s"
 
+msgid "Column name %s already exists in the dataset"
+msgstr "நெடுவரிசை பெயர் %s ஏற்கனவே தரவுத்தொகுப்பில் உள்ளன"
+
 msgid ""
 "Mean structure can not be included when data is variance-covariance matrix"
 msgstr ""
@@ -1137,6 +2389,12 @@ msgstr ""
 "'வெளிப்புற கோவாரியேட் (கள்)' பெட்டி சரிபார்க்கப்படும்போது தொடக்கவார் செய்யப்பட்ட நிலையான "
 "பிழைகள் இன்னும் கிடைக்கவில்லை."
 
+msgid ""
+"Only %1$d of %2$d bootstrap samples succeeded. Standard errors require at "
+"least two successful samples. Check model convergence and increase the "
+"number of bootstrap samples."
+msgstr ""
+
 msgid "Invalid model specification. Did you pass a variable name as a string?"
 msgstr "தவறான மாதிரி விவரக்குறிப்பு. மாறி பெயரை ஒரு சரமாக அனுப்பினீர்களா?"
 
@@ -1144,6 +2402,12 @@ msgid "One or more variables are constants or contain only missing values."
 msgstr ""
 "ஒன்று அல்லது அதற்கு மேற்பட்ட மாறிகள் மாறிலிகள் அல்லது காணாமல் போன மதிப்புகளை மட்டுமே "
 "கொண்டிருக்கின்றன."
+
+msgid ""
+"FIML is unavailable for models with ordered outcomes. Under Missing data "
+"handling, select Listwise deletion or another method compatible with your "
+"model."
+msgstr ""
 
 msgid "Estimation failed. Message: %s"
 msgstr "மதிப்பீடு தோல்வியடைந்தது. செய்தி: %s"
@@ -1153,6 +2417,9 @@ msgstr "மதிப்பீடு தோல்வியுற்றது! ச
 
 msgid "Estimation failed! Message: %s has negative degrees of freedom."
 msgstr "மதிப்பீடு தோல்வியுற்றது! செய்தி: %s எதிர்மறையான டிகிரி சுதந்திரத்தைக் கொண்டுள்ளன."
+
+msgid "Bootstrapping failed for model '%1$s'. %2$s"
+msgstr ""
 
 msgid ""
 "The data is not a symmetric covariance matrix. It needs one row and one "
@@ -1185,6 +2452,12 @@ msgstr "வேறுபாடு சோதனை"
 
 msgid "%1$sdf"
 msgstr "%1$sDF"
+
+msgid ""
+"Model '%1$s' used %2$d of %3$d bootstrap samples. The other fits failed or "
+"did not converge. Interpret the standard errors and confidence intervals "
+"with caution."
+msgstr ""
 
 msgid ""
 "%sFitting the model resulted in warnings. Check the 'Show warnings' box in "
@@ -1279,17 +2552,11 @@ msgstr ""
 msgid "Missing data method 'FIML' forces meanstructure."
 msgstr "காணாமல் போன தரவு முறை 'FIML' படைகள் என்பது கட்டமைப்பு என்று பொருள்."
 
-msgid "Thresholds"
-msgstr "வாசல்கள்"
-
 msgid ""
 "Threshold parameters for ordinal observed variables. These define the cut-"
 "points on the underlying continuous distribution that separate the observed "
 "categories."
 msgstr ""
-
-msgid "Threshold"
-msgstr "வாசல்"
 
 #, fuzzy
 msgid "Defined Parameters"
@@ -1298,7 +2565,8 @@ msgstr "வரையறுக்கப்பட்ட அளவுருக்�
 msgid ""
 "User-defined parameters specified with the := operator. These are functions "
 "of existing model parameters, such as indirect effects or sums of "
-"coefficients. Standard errors are computed using the Delta method."
+"coefficients. Standard errors use the delta method unless bootstrap standard "
+"errors are requested."
 msgstr ""
 
 msgid "Name"
@@ -1317,6 +2585,11 @@ msgstr ""
 msgid ""
 "Total effects combining direct and all indirect effects of predictors on "
 "outcomes."
+msgstr ""
+
+msgid ""
+"Bias-corrected confidence intervals could not be computed. Increase the "
+"number of bootstrap samples or select Percentile intervals."
 msgstr ""
 
 msgid ""
@@ -1679,17 +2952,284 @@ msgstr "வலுவான ஊபர்-வெள்ளை"
 msgid "first-order"
 msgstr "முதல்-வரிசை"
 
+msgid "The data do not contain the variable %s."
+msgid_plural "The data do not contain the variables %s."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"%1$d case was excluded: %2$d with a missing moderator value and %3$d without "
+"any observed indicator."
+msgid_plural ""
+"%1$d cases were excluded: %2$d with a missing moderator value and %3$d "
+"without any observed indicator."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"A level of the moderator '%1$s' without cases in the analysed sample was "
+"dropped: %2$s."
+msgid_plural ""
+"Levels of the moderator '%1$s' without cases in the analysed sample were "
+"dropped: %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"The residual variance of %s is practically 0 (possibly a maximum at the "
+"boundary of the parameter space, a Heywood case, not verified for this "
+"model), and the information matrix is singular or unstable in that "
+"direction, so standard errors and tests are not available. The data may "
+"support no residual variance for this indicator, or the model may be "
+"misspecified."
+msgid_plural ""
+"The residual variances of %s are practically 0 (possibly maxima at the "
+"boundary of the parameter space, Heywood cases, not verified for this "
+"model), and the information matrix is singular or unstable in those "
+"directions, so standard errors and tests are not available. The data may "
+"support no residual variance for these indicators, or the model may be "
+"misspecified."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"Heywood case: the residual variance of %s is 0 at the maximum (at the "
+"boundary of the parameter space; verified with the likelihood at 0). Its "
+"parameters have no standard error, test or interval, and the other standard "
+"errors are conditional on this boundary. The data may support no residual "
+"variance for this indicator, or the model may be misspecified."
+msgid_plural ""
+"Heywood cases: the residual variances of %s are 0 at the maximum (at the "
+"boundary of the parameter space; verified with the likelihood at 0). Their "
+"parameters have no standard error, test or interval, and the other standard "
+"errors are conditional on this boundary. The data may support no residual "
+"variance for these indicators, or the model may be misspecified."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"Heywood case: the residual variance of %s is practically 0 (possibly at the "
+"boundary of the parameter space; not verified for this model). Its "
+"information is numerically unstable, so its parameters have no standard "
+"error, test or interval, and the other standard errors are conditional on "
+"these parameters held at their values. The data may support no residual "
+"variance for this indicator, or the model may be misspecified."
+msgid_plural ""
+"Heywood cases: the residual variances of %s are practically 0 (possibly at "
+"the boundary of the parameter space; not verified for this model). Their "
+"information is numerically unstable, so their parameters have no standard "
+"error, test or interval, and the other standard errors are conditional on "
+"these parameters held at their values. The data may support no residual "
+"variance for these indicators, or the model may be misspecified."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"Heywood case: the residual variance of %s is practically 0 (possibly at the "
+"boundary of the parameter space; not verified for this model). The standard "
+"errors and tests of its parameters may not be valid. The data may support no "
+"residual variance for this indicator, or the model may be misspecified."
+msgid_plural ""
+"Heywood cases: the residual variances of %s are practically 0 (possibly at "
+"the boundary of the parameter space; not verified for this model). The "
+"standard errors and tests of their parameters may not be valid. The data may "
+"support no residual variance for these indicators, or the model may be "
+"misspecified."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"The model log-likelihood was approximated using %1$d quadrature points per "
+"factor. The model was refitted %2$d time after the accuracy check."
+msgid_plural ""
+"The model log-likelihood was approximated using %1$d quadrature points per "
+"factor. The model was refitted %2$d times after the accuracy check."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"The estimated sampling variance of %s is not positive or not finite; its "
+"standard error is not shown."
+msgid_plural ""
+"The estimated sampling variances of %s are not positive or not finite; their "
+"standard errors are not shown."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"%1$s has a Heywood case: the residual variance of %2$s is 0 at the maximum "
+"(at the boundary of the parameter space; verified). The test compares the "
+"models with this variance at 0, a data-selected event."
+msgid_plural ""
+"%1$s has Heywood cases: the residual variances of %2$s are 0 at the maximum "
+"(at the boundary of the parameter space; verified). The test compares the "
+"models with these variances at 0, a data-selected event."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"%1$s has a Heywood case: the residual variance of %2$s is practically 0 "
+"(possibly at the boundary of the parameter space; not verified for this "
+"model). A test that involves this residual variance may not be valid."
+msgid_plural ""
+"%1$s has Heywood cases: the residual variances of %2$s are practically 0 "
+"(possibly at the boundary of the parameter space; not verified for this "
+"model). A test that involves these residual variances may not be valid."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"Category of %1$s never observed in the analysed sample: %2$s. Its thresholds "
+"lie between the observed categories."
+msgid_plural ""
+"Categories of %1$s never observed in the analysed sample: %2$s. Its "
+"thresholds lie between the observed categories."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"Category of %1$s with fewer than 5 responses (category: responses): %2$s. "
+"Its thresholds can be unstable."
+msgid_plural ""
+"Categories of %1$s with fewer than 5 responses (category: responses): %2$s. "
+"Their thresholds can be unstable."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Values of the moderator %s are missing."
+msgid_plural "Values of the moderators %s are missing."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The parameter does not depend on the moderator %s."
+msgid_plural "The parameter does not depend on the moderators %s."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"No factor scores were saved: WLE scores need each indicator to load on one "
+"factor, and %s loads on several. Use EAP scores."
+msgid_plural ""
+"No factor scores were saved: WLE scores need each indicator to load on one "
+"factor, and %s load on several. Use EAP scores."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"The factor scores cannot be saved: the data already contain a column named "
+"%s that was not created by this analysis. Change the column name prefix."
+msgid_plural ""
+"The factor scores cannot be saved: the data already contain columns named %s "
+"that were not created by this analysis. Change the column name prefix."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"For %d case the WLE equation has several maxima; the one with the largest "
+"weighted likelihood is used."
+msgid_plural ""
+"For %d cases the WLE equation has several maxima; the one with the largest "
+"weighted likelihood is used."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d case with a missing moderator value is in no group."
+msgid_plural "%d cases with a missing moderator value are in no group."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"%d case with a missing indicator value is left out of its group (listwise "
+"deletion)."
+msgid_plural ""
+"%d cases with a missing indicator value are left out of their groups "
+"(listwise deletion)."
+msgstr[0] ""
+msgstr[1] ""
+
+#~ msgid ""
+#~ "The moderator variable '%s' already has '_squared' in its name. Please "
+#~ "rename the variable before proceeding."
+#~ msgstr ""
+#~ "மதிப்பீட்டாளர் மாறி '%s' ஏற்கனவே அதன் பெயரில் '_squared' உள்ளது. தொடர்வதற்கு முன் "
+#~ "மாறியின் பெயரை மாற்றவும்."
+
+#~ msgid ""
+#~ "The moderator variable '%s' already has '_cubic' in its name. Please "
+#~ "rename the variable before proceeding."
+#~ msgstr ""
+#~ "மதிப்பீட்டாளர் மாறி '%s' ஏற்கனவே அதன் பெயரில் '_cubic' உள்ளது. தொடர்வதற்கு முன் "
+#~ "மாறியின் பெயரை மாற்றவும்."
+
+#~ msgid "Error in fit per group test. Internal error message(s): %s"
+#~ msgstr "ஒரு குழு சோதனைக்கு பொருத்துவதில் பிழை. உள் பிழை செய்தி(கள்): %s"
+
+#~ msgid "Type"
+#~ msgstr "வகை"
+
+#~ msgid "n(Par)"
+#~ msgstr "n(மூலம்)"
+
+#~ msgid "Fit (-2LL)"
+#~ msgstr "பொருத்தம் (-2LL)"
+
+#~ msgid "Choose one of the global invariance tests to perform the test."
+#~ msgstr "சோதனையைச் செய்ய உலகளாவிய மாறாத சோதனைகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்."
+
+#~ msgid "Δ(LL)"
+#~ msgstr "Δ(LL)"
+
+#~ msgid "Δ(df)"
+#~ msgstr "Δ(df)"
+
+#~ msgid ""
+#~ "%1$s Error in fitting the %2$s model. Internal error message(s): %3$s"
+#~ msgstr "%1$s %2$s மாதிரியைப் பொருத்துவதில் பிழை. அகப் பிழைச் செய்தி(கள்): %3$s"
+
+#, fuzzy
+#~ msgid ""
+#~ "Fitting the model resulted in warnings. Check the 'Show warnings' box in "
+#~ "the Output Options to see the warnings."
+#~ msgstr ""
+#~ "%sமாதிரியைப் பொருத்துவதன் விளைவாக எச்சரிக்கைகள் ஏற்பட்டன. எச்சரிக்கைகளைக் காண "
+#~ "வெளியீட்டு விருப்பங்களில் 'எச்சரிக்கை காட்டு' பெட்டியை சரிபார்க்கவும்."
+
+#~ msgid "total"
+#~ msgstr "மொத்தம்"
+
+#~ msgid "Parameter Value"
+#~ msgstr "அளவுரு மதிப்பு"
+
+#~ msgid "addedGroupVariable"
+#~ msgstr "AddGroupVariable"
+
+#~ msgid "# LOADINGS BLOCK"
+#~ msgstr "# ஏற்றுதல் தொகுதி"
+
+#~ msgid "# FACTOR VARIANCES BLOCK"
+#~ msgstr "# காரணி மாறுபாடுகள் பிளாக்"
+
+#~ msgid "# FACTOR MEANS BLOCK"
+#~ msgstr "# காரணி என்றால் தடை"
+
+#~ msgid "# INTERCEPTS BLOCK"
+#~ msgstr "# இன்டர்செப்ட்ச் பிளாக்"
+
+#~ msgid "# RESIDUAL VARIANCES BLOCK"
+#~ msgstr "# எஞ்சிய மாறுபாடுகள் பிளாக்"
+
+#~ msgid "# FACTOR COVARIANCES BLOCK"
+#~ msgstr "# காரணி கோவாரியன்ச் பிளாக்"
+
+#, fuzzy
+#~ msgid "Error"
+#~ msgstr "நிலை. பிழை"
+
 #~ msgid "Parameter estimates"
 #~ msgstr "அளவுரு மதிப்பீடுகள்"
 
-#~ msgid "Model fit"
-#~ msgstr "மாதிரி பொருத்தம்"
-
 #~ msgid "Regression coefficients"
 #~ msgstr "பின்னடைவு குணகங்கள்"
-
-#~ msgid "Factor variances"
-#~ msgstr "காரணி மாறுபாடுகள்"
 
 #~ msgid "Total effects"
 #~ msgstr "மொத்த விளைவுகள்"
@@ -1729,9 +3269,6 @@ msgstr "முதல்-வரிசை"
 #~ msgid "%s%% Confidence interval"
 #~ msgstr "%s %% நம்பிக்கை இடைவெளி"
 
-#~ msgid "WARNING! %1$s: %2$s"
-#~ msgstr "எச்சரிக்கை! %1$s: %2$s"
-
 #~ msgid "WARNING! %1$s, group %2$s: %3$s"
 #~ msgstr "எச்சரிக்கை! %1$s, குழு %2$s: %3$s"
 
@@ -1754,9 +3291,6 @@ msgstr "முதல்-வரிசை"
 
 #~ msgid "Linear model RMSE"
 #~ msgstr "நேரியல் மாதிரி RMSE"
-
-#~ msgid "Indicator Scores"
-#~ msgstr "காட்டி மதிப்பெண்கள்"
 
 #~ msgid "Actual scores"
 #~ msgstr "உண்மையான மதிப்பெண்கள்"
