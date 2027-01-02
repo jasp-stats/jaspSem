@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.98.0.7\n"
 "POT-Creation-Date: 2027-01-02 02:40\n"
-"PO-Revision-Date: 2027-01-02 11:31+0000\n"
+"PO-Revision-Date: 2027-01-02 11:35+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/jasp/jaspsem-r/"
@@ -21,91 +21,93 @@ msgid "Detailed model fit indices. Includes incremental fit indices (CFI, TLI, N
 msgstr ""
 
 msgid "Index"
-msgstr ""
+msgstr "Index"
 
 msgid "Value"
 msgstr "Värde"
 
 msgid "Comparative Fit Index (CFI)"
-msgstr ""
+msgstr "Jämförande anpassningsindex (CFI)"
 
 msgid "Tucker-Lewis Index (TLI)"
-msgstr ""
+msgstr "Tucker–Lewis-index (TLI)"
 
 msgid "Bentler-Bonett Non-normed Fit Index (NNFI)"
-msgstr ""
+msgstr "Bentler–Bonetts icke-normerade anpassningsindex (NNFI)"
 
 msgid "Bentler-Bonett Normed Fit Index (NFI)"
-msgstr ""
+msgstr "Bentler–Bonetts normerade anpassningsindex (NFI)"
 
 msgid "Parsimony Normed Fit Index (PNFI)"
-msgstr ""
+msgstr "Parsimoni-justerat normerat anpassningsindex (PNFI)"
 
 msgid "Bollen's Relative Fit Index (RFI)"
-msgstr ""
+msgstr "Bollens relativa anpassningsindex (RFI)"
 
 msgid "Bollen's Incremental Fit Index (IFI)"
-msgstr ""
+msgstr "Bollens inkrementella anpassningsindex (IFI)"
 
 msgid "Relative Noncentrality Index (RNI)"
-msgstr ""
+msgstr "Relativt icke-centralitetsindex (RNI)"
 
 msgid "Root mean square error of approximation (RMSEA)"
-msgstr ""
+msgstr "Roten ur medelkvadratfelet för approximationen (RMSEA)"
 
 msgid "RMSEA 90%% CI lower bound"
-msgstr ""
+msgstr "Nedre gräns för RMSEA:s 90 %% konfidensintervall"
 
 msgid "RMSEA 90%% CI upper bound"
-msgstr ""
+msgstr "Övre gräns för RMSEA:s 90 %% konfidensintervall"
 
 msgid "RMSEA p-value"
-msgstr ""
+msgstr "RMSEA:s p-värde"
 
 msgid "Standardized root mean square residual (SRMR)"
-msgstr ""
+msgstr "Standardiserad rot ur residualernas kvadratmedelvärde (SRMR)"
 
 msgid "Hoelter's critical N (%s = .05)"
-msgstr ""
+msgstr "Hoelters kritiska N (%s = 0,05)"
 
 msgid "Hoelter's critical N (%s = .01)"
-msgstr ""
+msgstr "Hoelters kritiska N (%s = 0,01)"
 
 msgid "Goodness of fit index (GFI)"
-msgstr ""
+msgstr "Anpassningsindex (GFI)"
 
 msgid "McDonald fit index (MFI)"
-msgstr ""
+msgstr "McDonalds anpassningsindex (MFI)"
 
 msgid "Expected cross validation index (ECVI)"
-msgstr ""
+msgstr "Förväntat korsvalideringsindex (ECVI)"
 
 msgid "Log-likelihood"
-msgstr ""
+msgstr "Log-likelihood"
 
 msgid "Number of free parameters"
-msgstr ""
+msgstr "Antal fria parametrar"
 
 msgid "Akaike (AIC)"
-msgstr ""
+msgstr "Akaike (AIC)"
 
 msgid "Bayesian (BIC)"
-msgstr ""
+msgstr "Bayesianskt (BIC)"
 
 msgid "Sample-size adjusted Bayesian (SSABIC)"
-msgstr ""
+msgstr "Stickprovsstorleksjusterat bayesianskt (SSABIC)"
 
 msgid "# Factors"
-msgstr ""
+msgstr "Antal faktorer"
 
 msgid "Robust standard errors are not available for variance-covariance matrix input."
 msgstr ""
+"Robusta standardfel är inte tillgängliga när indata är en varians–"
+"kovariansmatris."
 
 msgid "The model could not be estimated due to nonconvergence."
-msgstr ""
+msgstr "Modellen kunde inte skattas eftersom den inte konvergerade."
 
 msgid "The model could not be estimated: No degrees of freedom left."
-msgstr ""
+msgstr "Modellen kunde inte skattas: Inga frihetsgrader återstår."
 
 msgid "Chi-Square Test"
 msgstr ""
@@ -114,7 +116,7 @@ msgid "Chi-square goodness-of-fit test comparing the growth curve model to the b
 msgstr ""
 
 msgid "Model"
-msgstr ""
+msgstr "Modell"
 
 msgid "df"
 msgstr "fg"
@@ -123,19 +125,19 @@ msgid "p"
 msgstr "p"
 
 msgid "Model Fit"
-msgstr ""
+msgstr "Modellanpassning"
 
 msgid "Model fit statistics for the latent growth curve model."
 msgstr ""
 
 msgid "Baseline model"
-msgstr ""
+msgstr "Baslinjemodell"
 
 msgid "Growth curve model"
 msgstr ""
 
 msgid "The model is not admissible: %s"
-msgstr ""
+msgstr "Modellen ger ingen tillåtlig lösning: %s"
 
 msgid "Warning."
 msgstr ""
@@ -147,7 +149,7 @@ msgid "Parameter estimates for the latent growth curve model, including growth f
 msgstr ""
 
 msgid "Std. estimate"
-msgstr ""
+msgstr "Standardiserad skattning"
 
 msgid "Estimate"
 msgstr "Skattning"
@@ -159,22 +161,22 @@ msgid "Means and variances of the latent growth factors (e.g., intercept, slope)
 msgstr ""
 
 msgid "Component"
-msgstr ""
+msgstr "Komponent"
 
 msgid "Parameter"
 msgstr "Parameter"
 
 msgid "Std. Error"
-msgstr ""
+msgstr "Standardfel"
 
 msgid "z-value"
-msgstr ""
+msgstr "z-värde"
 
 msgid "Lower"
 msgstr "Nedre"
 
 msgid "%s%% Confidence Interval"
-msgstr ""
+msgstr "%s %% konfidensintervall"
 
 msgid "Upper"
 msgstr "Övre"
@@ -204,7 +206,7 @@ msgid "Variable"
 msgstr "Variabel"
 
 msgid "Intercept"
-msgstr ""
+msgstr "Intercept"
 
 msgid "Linear slope"
 msgstr ""
@@ -225,7 +227,7 @@ msgid "Residual variance is negative. This may indicate model misspecification."
 msgstr ""
 
 msgid "R-Squared"
-msgstr ""
+msgstr "R-kvadrat"
 
 msgid "Proportion of variance in each observed variable at each time point explained by the latent growth factors."
 msgstr ""
@@ -315,7 +317,7 @@ msgid "Total indirect effects summed across all mediators for each predictor-out
 msgstr ""
 
 msgid "Residual covariances"
-msgstr ""
+msgstr "Residualkovarianser"
 
 msgid "Estimated residual covariances between endogenous variables (mediators and outcomes). These represent shared variance not accounted for by the model's directed paths."
 msgstr ""
@@ -351,7 +353,7 @@ msgid "The plot could not be generated. The underlying code resulted in the foll
 msgstr ""
 
 msgid "Model syntax"
-msgstr ""
+msgstr "Modellsyntax"
 
 msgid "The lavaan model syntax automatically generated from the mediation analysis specification. This shows the exact model fitted, including labeled direct and indirect effect parameters."
 msgstr ""
@@ -369,7 +371,7 @@ msgid "&#967;&sup2;"
 msgstr ""
 
 msgid "Factor model"
-msgstr ""
+msgstr "Faktormodell"
 
 msgid "Parameter estimates for the MIMIC (Multiple Indicators, Multiple Causes) model. The model has observed predictors influencing a latent variable, which in turn is measured by observed indicators."
 msgstr ""
@@ -387,10 +389,10 @@ msgid "Factor loadings of the latent variable on its observed indicators. These 
 msgstr ""
 
 msgid "Indicator"
-msgstr ""
+msgstr "Indikator"
 
 msgid "Residual variances"
-msgstr ""
+msgstr "Residualvarianser"
 
 msgid "Std. error"
 msgstr ""
@@ -771,7 +773,7 @@ msgid "The model specification cannot be used"
 msgstr ""
 
 msgid "Data"
-msgstr ""
+msgstr "Data"
 
 msgid "Residual correlation"
 msgstr ""
@@ -801,13 +803,13 @@ msgid "Loadings"
 msgstr ""
 
 msgid "Intercepts"
-msgstr ""
+msgstr "Intercept"
 
 msgid "Intercepts and Thresholds"
 msgstr ""
 
 msgid "Thresholds"
-msgstr ""
+msgstr "Tröskelvärden"
 
 msgid "Factor Variances"
 msgstr ""
@@ -816,10 +818,10 @@ msgid "Factor Means"
 msgstr ""
 
 msgid "Factor Correlations"
-msgstr ""
+msgstr "Faktorkorrelationer"
 
 msgid "Factor"
-msgstr ""
+msgstr "Faktor"
 
 msgid "%s%% CI"
 msgstr "%s %% intervall"
@@ -1044,7 +1046,7 @@ msgid "Factor correlation (r)"
 msgstr ""
 
 msgid "Factor variances"
-msgstr ""
+msgstr "Faktorvarianser"
 
 msgid "Factor means"
 msgstr ""
@@ -1107,7 +1109,7 @@ msgid "In model %s, this parameter does not depend on the plotted moderators; th
 msgstr ""
 
 msgid "Threshold"
-msgstr ""
+msgstr "Tröskelvärde"
 
 msgid "Residual Correlation"
 msgstr ""
@@ -1206,7 +1208,7 @@ msgid "Configural"
 msgstr ""
 
 msgid "Metric"
-msgstr ""
+msgstr "Mått"
 
 msgid "Scalar"
 msgstr ""
@@ -1410,16 +1412,16 @@ msgid "RMSEA (robust)"
 msgstr ""
 
 msgid "RMSEA"
-msgstr ""
+msgstr "RMSEA"
 
 msgid "CFI (robust)"
 msgstr ""
 
 msgid "CFI"
-msgstr ""
+msgstr "CFI"
 
 msgid "SRMR"
-msgstr ""
+msgstr "SRMR"
 
 msgid "Fit per Group Test"
 msgstr ""
@@ -1434,7 +1436,7 @@ msgid "No case has a value on every moderator, so there are no groups."
 msgstr ""
 
 msgid "N"
-msgstr ""
+msgstr "N"
 
 msgid "Within each group, every indicator was regressed on %s and the model was fitted to the residuals. This removes changes of the item and factor means within a group, which the MNLFA models itself."
 msgstr ""
@@ -1527,7 +1529,7 @@ msgid "Outer loadings (correlations) between indicators and their constructs. Lo
 msgstr ""
 
 msgid "Regression Coefficients"
-msgstr ""
+msgstr "Regressionskoefficienter"
 
 msgid "Inner model path coefficients between constructs. The f² effect size indicates the substantive impact of removing each predictor: 0.02 (small), 0.15 (medium), 0.35 (large)."
 msgstr ""
@@ -1710,7 +1712,7 @@ msgid "Implied construct correlations could not be computed: %s"
 msgstr ""
 
 msgid "Column name %s already exists in the dataset"
-msgstr ""
+msgstr "Kolumnnamnet %s finns redan i datamängden"
 
 msgid "Mean structure can not be included when data is variance-covariance matrix"
 msgstr ""
@@ -1723,6 +1725,8 @@ msgstr ""
 
 msgid "Not more cases than number of variables. Is your data a variance-covariance matrix?"
 msgstr ""
+"Antalet observationer är inte större än antalet variabler. Är dina data en "
+"varians–kovariansmatris?"
 
 msgid "When conditioning estimation on exogenous covariates, the 'Exogenous covariate(s) fixed' box must be checked."
 msgstr ""
@@ -1812,7 +1816,7 @@ msgid "Parameter estimates from the structural equation model, organized by type
 msgstr ""
 
 msgid "Factor Loadings"
-msgstr ""
+msgstr "Faktorladdningar"
 
 msgid "Factor loadings from the measurement model (=~ operator). Each loading reflects how strongly a latent variable is related to its observed indicator. The first indicator loading is typically fixed to 1 to set the scale of the latent variable."
 msgstr ""
@@ -1824,7 +1828,7 @@ msgid "Estimated variances of the latent variables. For exogenous latent variabl
 msgstr ""
 
 msgid "Factor Covariances"
-msgstr ""
+msgstr "Faktorkovarianser"
 
 msgid "Estimated covariances between latent variables (~~ operator). These represent undirected associations between latent variables."
 msgstr ""
@@ -1905,13 +1909,13 @@ msgid "Average Variance Extracted (AVE) measures the amount of variance captured
 msgstr ""
 
 msgid "AVE"
-msgstr ""
+msgstr "AVE"
 
 msgid "Average variance extracted requires a model with at least one latent variable."
 msgstr ""
 
 msgid "Reliability"
-msgstr ""
+msgstr "Reliabilitet"
 
 msgid "Composite reliability coefficients for each latent construct. Coefficient α (alpha) assumes tau-equivalence (equal loadings), while coefficient ω (omega) allows for congeneric indicators (unequal loadings) and is generally preferred. Values above 0.7 are commonly considered acceptable."
 msgstr ""
@@ -1947,7 +1951,7 @@ msgid "Coefficient"
 msgstr ""
 
 msgid "z"
-msgstr ""
+msgstr "z"
 
 msgid "Multivariate skewness and kurtosis calculated for observed variables from all models."
 msgstr ""
@@ -1959,10 +1963,10 @@ msgid "The data covariance matrix could not be inverted: Mardia's coefficients n
 msgstr ""
 
 msgid "Skewness"
-msgstr ""
+msgstr "Skevhet"
 
 msgid "Kurtosis"
-msgstr ""
+msgstr "Kurtosis"
 
 msgid "Covariance Tables"
 msgstr ""
@@ -2001,7 +2005,7 @@ msgid "The standardized residual covariance matrices could not be computed"
 msgstr ""
 
 msgid "Modification Indices"
-msgstr ""
+msgstr "Modifieringsindex"
 
 msgid "Modification indices (MI) estimate the expected decrease in the model chi-square statistic if a currently fixed parameter were freed. The expected parameter change (EPC) indicates the approximate value of the freed parameter."
 msgstr ""
@@ -2013,7 +2017,7 @@ msgid "MI"
 msgstr ""
 
 msgid "EPC"
-msgstr ""
+msgstr "EPC"
 
 msgid "SEPC (lv)"
 msgstr ""
@@ -2088,7 +2092,7 @@ msgid "Sensitivity parameter"
 msgstr ""
 
 msgid "Path Diagram"
-msgstr ""
+msgstr "Stigdiagram"
 
 msgid "Graphical representation of the model showing latent variables (circles), observed variables (squares), and the paths between them."
 msgstr ""
