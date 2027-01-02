@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.15.0\n"
 "POT-Creation-Date: 2027-01-02 02:40\n"
-"PO-Revision-Date: 2027-01-02 11:23+0000\n"
+"PO-Revision-Date: 2027-01-02 11:31+0000\n"
 "Last-Translator: 陳正昌 <chencc99@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/jasp/jaspsem-r/zh_Hant/>\n"
@@ -1963,86 +1963,90 @@ msgstr "模型 %1$s：缺少 %2$s 的設定，或該設定重複出現。"
 msgid ""
 "Residual variances are not defined for categorical indicators; the setting "
 "for %s was ignored."
-msgstr ""
+msgstr "類別指標未定義殘差變異數；已忽略 %s 的設定。"
 
 msgid ""
 "Threshold spacing is not defined for continuous indicators; the setting for "
 "%s was ignored."
-msgstr ""
+msgstr "連續指標未定義閾值間距；已忽略 %s 的設定。"
 
 msgid ""
 "Model %1$s: the %2$s setting '%3$s' refers to an indicator that is not "
 "assigned to any factor."
-msgstr ""
+msgstr "模型 %1$s：%2$s 設定「%3$s」所指的指標未指定給任何因素。"
 
 msgid "Model %1$s: the %2$s settings contain '%3$s' more than once."
-msgstr ""
+msgstr "模型 %1$s：%2$s 設定中「%3$s」重複出現。"
 
 msgid "Model %1$s: the %2$s setting of '%3$s' is not a checkbox value."
-msgstr ""
+msgstr "模型 %1$s：「%3$s」的 %2$s 設定不是核取方塊值。"
 
 msgid ""
 "Model %1$s: the %2$s settings contain '%3$s', which is not allowed there."
-msgstr ""
+msgstr "模型 %1$s：%2$s 設定中包含「%3$s」，此項目不允許出現在該處。"
 
 msgid ""
 "Model %1$s: the moderators of the %2$s setting of '%3$s' cannot be read."
-msgstr ""
+msgstr "模型 %1$s：「%3$s」的 %2$s 設定中，調節變項無法讀取。"
 
 msgid ""
 "Model %1$s: the %2$s settings have no row for indicator '%3$s'. Settings are "
 "never filled in from defaults. Remove '%3$s' from its factor and assign it "
 "again to rebuild the settings."
 msgstr ""
+"模型 %1$s：%2$s 設定中缺少指標「%3$s」的資料列。設定不會自動以預設值填入。請"
+"將「%3$s」從其所屬因素中移除，再重新指定，以重建設定。"
 
 msgid "Model %1$s: the %2$s setting '%3$s' does not refer to a current factor."
-msgstr ""
+msgstr "模型 %1$s：%2$s 設定「%3$s」未對應至目前的任何因素。"
 
 msgid ""
 "Model %1$s: the %2$s settings have no row for factor '%3$s'. Settings are "
 "never filled in from defaults."
-msgstr ""
+msgstr "模型 %1$s：%2$s 設定中缺少因素「%3$s」的資料列。設定不會自動以預設值填入。"
 
 msgid ""
 "Model %1$s: there must be exactly one factor correlation setting ('%2$s')."
-msgstr ""
+msgstr "模型 %1$s：必須且只能有 1 個因素相關係數設定（「%2$s」）。"
 
 msgid ""
 "Model %1$s: the factor correlation setting refers to '%2$s', which matches "
 "neither the current factor names ('%3$s') nor the current factor titles "
 "('%4$s')."
 msgstr ""
+"模型 %1$s：因素相關係數設定所指的「%2$s」，與目前的因素名稱（「%3$s」）及因素"
+"標題（「%4$s」）皆不相符。"
 
 msgid "Model %s: the factor correlation setting is not a checkbox value."
-msgstr ""
+msgstr "模型 %s：因素相關係數設定不是核取方塊值。"
 
 msgid "Prepare the data"
-msgstr ""
+msgstr "準備資料"
 
 msgid "Use the level order from JASP"
-msgstr ""
+msgstr "使用 JASP 的水準順序"
 
 msgid "Set the reference groups"
-msgstr ""
+msgstr "設定參照組"
 
 msgid "Center the continuous indicators"
-msgstr ""
+msgstr "將連續指標中心化"
 
 msgid "Standardize the continuous indicators"
-msgstr ""
+msgstr "將連續指標標準化"
 
 msgid ""
 "The single moderators cannot be written as code with these variable names."
-msgstr ""
+msgstr "單一調節變項無法使用這些變項名稱寫成程式碼。"
 
 msgid "Specify the model"
-msgstr ""
+msgstr "指定模型"
 
 msgid "Fit the model and summarize the estimates"
-msgstr ""
+msgstr "配適模型並摘要估計結果"
 
 msgid "See Global Invariance Fit for the reason JASP could not fit this model."
-msgstr ""
+msgstr "請參閱「整體恆等性模型適配度」，了解 JASP 無法配適此模型的原因。"
 
 msgid ""
 "Specify both factor indicator variables and moderator variables to run the "
@@ -2056,17 +2060,17 @@ msgid ""
 "Group %1$s has %2$d cases with all indicators observed, not more than its "
 "%3$d indicators; it is not fitted."
 msgstr ""
+"組別 %1$s 中，所有指標皆有觀察值的個案數為 %2$d，未超過其指標數 %3$d，因此不"
+"進行模型配適。"
 
-#, fuzzy
 msgid "The model for group %1$s could not be fitted: %2$s"
-msgstr "無法擬合 %s 模型"
+msgstr "組別 %1$s 的模型無法配適：%2$s"
 
 msgid "The model for group %s did not converge."
 msgstr "群組 %s 的模型未收斂。"
 
-#, fuzzy
 msgid "Group %1$s: %2$s could not be computed."
-msgstr "無法計算 VIF。"
+msgstr "組別 %1$s：無法計算 %2$s。"
 
 msgid ""
 "Group %s: the solution is not admissible (an estimated variance is negative, "
