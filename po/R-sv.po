@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.98.0.7\n"
 "POT-Creation-Date: 2027-01-02 02:40\n"
-"PO-Revision-Date: 2027-01-02 11:23+0000\n"
+"PO-Revision-Date: 2027-01-02 11:31+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/jasp/jaspsem-r/"
@@ -117,10 +117,10 @@ msgid "Model"
 msgstr ""
 
 msgid "df"
-msgstr ""
+msgstr "fg"
 
 msgid "p"
-msgstr ""
+msgstr "p"
 
 msgid "Model Fit"
 msgstr ""
@@ -162,7 +162,7 @@ msgid "Component"
 msgstr ""
 
 msgid "Parameter"
-msgstr ""
+msgstr "Parameter"
 
 msgid "Std. Error"
 msgstr ""
@@ -219,7 +219,7 @@ msgid "Mean"
 msgstr "Medelvärde"
 
 msgid "Variance"
-msgstr ""
+msgstr "Varians"
 
 msgid "Residual variance is negative. This may indicate model misspecification."
 msgstr ""
@@ -540,13 +540,13 @@ msgid "n(par)"
 msgstr ""
 
 msgid "AIC"
-msgstr ""
+msgstr "AIC"
 
 msgid "SAAIC"
 msgstr ""
 
 msgid "BIC"
-msgstr ""
+msgstr "BIC"
 
 msgid "SABIC"
 msgstr ""
@@ -558,7 +558,7 @@ msgid "Scaling factor"
 msgstr ""
 
 msgid "Statistic"
-msgstr ""
+msgstr "Teststatistika"
 
 msgid "Global Invariance Fit"
 msgstr ""
@@ -822,7 +822,7 @@ msgid "Factor"
 msgstr ""
 
 msgid "%s%% CI"
-msgstr ""
+msgstr "%s %% intervall"
 
 msgid "Effect"
 msgstr ""
@@ -1515,7 +1515,7 @@ msgid "Parameter estimates for the PLS-SEM model, including outer weights, outer
 msgstr ""
 
 msgid "Weights"
-msgstr ""
+msgstr "Vikter"
 
 msgid "Outer weights relating observed indicators to their composite constructs. Weights determine how indicators are combined to form construct scores and reflect each indicator's relative contribution."
 msgstr ""
@@ -1764,7 +1764,7 @@ msgid "n(Observations)"
 msgstr ""
 
 msgid "Total"
-msgstr ""
+msgstr "Totalt"
 
 msgid "n(Parameters)"
 msgstr ""
@@ -1854,7 +1854,7 @@ msgid "User-defined parameters specified with the := operator. These are functio
 msgstr ""
 
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
 msgid "Indirect Effects"
 msgstr ""
