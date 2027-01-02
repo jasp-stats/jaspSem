@@ -1,0 +1,3062 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: jaspSem 0.98.0.7\n"
+"POT-Creation-Date: 2027-01-02 02:40\n"
+"PO-Revision-Date: 2027-01-02 11:35+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Swedish <https://hosted.weblate.org/projects/jasp/jaspsem-r/"
+"sv/>\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+
+msgid "Fit Indices"
+msgstr "Anpassningsindex"
+
+msgid "Detailed model fit indices. Includes incremental fit indices (CFI, TLI, NFI) comparing the model to the independence model, parsimony-adjusted indices, the RMSEA with confidence interval and close-fit test, SRMR, and information criteria (AIC, BIC, log-likelihood). CFI and TLI values above 0.95, RMSEA below 0.06, and SRMR below 0.08 suggest good fit."
+msgstr ""
+"Detaljerade index för modellanpassning. Omfattar inkrementella "
+"anpassningsindex (CFI, TLI, NFI) som jämför modellen med oberoendemodellen, "
+"parsimonijusterade index, RMSEA med konfidensintervall och test av nära "
+"anpassning, SRMR samt informationskriterier (AIC, BIC, log-likelihood). CFI- "
+"och TLI-värden över 0,95, RMSEA under 0,06 och SRMR under 0,08 tyder på god "
+"anpassning."
+
+msgid "Index"
+msgstr "Index"
+
+msgid "Value"
+msgstr "Värde"
+
+msgid "Comparative Fit Index (CFI)"
+msgstr "Komparativt anpassningsindex (CFI)"
+
+msgid "Tucker-Lewis Index (TLI)"
+msgstr "Tucker–Lewis anpassningsindex (TLI)"
+
+msgid "Bentler-Bonett Non-normed Fit Index (NNFI)"
+msgstr "Bentler–Bonetts icke-normerade anpassningsindex (NNFI)"
+
+msgid "Bentler-Bonett Normed Fit Index (NFI)"
+msgstr "Bentler–Bonetts normerade anpassningsindex (NFI)"
+
+msgid "Parsimony Normed Fit Index (PNFI)"
+msgstr "Parsimonijusterat normerat anpassningsindex (PNFI)"
+
+msgid "Bollen's Relative Fit Index (RFI)"
+msgstr "Bollens relativa anpassningsindex (RFI)"
+
+msgid "Bollen's Incremental Fit Index (IFI)"
+msgstr "Bollens inkrementella anpassningsindex (IFI)"
+
+msgid "Relative Noncentrality Index (RNI)"
+msgstr "Relativt icke-centralitetsindex (RNI)"
+
+msgid "Root mean square error of approximation (RMSEA)"
+msgstr "Rotmedelkvadratfel för approximationen (RMSEA)"
+
+msgid "RMSEA 90%% CI lower bound"
+msgstr "Nedre gräns för RMSEA:s 90 %% konfidensintervall"
+
+msgid "RMSEA 90%% CI upper bound"
+msgstr "Övre gräns för RMSEA:s 90 %% konfidensintervall"
+
+msgid "RMSEA p-value"
+msgstr "RMSEA:s p-värde"
+
+msgid "Standardized root mean square residual (SRMR)"
+msgstr "Standardiserad rotmedelkvadrat för residualerna (SRMR)"
+
+msgid "Hoelter's critical N (%s = .05)"
+msgstr "Hoelters kritiska N (%s = 0,05)"
+
+msgid "Hoelter's critical N (%s = .01)"
+msgstr "Hoelters kritiska N (%s = 0,01)"
+
+msgid "Goodness of fit index (GFI)"
+msgstr "Anpassningsindex (GFI)"
+
+msgid "McDonald fit index (MFI)"
+msgstr "McDonalds anpassningsindex (MFI)"
+
+msgid "Expected cross validation index (ECVI)"
+msgstr "Förväntat korsvalideringsindex (ECVI)"
+
+msgid "Log-likelihood"
+msgstr "Log-likelihood"
+
+msgid "Number of free parameters"
+msgstr "Antal fria parametrar"
+
+msgid "Akaike (AIC)"
+msgstr "Akaike (AIC)"
+
+msgid "Bayesian (BIC)"
+msgstr "Bayesianskt (BIC)"
+
+msgid "Sample-size adjusted Bayesian (SSABIC)"
+msgstr "Stickprovsstorleksjusterat bayesianskt (SSABIC)"
+
+msgid "# Factors"
+msgstr "Antal faktorer"
+
+msgid "Robust standard errors are not available for variance-covariance matrix input."
+msgstr ""
+"Robusta standardfel är inte tillgängliga när indata är en varians–"
+"kovariansmatris."
+
+msgid "The model could not be estimated due to nonconvergence."
+msgstr "Modellen kunde inte skattas eftersom den inte konvergerade."
+
+msgid "The model could not be estimated: No degrees of freedom left."
+msgstr "Modellen kunde inte skattas. Inga frihetsgrader återstår."
+
+msgid "Chi-Square Test"
+msgstr "Chi-tvåtest"
+
+msgid "Chi-square goodness-of-fit test comparing the growth curve model to the baseline (independence) model. A non-significant p-value for the growth curve model suggests adequate fit to the data."
+msgstr ""
+"Chi-tvåtest av tillväxtkurvemodellens anpassning. Även basmodellens "
+"(oberoendemodellens) test redovisas. Ett icke-signifikant p-värde för "
+"tillväxtkurvemodellen tyder på tillräcklig anpassning till data."
+
+msgid "Model"
+msgstr "Modell"
+
+msgid "df"
+msgstr "df"
+
+msgid "p"
+msgstr "p"
+
+msgid "Model Fit"
+msgstr "Modellanpassning"
+
+msgid "Model fit statistics for the latent growth curve model."
+msgstr "Statistiska mått på den latenta tillväxtkurvemodellens anpassning."
+
+msgid "Baseline model"
+msgstr "Basmodell"
+
+msgid "Growth curve model"
+msgstr "Tillväxtkurvemodell"
+
+msgid "The model is not admissible: %s"
+msgstr "Modellen är inte tillåten: %s"
+
+msgid "Warning."
+msgstr "Varning."
+
+msgid "Parameter Estimates"
+msgstr "Parameterskattningar"
+
+msgid "Parameter estimates for the latent growth curve model, including growth factor means, variances, covariances, and regression coefficients."
+msgstr ""
+"Parameterskattningar för den latenta tillväxtkurvemodellen, inklusive "
+"tillväxtfaktorernas medelvärden, varianser, kovarianser och "
+"regressionskoefficienter."
+
+msgid "Std. estimate"
+msgstr "Standardiserad skattning"
+
+msgid "Estimate"
+msgstr "Skattning"
+
+msgid "Latent Curve"
+msgstr "Latent kurva"
+
+msgid "Means and variances of the latent growth factors (e.g., intercept, slope). The intercept mean represents the average starting level, the slope mean the average rate of change, and their variances reflect individual differences in starting level and change."
+msgstr ""
+"De latenta tillväxtfaktorernas medelvärden och varianser (t.ex. intercept, "
+"lutning). Interceptets medelvärde representerar den genomsnittliga "
+"startnivån, lutningens medelvärde den genomsnittliga förändringstakten och "
+"deras varianser individuella skillnader i startnivå och förändring."
+
+msgid "Component"
+msgstr "Komponent"
+
+msgid "Parameter"
+msgstr "Parameter"
+
+msgid "Std. Error"
+msgstr "Medelfel"
+
+msgid "z-value"
+msgstr "z-värde"
+
+msgid "Lower"
+msgstr "Nedre"
+
+msgid "%s%% Confidence Interval"
+msgstr "%s %% konfidensintervall"
+
+msgid "Upper"
+msgstr "Övre"
+
+msgid "Latent Covariances"
+msgstr "Latenta kovarianser"
+
+msgid "Covariances between latent growth factors. For example, a positive intercept-slope covariance indicates that individuals with higher starting values tend to show steeper change over time."
+msgstr ""
+"Kovarianser mellan latenta tillväxtfaktorer. En positiv kovarians mellan "
+"intercept och lutning tyder till exempel på att individer med högre "
+"startvärden tenderar att ha en brantare förändring över tid."
+
+msgid "Regressions"
+msgstr "Regressioner"
+
+msgid "Regression coefficients of covariates predicting the latent growth factors. These show how external variables relate to individual differences in initial level and rate of change."
+msgstr ""
+"Regressionskoefficienter för kovariater som predikterar de latenta "
+"tillväxtfaktorerna. De visar hur externa variabler hänger samman med "
+"individuella skillnader i startnivå och förändringstakt."
+
+msgid "Predictor"
+msgstr "Prediktor"
+
+msgid "Residual Variances"
+msgstr "Residualvarianser"
+
+msgid "Time-specific residual variances of the observed variables. These represent measurement error plus occasion-specific variance not captured by the growth factors. Negative values may indicate model misspecification."
+msgstr ""
+"Tidsspecifika residualvarianser för de observerade variablerna. De "
+"representerar mätfel samt tillfällesspecifik varians som inte fångas av "
+"tillväxtfaktorerna. Negativa värden kan tyda på felspecificering av modellen."
+
+msgid "Variable"
+msgstr "Variabel"
+
+msgid "Intercept"
+msgstr "Intercept"
+
+msgid "Linear slope"
+msgstr "Linjär lutning"
+
+msgid "Quadratic slope"
+msgstr "Kvadratisk lutning"
+
+msgid "Cubic slope"
+msgstr "Kubisk lutning"
+
+msgid "Mean"
+msgstr "Medelvärde"
+
+msgid "Variance"
+msgstr "Varians"
+
+msgid "Residual variance is negative. This may indicate model misspecification."
+msgstr ""
+"Residualvariansen är negativ. Detta kan tyda på felspecificering av modellen."
+
+msgid "R-Squared"
+msgstr "Förklarad varians (R²)"
+
+msgid "Proportion of variance in each observed variable at each time point explained by the latent growth factors."
+msgstr ""
+"Andel av variansen i varje observerad variabel vid varje tidpunkt som "
+"förklaras av de latenta tillväxtfaktorerna."
+
+msgid "Implied Covariance Matrix"
+msgstr "Modellimplicerad kovariansmatris"
+
+msgid "Model-implied covariance matrix from the latent growth curve model."
+msgstr ""
+"Modellimplicerad kovariansmatris från den latenta tillväxtkurvemodellen."
+
+msgid "Residual Covariance Matrix"
+msgstr "Residualkovariansmatris"
+
+msgid "Difference between the observed and model-implied covariance matrices. Small residuals indicate the growth curve model adequately reproduces the observed covariances."
+msgstr ""
+"Skillnaden mellan de observerade och modellimplicerade kovariansmatriserna. "
+"Små residualer tyder på att tillväxtkurvemodellen återger de observerade "
+"kovarianserna väl."
+
+msgid "Curve Plot"
+msgstr "Kurvdiagram"
+
+msgid "Individual predicted growth trajectories over time. Each line represents a participant's estimated trajectory based on the latent growth factors."
+msgstr ""
+"Individuella predikterade tillväxtförlopp över tid. Varje linje "
+"representerar en deltagares skattade förlopp utifrån de latenta "
+"tillväxtfaktorerna."
+
+msgid "Model Plot"
+msgstr "Modelldiagram"
+
+msgid "Path diagram of the latent growth curve model showing the growth factors, their loadings on observed time points, and any covariates."
+msgstr ""
+"Stigdiagram över den latenta tillväxtkurvemodellen som visar "
+"tillväxtfaktorerna, deras laddningar på observerade tidpunkter och "
+"eventuella kovariater."
+
+msgid "Model Syntax"
+msgstr "Modellsyntax"
+
+msgid "The lavaan model syntax for the growth curve model, showing fixed factor loadings that define the growth trajectory shape."
+msgstr ""
+"Tillväxtkurvemodellens lavaan-syntax, som visar de fixerade faktorladdningar "
+"som definierar tillväxtförloppets form."
+
+msgid "Misfit Plot"
+msgstr "Diagram över bristande anpassning"
+
+msgid "Curve + variance + uncertainty"
+msgstr "Kurva + varians + osäkerhet"
+
+msgid "Curve + variance"
+msgstr "Kurva + varians"
+
+msgid "Curve + parameter uncertainty"
+msgstr "Kurva + parameterosäkerhet"
+
+msgid "Not all exogenous variables are admissible. Inadmissible exogenous variables: %s. Only binary or continuous exogenous variables allowed."
+msgstr ""
+"Alla exogena variabler är inte tillåtna. Otillåtna exogena variabler: %s. "
+"Endast binära eller kontinuerliga exogena variabler är tillåtna."
+
+msgid "Not all endogenous variables are admissible. Inadmissible endogenous variables: %s. Only scale or ordinal endogenous variables allowed."
+msgstr ""
+"Alla endogena variabler är inte tillåtna. Otillåtna endogena variabler: %s. "
+"Endast endogena skalvariabler eller ordinala variabler är tillåtna."
+
+msgid "FIML missing value handling only available when all endogenous variables are of scale type. Ordinal endogenous variables in the model: %s"
+msgstr ""
+"Hantering av saknade värden med FIML är endast tillgänglig när alla endogena "
+"variabler är skalvariabler. Ordinala endogena variabler i modellen: %s"
+
+msgid "Estimation failed\nMessage:\n%s"
+msgstr ""
+"Skattningen misslyckades\n"
+"Meddelande:\n"
+"%s"
+
+msgid "Estimation failed"
+msgstr "Skattningen misslyckades"
+
+msgid "Parameter estimates from the mediation model, organized by direct effects, indirect effects, and total effects."
+msgstr ""
+"Parameterskattningar från mediationsmodellen, ordnade efter direkta "
+"effekter, indirekta effekter och totala effekter."
+
+msgid "Direct effects"
+msgstr "Direkta effekter"
+
+msgid "Direct effects of predictors on outcomes, bypassing all mediators (the c or c' path). A significant direct effect indicates that the predictor influences the outcome independently of the mediation pathway."
+msgstr ""
+"Direkta effekter av prediktorer på utfall som inte går via någon mediator "
+"(stigen c eller c'). En signifikant direkt effekt tyder på ett samband "
+"mellan prediktorn och utfallet även när mediationsvägen beaktas."
+
+msgid "Indirect effects"
+msgstr "Indirekta effekter"
+
+msgid "Indirect effects of predictors on outcomes transmitted through mediators. Each indirect effect is the product of the path coefficients along the mediation pathway (a × b). A significant indirect effect indicates that mediation occurs through that pathway."
+msgstr ""
+"Indirekta effekter av prediktorer på utfall som förmedlas via mediatorer. "
+"Varje indirekt effekt är produkten av stigkoefficienterna längs "
+"mediationsvägen (a × b). En signifikant indirekt effekt ger stöd för "
+"mediering via den vägen."
+
+msgid "Total Effects"
+msgstr "Totala effekter"
+
+msgid "Total effects combining the direct effect and all indirect effects for each predictor-outcome pair. The total effect equals the sum of the direct and indirect effects (c = c' + a × b)."
+msgstr ""
+"Totala effekter som kombinerar den direkta effekten och alla indirekta "
+"effekter för varje prediktor–utfallspar. Den totala effekten är summan av de "
+"direkta och indirekta effekterna (c = c' + a × b)."
+
+msgid "Total indirect effects"
+msgstr "Totala indirekta effekter"
+
+msgid "Total indirect effects summed across all mediators for each predictor-outcome pair. When there are multiple mediators, this gives the combined strength of all indirect pathways."
+msgstr ""
+"Totala indirekta effekter summerade över alla mediatorer för varje prediktor–"
+"utfallspar. Med flera mediatorer visar detta den sammanlagda styrkan hos "
+"alla indirekta vägar."
+
+msgid "Residual covariances"
+msgstr "Residualkovarianser"
+
+msgid "Estimated residual covariances between endogenous variables (mediators and outcomes). These represent shared variance not accounted for by the model's directed paths."
+msgstr ""
+"Skattade residualkovarianser mellan endogena variabler (mediatorer och "
+"utfall). De representerar gemensam varians som inte förklaras av modellens "
+"riktade stigar."
+
+msgid "Path coefficients"
+msgstr "Stigkoefficienter"
+
+msgid "Individual path coefficients in the mediation model. These include the a paths (predictor to mediator) and b paths (mediator to outcome), which constitute the building blocks of indirect effects."
+msgstr ""
+"Enskilda stigkoefficienter i mediationsmodellen. Dessa omfattar a-stigarna "
+"(prediktor till mediator) och b-stigarna (mediator till utfall), som är "
+"byggstenarna i indirekta effekter."
+
+msgid "Estimator is %s."
+msgstr "Skattningsmetoden är %s."
+
+msgid "FIML is unavailable for %s. Missing values were handled using two-stage estimation."
+msgstr ""
+"FIML är inte tillgängligt för %s. Saknade värden hanterades med "
+"tvåstegsskattning."
+
+msgid "%1$s Not all bootstrap samples were successful: CI based on %2$.0f samples."
+msgstr ""
+"%1$s Alla bootstrapstickprov lyckades inte. Konfidensintervallet bygger på "
+"%2$.0f stickprov."
+
+msgid "Proportion of variance in each mediator and outcome variable explained by its predictors in the mediation model."
+msgstr ""
+"Andel av variansen i varje mediator och utfallsvariabel som förklaras av "
+"dess prediktorer i mediationsmodellen."
+
+msgid "Path Plot"
+msgstr "Stigdiagram"
+
+msgid "Visual representation of the mediation model showing predictors, mediators, outcomes, directed paths, and (optionally) parameter estimates."
+msgstr ""
+"Grafisk framställning av mediationsmodellen med prediktorer, mediatorer, "
+"utfall, riktade stigar och valfria parameterskattningar."
+
+msgid "Currently it is not possible to plot mediation models with ordinal variables. The plot could not be generated."
+msgstr ""
+"Det går för närvarande inte att rita mediationsmodeller med ordinala "
+"variabler. Diagrammet kunde inte skapas."
+
+msgid "The plot could not be generated. The underlying code resulted in the following error message: %s"
+msgstr ""
+"Diagrammet kunde inte skapas. Den underliggande koden gav följande "
+"felmeddelande: %s"
+
+msgid "Model syntax"
+msgstr "Modellsyntax"
+
+msgid "The lavaan model syntax automatically generated from the mediation analysis specification. This shows the exact model fitted, including labeled direct and indirect effect parameters."
+msgstr ""
+"Den lavaan-modellsyntax som genereras automatiskt från mediationsanalysens "
+"specifikation. Den visar exakt vilken modell som anpassats, inklusive "
+"namngivna parametrar för direkta och indirekta effekter."
+
+msgid "FIML only available with ML-type estimators."
+msgstr "FIML är endast tillgängligt med ML-baserade skattningsmetoder."
+
+msgid "Estimation failed! Message: The model did not converge. Try using a different estimator or specify an other MIMIC model."
+msgstr ""
+"Skattningen misslyckades! Meddelande: Modellen konvergerade inte. Prova en "
+"annan skattningsmetod eller ange en annan MIMIC-modell."
+
+msgid "Chi-square goodness-of-fit test for the MIMIC model. Both the baseline (independence) model and the factor model with predictors are shown. A non-significant chi-square for the factor model indicates adequate fit."
+msgstr ""
+"Chi-tvåtest av MIMIC-modellens anpassning. Både basmodellen "
+"(oberoendemodellen) och faktormodellen med prediktorer visas. Ett icke-"
+"signifikant chi-tvåvärde för faktormodellen tyder på tillräcklig anpassning."
+
+msgid "&#967;&sup2;"
+msgstr "&#967;&sup2;"
+
+msgid "Factor model"
+msgstr "Faktormodell"
+
+msgid "Parameter estimates for the MIMIC (Multiple Indicators, Multiple Causes) model. The model has observed predictors influencing a latent variable, which in turn is measured by observed indicators."
+msgstr ""
+"Parameterskattningar för MIMIC-modellen (flera indikatorer, flera orsaker). "
+"Modellen har observerade prediktorer som påverkar en latent variabel, som i "
+"sin tur mäts av observerade indikatorer."
+
+msgid "Predictor coefficients"
+msgstr "Prediktorkoefficienter"
+
+msgid "Regression coefficients of the observed predictor (cause) variables on the latent variable. These represent the direct effects of each predictor on the latent construct."
+msgstr ""
+"Regressionskoefficienter för de observerade prediktorvariablernas "
+"(orsakernas) effekter på den latenta variabeln. De representerar varje "
+"prediktors direkta effekt på det latenta konstruktet."
+
+msgid "Indicator coefficients"
+msgstr "Indikatorkoefficienter"
+
+msgid "Factor loadings of the latent variable on its observed indicators. These represent how strongly each indicator reflects the underlying latent construct."
+msgstr ""
+"Faktorladdningar för den latenta variabeln på dess observerade indikatorer. "
+"De representerar hur starkt varje indikator återspeglar det underliggande "
+"latenta konstruktet."
+
+msgid "Indicator"
+msgstr "Indikator"
+
+msgid "Residual variances"
+msgstr "Residualvarianser"
+
+msgid "Std. error"
+msgstr "Medelfel"
+
+msgid "Predictor covariances"
+msgstr "Kovarianser mellan prediktorer"
+
+msgid "Variables"
+msgstr "Variabler"
+
+msgid "Proportion of variance explained in the latent variable (by the predictors) and in each indicator (by the latent variable)."
+msgstr ""
+"Andel förklarad varians i den latenta variabeln (av prediktorerna) och i "
+"varje indikator (av den latenta variabeln)."
+
+msgid "Path diagram of the MIMIC model showing observed predictors (causes), the latent variable, and its observed indicators."
+msgstr ""
+"Stigdiagram över MIMIC-modellen med observerade prediktorer (orsaker), den "
+"latenta variabeln och dess observerade indikatorer."
+
+msgid "Model plot not available with ordinal variables"
+msgstr "Modelldiagram är inte tillgängligt med ordinala variabler"
+
+msgid "The lavaan model syntax specifying the MIMIC model structure, including the measurement model and the regression of the latent variable on the predictors."
+msgstr ""
+"Den lavaan-modellsyntax som anger MIMIC-modellens struktur, inklusive "
+"mätmodellen och regressionen av den latenta variabeln på prediktorerna."
+
+msgid "Indicator '%s' is assigned as a continuous (scale) variable, but its column is not numeric."
+msgstr ""
+"Indikatorn ”%s” är tilldelad som en kontinuerlig variabel (skalvariabel), "
+"men kolumnen är inte numerisk."
+
+msgid "Indicator '%s' is assigned as an ordinal variable, but its column is not categorical."
+msgstr ""
+"Indikatorn ”%s” är tilldelad som en ordinal variabel, men kolumnen är inte "
+"kategorisk."
+
+msgid "Indicator '%s' has no observed values."
+msgstr "Indikatorn ”%s” saknar observerade värden."
+
+msgid "Moderator '%s' is a scale variable, but its column is not numeric."
+msgstr "Moderatorn ”%s” är en skalvariabel, men kolumnen är inte numerisk."
+
+msgid "Moderator '%s' is a nominal variable, but its column is not categorical."
+msgstr ""
+"Moderatorn ”%s” är en nominal variabel, men kolumnen är inte kategorisk."
+
+msgid "No cases remain after excluding cases with a missing moderator value and cases without any observed indicator."
+msgstr ""
+"Inga observationer återstår efter att observationer med ett saknat "
+"moderatorvärde och observationer utan någon observerad indikator har "
+"uteslutits."
+
+msgid "Indicator '%s' has no observed values in the analysed sample."
+msgstr ""
+"Indikatorn ”%s” saknar observerade värden i det analyserade stickprovet."
+
+msgid "Indicator preprocessing applies to continuous indicators only; no continuous indicators are assigned, so it had no effect."
+msgstr ""
+"Förbehandling av indikatorer gäller endast kontinuerliga indikatorer. Inga "
+"kontinuerliga indikatorer har tilldelats, så den hade ingen effekt."
+
+msgid "Indicator '%s' has no variance in the analysed sample, so it cannot be z-standardized."
+msgstr ""
+"Indikatorn ”%s” saknar varians i det analyserade stickprovet och kan därför "
+"inte z-standardiseras."
+
+msgid "Continuous indicators were z-standardized on the analysed sample."
+msgstr ""
+"Kontinuerliga indikatorer z-standardiserades utifrån det analyserade "
+"stickprovet."
+
+msgid "The moderator '%s' is constant in the analysed sample."
+msgstr "Moderatorn ”%s” är konstant i det analyserade stickprovet."
+
+msgid "The moderator '%s' has fewer than two levels with cases in the analysed sample."
+msgstr ""
+"Moderatorn ”%s” har färre än två nivåer med observationer i det analyserade "
+"stickprovet."
+
+msgid "The squared and cubic terms of the binary moderator '%s' were not included: they are collinear with its linear term."
+msgstr ""
+"Den binära moderatorns ”%s” kvadratiska och kubiska termer inkluderades "
+"inte: de är kolinjära med dess linjära term."
+
+msgid "Squared and cubic terms are not defined for the nominal moderator '%s'; they were not included."
+msgstr ""
+"Kvadratiska och kubiska termer är inte definierade för den nominala "
+"moderatorn ”%s”. De inkluderades inte."
+
+msgid "MoFIA reported a quadrature problem: %s"
+msgstr "MoFIA rapporterade ett kvadraturproblem: %s"
+
+msgid "Model %s could not be fitted: the distance between two adjacent thresholds of an indicator reached zero at some moderator values. Log-linear threshold spacing keeps the thresholds ordered; fewer moderator terms (squares, cubes, interactions) or merging sparse categories can also help."
+msgstr ""
+"Modellen %s kunde inte anpassas: avståndet mellan två intilliggande "
+"tröskelvärden för en indikator blev noll vid vissa moderatorvärden. "
+"Loglinjära tröskelavstånd håller tröskelvärdena ordnade. Färre "
+"moderatortermer (kvadrater, kuber, interaktioner) eller sammanslagning av "
+"glest förekommande kategorier kan också hjälpa."
+
+msgid "Model %s could not be fitted: the estimation did not reach a valid solution. The model may not be identified by these data; check the anchor indicators."
+msgstr ""
+"Modellen %s kunde inte anpassas: skattningen nådde ingen giltig lösning. "
+"Modellen kanske inte är identifierad av dessa data. Kontrollera "
+"ankarindikatorerna."
+
+msgid "Model %1$s could not be fitted. MoFIA reported: %2$s"
+msgstr "Modellen %1$s kunde inte anpassas. MoFIA rapporterade: %2$s"
+
+msgid "The residual variance of %s, an indicator of the residual correlation, is practically 0 for some or all cases, where the residual correlation has no effect; refits from other starting values did not resolve this, so the solution is not a verified maximum. Standard errors and tests are not shown."
+msgstr ""
+"Residualvariansen för %s, en indikator i residualkorrelationen, är i "
+"praktiken 0 för vissa eller alla observationer, där residualkorrelationen "
+"saknar effekt. Omanpassningar från andra startvärden löste inte problemet, "
+"så lösningen är inte ett verifierat maximum. Medelfel och test visas inte."
+
+msgid "The model did not converge (Newton decrement %s). Standard errors and tests are not shown."
+msgstr ""
+"Modellen konvergerade inte (Newton-dekrement %s). Medelfel och test visas "
+"inte."
+
+msgid "The solution is a saddle point, not a maximum. Standard errors and tests are not available."
+msgstr ""
+"Lösningen är en sadelpunkt, inte ett maximum. Medelfel och test är inte "
+"tillgängliga."
+
+msgid "The information matrix is singular, so standard errors and tests are not available. Separation can make it singular, e.g. when the group with the extreme responses is the reference level or the moderator is not coded 0/1."
+msgstr ""
+"Informationsmatrisen är singulär, så medelfel och test är inte tillgängliga. "
+"Separation kan göra den singulär, till exempel när gruppen med de extrema "
+"svaren är referensnivå eller moderatorn inte är kodad 0/1."
+
+msgid "The information matrix is singular: the model is not identified by these data. Standard errors and tests are not available. Check the anchor indicators."
+msgstr ""
+"Informationsmatrisen är singulär: modellen är inte identifierad av dessa "
+"data. Medelfel och test är inte tillgängliga. Kontrollera ankarindikatorerna."
+
+msgid "A moderator is far from 0 relative to its spread (%s); this can make an identified model look singular. Recoding it, e.g. to 0/1, helps."
+msgstr ""
+"En moderator ligger långt från 0 i förhållande till sin spridning (%s). Det "
+"kan få en identifierad modell att framstå som singulär. Omkodning, till "
+"exempel till 0/1, hjälper."
+
+msgid "MoFIA reported the fit status '%s', which this version does not recognize. Standard errors and tests are not shown."
+msgstr ""
+"MoFIA rapporterade anpassningsstatusen ”%s”, som denna version inte känner "
+"igen. Medelfel och test visas inte."
+
+msgid "The estimated factor correlation matrix is not positive definite."
+msgstr "Den skattade faktorkorrelationsmatrisen är inte positivt definit."
+
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+msgid "%1$s by %2$s"
+msgstr "%1$s efter %2$s"
+
+msgid "Separation (%s): in a group of cases, or along a moderator, all responses to the indicator are in its lowest or in its highest category, so its thresholds or threshold shifts concerned have no finite estimate (they diverge)."
+msgstr ""
+"Separation (%s): i en grupp observationer eller längs en moderator ligger "
+"alla svar på indikatorn i dess lägsta eller högsta kategori. De berörda "
+"tröskelvärdena eller tröskelförskjutningarna saknar därför ändliga "
+"skattningar (de divergerar)."
+
+msgid "Loadings that only these cases informed are not informed by the data (%s)."
+msgstr ""
+"Laddningar som enbart baserades på dessa observationer kan inte bestämmas av "
+"data (%s)."
+
+msgid "Their standard errors, tests and intervals are not shown, and likelihood-ratio tests that involve this model are not available. Remove that moderation, or combine groups or categories."
+msgstr ""
+"Deras medelfel, test och intervall visas inte, och likelihoodkvottest som "
+"omfattar denna modell är inte tillgängliga. Ta bort modereringen eller slå "
+"samman grupper eller kategorier."
+
+msgid "The coefficients of the MoFIA fit do not match its parameter table."
+msgstr ""
+"MoFIA-anpassningens koefficienter stämmer inte överens med dess "
+"parametertabell."
+
+msgid "The model log-likelihood was approximated using %d quadrature points per factor. The number of refits after the accuracy check could not be determined."
+msgstr ""
+"Modellens log-likelihood approximerades med %d kvadraturpunkter per faktor. "
+"Antalet omanpassningar efter noggrannhetskontrollen kunde inte fastställas."
+
+msgid "The quadrature check failed at its limit, so the estimates may miss the maximum; standard errors and tests are not shown. Very discriminating indicators can cause this."
+msgstr ""
+"Kvadraturkontrollen misslyckades vid sin gräns, så skattningarna kanske inte "
+"når maximum. Medelfel och test visas inte. Mycket diskriminerande "
+"indikatorer kan orsaka detta."
+
+msgid "The quadrature check failed at its limit. The log-likelihood could not be evaluated with the intermediate rule of %d quadrature points per factor. The estimates may therefore miss the maximum, so standard errors and tests are not shown. Very discriminating indicators can cause this."
+msgstr ""
+"Kvadraturkontrollen misslyckades vid sin gräns. Log-likelihooden kunde inte "
+"utvärderas med den mellanliggande regeln med %d kvadraturpunkter per faktor. "
+"Skattningarna kanske därför inte når maximum, så medelfel och test visas "
+"inte. Mycket diskriminerande indikatorer kan orsaka detta."
+
+msgid "The quadrature check failed at its limit. Using %1$d instead of %2$d quadrature points per factor changed the total log-likelihood by %3$s in absolute value (allowed maximum 0.005). The estimates may therefore miss the maximum, so standard errors and tests are not shown. Very discriminating indicators can cause this."
+msgstr ""
+"Kvadraturkontrollen misslyckades vid sin gräns. Användning av %1$d i stället "
+"för %2$d kvadraturpunkter per faktor ändrade den totala log-likelihooden med "
+"%3$s i absolutvärde (högsta tillåtna värde 0,005). Skattningarna kanske "
+"därför inte når maximum, så medelfel och test visas inte. Mycket "
+"diskriminerande indikatorer kan orsaka detta."
+
+msgid "The quadrature check failed at its limit. Using %1$d instead of %2$d quadrature points per factor changed the log-likelihood by %3$s, summed over cases in absolute value (allowed maximum 0.005). The estimates may therefore miss the maximum, so standard errors and tests are not shown. Very discriminating indicators can cause this."
+msgstr ""
+"Kvadraturkontrollen misslyckades vid sin gräns. Användning av %1$d i stället "
+"för %2$d kvadraturpunkter per faktor ändrade log-likelihooden med %3$s, "
+"summerat som absolutvärden över observationerna (högsta tillåtna värde 0,005)"
+". Skattningarna kanske därför inte når maximum, så medelfel och test visas "
+"inte. Mycket diskriminerande indikatorer kan orsaka detta."
+
+msgid "Unknown standard error choice: %s"
+msgstr "Okänt val av medelfel: %s"
+
+msgid "Standard errors with reduced information are not computed for a model with a residual variance at the boundary of the parameter space (see the Heywood note). The default (exact information) standard errors are available."
+msgstr ""
+"Medelfel med reducerad information beräknas inte för en modell med en "
+"residualvarians vid parameterrummets rand (se Heywood-anmärkningen). "
+"Standardalternativets medelfel (exakt information) är tillgängliga."
+
+msgid "Standard errors with reduced information are not available for this model, because the reduced information matrix is not positive definite. The default (exact information) standard errors are available."
+msgstr ""
+"Medelfel med reducerad information är inte tillgängliga för denna modell "
+"eftersom den reducerade informationsmatrisen inte är positivt definit. "
+"Standardalternativets medelfel (exakt information) är tillgängliga."
+
+msgid "Standard errors are not available for this model."
+msgstr "Medelfel är inte tillgängliga för denna modell."
+
+msgid "n(par)"
+msgstr "Antal parametrar"
+
+msgid "AIC"
+msgstr "AIC"
+
+msgid "SAAIC"
+msgstr "SAAIC"
+
+msgid "BIC"
+msgstr "BIC"
+
+msgid "SABIC"
+msgstr "SABIC"
+
+msgid "Compared with"
+msgstr "Jämförd med"
+
+msgid "Scaling factor"
+msgstr "Skalningsfaktor"
+
+msgid "Statistic"
+msgstr "Teststatistika"
+
+msgid "Global Invariance Fit"
+msgstr "Global invariansanpassning"
+
+msgid "Fit in progress."
+msgstr "Anpassning pågår."
+
+msgid "Waiting to fit."
+msgstr "Väntar på anpassning."
+
+msgid "Not fitted: check 'Start/Sync Analysis' to fit this model."
+msgstr ""
+"Inte anpassad: markera ”Starta/synkronisera analys” för att anpassa modellen."
+
+msgid "loadings"
+msgstr "laddningar"
+
+msgid "intercepts or thresholds"
+msgstr "intercept eller tröskelvärden"
+
+msgid "residual variances"
+msgstr "residualvarianser"
+
+msgid "factor means"
+msgstr "faktormedelvärden"
+
+msgid "factor variances"
+msgstr "faktorvarianser"
+
+msgid "factor correlations"
+msgstr "faktorkorrelationer"
+
+msgid "%1$s is not compared with %2$s: the models are not nested (%1$s has parameters that %2$s does not have)."
+msgstr ""
+"%1$s jämförs inte med %2$s: modellerna är inte nästlade (%1$s har parametrar "
+"som %2$s saknar)."
+
+msgid "%1$s is not compared with %2$s: the models are not nested, because %1$s moderates parameters that %2$s does not (%3$s)."
+msgstr ""
+"%1$s jämförs inte med %2$s: modellerna är inte nästlade eftersom %1$s "
+"modererar parametrar som %2$s inte modererar (%3$s)."
+
+msgid "The Satorra-Bentler (2010) scaled test is used: in %1$s the residual correlation is at its bound (0) and in the other model it is not, and the correction of the 2001 version depends on whether the parameter at the bound is counted."
+msgstr ""
+"Satorra–Bentlers skalade test från 2010 används: i %1$s är "
+"residualkorrelationen vid sin gräns (0), men inte i den andra modellen. "
+"Korrigeringen i 2001 års version beror på om parametern vid gränsen räknas "
+"med."
+
+msgid "The 2001 scaling factor was not positive; the strictly positive 2010 version is used."
+msgstr ""
+"2001 års skalningsfaktor var inte positiv. Den strikt positiva versionen "
+"från 2010 används."
+
+msgid "Its scaling factor for %1$s is %2$s at the estimates of %3$s and %4$s at its own; a large difference means that %3$s fits much worse, and the 2010 test can then be very conservative."
+msgstr ""
+"Skalningsfaktorn för %1$s är %2$s vid skattningarna för %3$s och %4$s vid "
+"dess egna skattningar. En stor skillnad innebär att %3$s passar mycket "
+"sämre, och 2010 års test kan då vara mycket konservativt."
+
+msgid "No p-value for the test against %s: both models have the same residual variances at 0 (at the boundary of the parameter space), and the parameters tested include parameters at that boundary, so the test is about the boundary itself, whose reference distribution is not established."
+msgstr ""
+"Inget p-värde för testet mot %s: båda modellerna har samma residualvarianser "
+"vid 0 (vid parameterrummets rand), och de testade parametrarna omfattar "
+"parametrar vid denna rand. Testet gäller därför själva randen, vars "
+"referensfördelning inte är fastställd."
+
+msgid "No p-value for the test against %s: the models differ in which residual variances are 0 (at the boundary of the parameter space). Both maxima are verified, so the statistic is shown, but its reference distribution is not established when the boundary differs between the models."
+msgstr ""
+"Inget p-värde för testet mot %s: modellerna skiljer sig åt vad gäller vilka "
+"residualvarianser som är 0 (vid parameterrummets rand). Båda maxima är "
+"verifierade, så teststatistikan visas, men dess referensfördelning är inte "
+"fastställd när randen skiljer sig mellan modellerna."
+
+msgid "No scaled test is available: the 2010 scaling factor is not positive."
+msgstr ""
+"Inget skalat test är tillgängligt: 2010 års skalningsfaktor är inte positiv."
+
+msgid "No scaled test is available: neither the 2001 nor the 2010 scaling factor is positive."
+msgstr ""
+"Inget skalat test är tillgängligt: varken 2001 eller 2010 års "
+"skalningsfaktor är positiv."
+
+msgid "The test against %s is not available: a likelihood-ratio test needs the maximum of both models, and one of them has not converged."
+msgstr ""
+"Testet mot %s är inte tillgängligt: ett likelihoodkvottest kräver maximum "
+"för båda modellerna, och en av dem har inte konvergerat."
+
+msgid "The test against %s is not available: one of the models was fitted without standard errors, so its maximum is not verified."
+msgstr ""
+"Testet mot %s är inte tillgängligt: en av modellerna anpassades utan "
+"medelfel, så dess maximum är inte verifierat."
+
+msgid "The test against %s is not available: one of the models has a parameter at its bound whose maximum is not verified."
+msgstr ""
+"Testet mot %s är inte tillgängligt: en av modellerna har en parameter vid "
+"sin gräns vars maximum inte är verifierat."
+
+msgid "The test against %s is not available: in one of the models, the residual variance of an indicator of the residual correlation is practically 0 for some or all cases, so its maximum is not verified (see 'Residual Correlation')."
+msgstr ""
+"Testet mot %s är inte tillgängligt: i en av modellerna är residualvariansen "
+"för en indikator i residualkorrelationen i praktiken 0 för vissa eller alla "
+"observationer. Dess maximum är därför inte verifierat (se ”"
+"Residualkorrelation”)."
+
+msgid "The test against %s is not available: one of the models has separation (some estimates diverge), so its likelihood has no finite maximum, and the supremum the fit approaches is not verified."
+msgstr ""
+"Testet mot %s är inte tillgängligt: en av modellerna uppvisar separation "
+"(vissa skattningar divergerar), så dess likelihood saknar ett ändligt "
+"maximum. Det supremum som anpassningen närmar sig är inte verifierat."
+
+msgid "The test against %1$s is not available. MoFIA reported: %2$s"
+msgstr "Testet mot %1$s är inte tillgängligt. MoFIA rapporterade: %2$s"
+
+msgid "In %s the residual correlation is at its bound (0) and in the other model it is not; whether a model ends at the bound depends on the data, so the test is conditional on that event."
+msgstr ""
+"I %s är residualkorrelationen vid sin gräns (0), men inte i den andra "
+"modellen. Om en modell hamnar vid gränsen beror på data, så testet är "
+"betingat på den händelsen."
+
+msgid "In both models the residual correlation is at its bound (0), so the comparison corresponds to that of the models without it; whether the models end at the bound depends on the data, so the test is conditional on that event."
+msgstr ""
+"I båda modellerna är residualkorrelationen vid sin gräns (0), så jämförelsen "
+"motsvarar en jämförelse av modellerna utan residualkorrelationen. Om "
+"modellerna hamnar vid gränsen beror på data, så testet är betingat på den "
+"händelsen."
+
+msgid "The log-likelihoods for %1$s and %2$s were approximated using different numbers of quadrature points. For each model, a finer rule changed the log-likelihood by at most 0.005 at the fitted estimates. Changes of this size can shift Δ(−2LL) by up to 0.02."
+msgstr ""
+"Log-likelihoodvärdena för %1$s och %2$s approximerades med olika antal "
+"kvadraturpunkter. För varje modell ändrade en finare regel log-likelihooden "
+"med högst 0,005 vid de skattade värdena. Förändringar av denna storlek kan "
+"förskjuta Δ(−2LL) med upp till 0,02."
+
+msgid "Test of %1$s (fit0) against %2$s (fit1): MoFIA reported a quadrature problem: %3$s"
+msgstr ""
+"Test av %1$s (fit0) mot %2$s (fit1): MoFIA rapporterade ett "
+"kvadraturproblem: %3$s"
+
+msgid "Test of %1$s (fit0) against %2$s (fit1): MoFIA warning: %3$s"
+msgstr "Test av %1$s (fit0) mot %2$s (fit1): MoFIA-varning: %3$s"
+
+msgid "%1$s has separation (%2$s): some estimates diverge."
+msgstr "%1$s uppvisar separation (%2$s): vissa skattningar divergerar."
+
+msgid "%1$s has a large threshold shift that may diverge (%2$s): if its responses are separated, this test is not valid."
+msgstr ""
+"%1$s har en stor tröskelförskjutning som kan divergera (%2$s). Om svaren "
+"uppvisar separation är testet inte giltigt."
+
+msgid "With only continuous indicators, the model log-likelihood is calculated by integrating over the factors exactly, up to rounding."
+msgstr ""
+"Med enbart kontinuerliga indikatorer beräknas modellens log-likelihood genom "
+"exakt integrering över faktorerna, bortsett från avrundning."
+
+msgid "With only categorical indicators, the scalar and strict models are identical."
+msgstr ""
+"Med enbart kategoriska indikatorer är de skalära och strikta modellerna "
+"identiska."
+
+msgid "Δ(−2LL) is the difference in −2 log-likelihood. Test: likelihood-ratio test; Statistic = Δ(−2LL)."
+msgstr ""
+"Δ(−2LL) är skillnaden i −2 log-likelihood. Test: likelihoodkvottest. "
+"Teststatistika = Δ(−2LL)."
+
+msgid "Δ(−2LL) is the difference in −2 log-likelihood. Test: Satorra-Bentler (2001) scaled likelihood-ratio test; Statistic = Δ(−2LL) / Scaling factor."
+msgstr ""
+"Δ(−2LL) är skillnaden i −2 log-likelihood. Test: Satorra–Bentlers skalade "
+"likelihoodkvottest från 2001. Teststatistika = Δ(−2LL) / skalningsfaktor."
+
+msgid "Continuous moderators were standardized on the analysed sample; their effects are per standard deviation."
+msgstr ""
+"Kontinuerliga moderatorer standardiserades utifrån det analyserade "
+"stickprovet. Deras effekter anges per standardavvikelse."
+
+msgid "%1$s: %2$s = 0 (reference group), %3$s = 1"
+msgstr "%1$s: %2$s = 0 (referensgrupp), %3$s = 1"
+
+msgid "Two-valued moderators are coded 0 for the lower value (the reference group: the baselines refer to it) and 1 for the higher value (%s)."
+msgstr ""
+"Moderatorer med två värden kodas som 0 för det lägre värdet "
+"(referensgruppen, som basnivåerna avser) och 1 för det högre värdet (%s)."
+
+msgid "Estimates involving %1$s compare the group with %1$s = %2$s to the reference group (%1$s = %3$s)."
+msgstr ""
+"Skattningar som omfattar %1$s jämför gruppen där %1$s = %2$s med "
+"referensgruppen (%1$s = %3$s)."
+
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
+msgid "Nominal moderators are dummy-coded against the reference level (%s)."
+msgstr "Nominala moderatorer dummykodas med referensnivån som referens (%s)."
+
+msgid "Residual correlation: both indicators must load on one factor only; '%s' loads on more than one factor."
+msgstr ""
+"Residualkorrelation: båda indikatorerna måste enbart ladda på en faktor. ”%s"
+"” laddar på fler än en faktor."
+
+msgid "Residual correlation: both indicators must belong to the same factor ('%1$s' is in '%2$s', '%3$s' in '%4$s')."
+msgstr ""
+"Residualkorrelation: båda indikatorerna måste tillhöra samma faktor (”%1$s” "
+"tillhör ”%2$s”, ”%3$s” tillhör ”%4$s”)."
+
+msgid "Residual correlation of '%1$s' and '%2$s': '%3$s' needs at least two further indicators that load only on it (it has %4$d). The residual correlation is fitted only under this condition, which guarantees that it is identified."
+msgstr ""
+"Residualkorrelation mellan ”%1$s” och ”%2$s”: ”%3$s” behöver minst två "
+"ytterligare indikatorer som enbart laddar på den faktorn (den har %4$d). "
+"Residualkorrelationen anpassas endast när detta villkor är uppfyllt, vilket "
+"säkerställer att den är identifierad."
+
+msgid "Residual correlation of '%1$s' and '%2$s': no case answers both of them and two further indicators of '%3$s', so it cannot be estimated from these data."
+msgstr ""
+"Residualkorrelation mellan ”%1$s” och ”%2$s”: ingen observation har svar på "
+"båda dessa och två ytterligare indikatorer för ”%3$s”. Den kan därför inte "
+"skattas utifrån dessa data."
+
+msgid "Residual correlation of '%1$s' and '%2$s': only %3$s cases answer both of them and two further indicators of '%4$s', so it is poorly determined by these data."
+msgstr ""
+"Residualkorrelation mellan ”%1$s” och ”%2$s”: endast %3$s observationer har "
+"svar på båda dessa och två ytterligare indikatorer för ”%4$s”. Den bestäms "
+"därför dåligt av dessa data."
+
+msgid "Residual correlation: MoFIA reported: %s"
+msgstr "Residualkorrelation: MoFIA rapporterade: %s"
+
+msgid "Factor '%s' needs at least two indicators."
+msgstr "Faktorn ”%s” behöver minst två indikatorer."
+
+msgid "Model %1$s could not be set up. MoFIA reported: %2$s"
+msgstr "Modellen %1$s kunde inte konfigureras. MoFIA rapporterade: %2$s"
+
+msgid "Model %1$s is not identified. MoFIA reported: %2$s"
+msgstr "Modellen %1$s är inte identifierad. MoFIA rapporterade: %2$s"
+
+msgid "Model %1$s: MoFIA reported an identification problem: %2$s"
+msgstr "Modellen %1$s: MoFIA rapporterade ett identifieringsproblem: %2$s"
+
+msgid "Model %s: MoFIA excluded cases that the analysis had kept. Please report this problem."
+msgstr ""
+"Modellen %s: MoFIA uteslöt observationer som analysen hade behållit. "
+"Rapportera detta problem."
+
+msgid "Model %1$s is not identified: factor '%2$s' has only two indicators, all continuous, and neither its mean, its variance, its loadings nor its indicators' residual variances depend on the moderators, so its loadings and residual variances cannot be told apart. Use at least three indicators."
+msgstr ""
+"Modellen %1$s är inte identifierad: faktorn ”%2$s” har bara två indikatorer, "
+"båda kontinuerliga, och varken dess medelvärde, varians, laddningar eller "
+"indikatorernas residualvarianser beror på moderatorerna. Laddningarna och "
+"residualvarianserna kan därför inte särskiljas. Använd minst tre indikatorer."
+
+msgid "Model %1$s: factor '%2$s' has only two indicators. Its loadings are identified only through the moderation of its mean, variance or loadings, or of its indicators' residual variances; estimates can be unstable. Check the fit status and the standard errors."
+msgstr ""
+"Modellen %1$s: faktorn ”%2$s” har bara två indikatorer. Laddningarna "
+"identifieras enbart genom moderering av dess medelvärde, varians eller "
+"laddningar eller av indikatorernas residualvarianser. Skattningarna kan vara "
+"instabila. Kontrollera anpassningsstatus och medelfel."
+
+msgid "Model %1$s: factor '%2$s' has only two indicators and nothing about it depends on the moderators. Its loadings are identified only through the shape of the logistic link: not with the probit link, nor with two binary indicators. Estimates can be unstable; check the fit status and the standard errors."
+msgstr ""
+"Modellen %1$s: faktorn ”%2$s” har bara två indikatorer och inget som gäller "
+"den beror på moderatorerna. Laddningarna identifieras enbart genom den "
+"logistiska länkens form: inte med probitlänken och inte med två binära "
+"indikatorer. Skattningarna kan vara instabila. Kontrollera anpassningsstatus "
+"och medelfel."
+
+msgid "Model %1$s is not identified: the mean of factor '%2$s' and the intercepts or thresholds of all its indicators depend on the moderators (%3$s), and a shift of the mean is offset exactly by shifts of the intercepts or thresholds. Keep at least one anchor indicator (leave its intercepts unchecked) or uncheck the factor mean."
+msgstr ""
+"Modellen %1$s är inte identifierad: medelvärdet för faktorn ”%2$s” och alla "
+"dess indikatorers intercept eller tröskelvärden beror på moderatorerna (%3$s)"
+", och en förskjutning av medelvärdet kompenseras exakt av förskjutningar av "
+"intercepten eller tröskelvärdena. Behåll minst en ankarindikator (lämna dess "
+"intercept avmarkerat) eller avmarkera faktormedelvärdet."
+
+msgid "Moderating the loadings does not help here, because their products with these moderators are absorbed by the intercepts or thresholds."
+msgstr ""
+"Moderering av laddningarna hjälper inte här eftersom deras produkter med "
+"dessa moderatorer fångas upp av intercepten eller tröskelvärdena."
+
+msgid "Model %1$s: the mean of factor '%2$s' and the intercepts or thresholds of all its indicators depend on the moderators (%3$s). The mean is identified only through the moderated loadings (only if those effects are not zero). Consider keeping an anchor indicator."
+msgstr ""
+"Modellen %1$s: medelvärdet för faktorn ”%2$s” och alla dess indikatorers "
+"intercept eller tröskelvärden beror på moderatorerna (%3$s). Medelvärdet "
+"identifieras enbart genom de modererade laddningarna (och bara om dessa "
+"effekter inte är noll). Överväg att behålla en ankarindikator."
+
+msgid "Model %1$s is not identified: the variance of factor '%2$s' and the loadings of all its indicators depend on the binary moderator (%3$s), and a larger factor variance is offset exactly by smaller loadings. Keep at least one anchor indicator (leave its loadings unchecked) or uncheck the factor variance."
+msgstr ""
+"Modellen %1$s är inte identifierad: variansen för faktorn ”%2$s” och alla "
+"dess indikatorers laddningar beror på den binära moderatorn (%3$s), och en "
+"större faktorvarians kompenseras exakt av mindre laddningar. Behåll minst en "
+"ankarindikator (lämna dess laddningar avmarkerade) eller avmarkera "
+"faktorvariansen."
+
+msgid "Model %1$s: the variance of factor '%2$s' and the loadings of all its indicators depend on the moderators (%3$s). The variance is identified only through the functional form of the moderation (if at all). Consider keeping an anchor indicator."
+msgstr ""
+"Modellen %1$s: variansen för faktorn ”%2$s” och alla dess indikatorers "
+"laddningar beror på moderatorerna (%3$s). Variansen identifieras enbart "
+"genom modereringens funktionsform (om alls). Överväg att behålla en "
+"ankarindikator."
+
+msgid "moderator terms not reported"
+msgstr "moderatortermer som inte redovisats"
+
+msgid "means"
+msgstr "medelvärden"
+
+msgid "intercepts"
+msgstr "intercept"
+
+msgid "variances"
+msgstr "varianser"
+
+msgid "Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their %4$s cannot all be separated. Give one of these factors an additional anchor (leave the %5$s of another of its indicators unchecked) or uncheck the %4$s of one of them."
+msgstr ""
+"Modellen %1$s: faktorerna %2$s delar ankarindikatorer (%3$s), så deras %4$s "
+"kan inte alla särskiljas. Ge en av faktorerna ytterligare en ankarindikator "
+"(lämna %5$s för en annan av dess indikatorer avmarkerade) eller avmarkera "
+"%4$s för en av dem."
+
+msgid "Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their %4$s can be hard or impossible to separate. Consider giving one of these factors an additional anchor (leave the %5$s of another of its indicators unchecked) or unchecking the %4$s of one of them."
+msgstr ""
+"Modellen %1$s: faktorerna %2$s delar ankarindikatorer (%3$s), så deras %4$s "
+"kan vara svåra eller omöjliga att särskilja. Överväg att ge en av faktorerna "
+"ytterligare en ankarindikator (lämna %5$s för en annan av dess indikatorer "
+"avmarkerade) eller att avmarkera %4$s för en av dem."
+
+msgid "This concerns the moderators: %s."
+msgstr "Detta gäller moderatorerna: %s."
+
+msgid "Model Specification"
+msgstr "Modellspecifikation"
+
+msgid "The model specification cannot be used"
+msgstr "Modellspecifikationen kan inte användas"
+
+msgid "Data"
+msgstr "Data"
+
+msgid "Residual correlation"
+msgstr "Residualkorrelation"
+
+msgid "Select at least one invariance model."
+msgstr "Välj minst en invariansmodell."
+
+msgid "Fitting the %1$s model"
+msgstr "Anpassar modellen %1$s"
+
+msgid "Fitting invariance models"
+msgstr "Anpassar invariansmodeller"
+
+msgid "MoFIA error: %s"
+msgstr "MoFIA-fel: %s"
+
+msgid "MoFIA warning: %s"
+msgstr "MoFIA-varning: %s"
+
+msgid "Syntax"
+msgstr "Syntax"
+
+msgid "No code is shown: the moderation settings of this model are invalid (see the table 'Global Invariance Fit')."
+msgstr ""
+"Ingen kod visas: modellens modereringsinställningar är ogiltiga (se tabellen "
+"”Global invariansanpassning”)."
+
+msgid "Loadings"
+msgstr "Laddningar"
+
+msgid "Intercepts"
+msgstr "Intercept"
+
+msgid "Intercepts and Thresholds"
+msgstr "Intercept och tröskelvärden"
+
+msgid "Thresholds"
+msgstr "Tröskelvärden"
+
+msgid "Factor Variances"
+msgstr "Faktorvarianser"
+
+msgid "Factor Means"
+msgstr "Faktormedelvärden"
+
+msgid "Factor Correlations"
+msgstr "Faktorkorrelationer"
+
+msgid "Factor"
+msgstr "Faktor"
+
+msgid "%s%% CI"
+msgstr "%s %% intervall"
+
+msgid "Effect"
+msgstr "Effekt"
+
+msgid "SE"
+msgstr "Medelfel"
+
+msgid "The estimated sampling variance of this parameter is negative or not finite; its standard error, test and interval are not shown."
+msgstr ""
+"Den skattade stickprovsvariansen för denna parameter är negativ eller inte "
+"ändlig. Dess medelfel, test och intervall visas inte."
+
+msgid "Residual variances are not defined for categorical indicators; the model has no continuous indicators."
+msgstr ""
+"Residualvarianser är inte definierade för kategoriska indikatorer. Modellen "
+"saknar kontinuerliga indikatorer."
+
+msgid "The model has one factor; there are no factor correlations."
+msgstr "Modellen har en faktor. Det finns inga faktorkorrelationer."
+
+msgid "The model has no parameters of this type."
+msgstr "Modellen saknar parametrar av denna typ."
+
+msgid "A positive shift lowers all thresholds of the indicator."
+msgstr "En positiv förskjutning sänker alla indikatorns tröskelvärden."
+
+msgid "A positive shift lowers the average threshold of the indicator."
+msgstr "En positiv förskjutning sänker indikatorns genomsnittliga tröskelvärde."
+
+msgid "Spacing rows: the change in the distance between two adjacent thresholds per unit of the moderator term (per standard deviation for continuous moderators); a positive value widens the category between them."
+msgstr ""
+"Avståndsrader: förändringen av avståndet mellan två intilliggande "
+"tröskelvärden per enhets förändring i moderatortermen (per standardavvikelse "
+"för kontinuerliga moderatorer). Ett positivt värde gör kategorin mellan dem "
+"bredare."
+
+msgid "Spacing rows show multiplicative ratios: the distance between two adjacent thresholds is multiplied by the ratio per unit of the moderator term (per standard deviation for continuous moderators); z and p test a ratio of 1."
+msgstr ""
+"Avståndsraderna visar multiplikativa kvoter: avståndet mellan två "
+"intilliggande tröskelvärden multipliceras med kvoten per enhets förändring i "
+"moderatortermen (per standardavvikelse för kontinuerliga moderatorer). z och "
+"p testar en kvot på 1."
+
+msgid "Baseline rows show the residual variance with its standard error and interval; no z or p is shown, because a test of a residual variance of 1 depends on the scale of the indicator."
+msgstr ""
+"Basnivåraderna visar residualvariansen med medelfel och intervall. Inget z "
+"eller p visas eftersom ett test av en residualvarians på 1 beror på "
+"indikatorns skala."
+
+msgid "Moderation rows show multiplicative ratios: the residual variance is multiplied by the ratio per unit of the moderator term (per standard deviation for continuous moderators); z and p test a ratio of 1."
+msgstr ""
+"Modereringsraderna visar multiplikativa kvoter: residualvariansen "
+"multipliceras med kvoten per enhets förändring i moderatortermen (per "
+"standardavvikelse för kontinuerliga moderatorer). z och p testar en kvot på "
+"1."
+
+msgid "The baseline factor variance is fixed to 1 for identification."
+msgstr "Faktorvariansen vid basnivån är fixerad till 1 för identifiering."
+
+msgid "Moderation rows show multiplicative ratios: the factor variance is multiplied by the ratio per unit of the moderator term (per standard deviation for continuous moderators); z and p test a ratio of 1."
+msgstr ""
+"Modereringsraderna visar multiplikativa kvoter: faktorvariansen "
+"multipliceras med kvoten per enhets förändring i moderatortermen (per "
+"standardavvikelse för kontinuerliga moderatorer). z och p testar en kvot på "
+"1."
+
+msgid "The baseline factor mean is fixed to 0 for identification."
+msgstr "Faktormedelvärdet vid basnivån är fixerat till 0 för identifiering."
+
+msgid "Rows marked (Fisher z) are on the Fisher-z scale. The row 'Baseline (r)' shows the baseline correlation r = tanh(z) and the transformed Fisher-z interval."
+msgstr ""
+"Rader märkta (Fisher-z) är på Fisher-z-skalan. Raden ”Basnivå (r)” visar "
+"baskorrelationen r = tanh(z) och det transformerade Fisher-z-intervallet."
+
+msgid "Parameters of a type this version does not display were omitted: %s."
+msgstr "Parametrar av en typ som denna version inte visar har utelämnats: %s."
+
+msgid "Baseline"
+msgstr "Basnivå"
+
+msgid "Threshold (%1$s | %2$s)"
+msgstr "Tröskelvärde (%1$s | %2$s)"
+
+msgid "Shift: %s"
+msgstr "Förskjutning: %s"
+
+msgid "Spacing for category %1$s: %2$s (ratio)"
+msgstr "Avstånd för kategori %1$s: %2$s (kvot)"
+
+msgid "Spacing for category %1$s: %2$s"
+msgstr "Avstånd för kategori %1$s: %2$s"
+
+msgid "%s (ratio)"
+msgstr "%s (kvot)"
+
+msgid "Group %s"
+msgstr "Grupp %s"
+
+msgid "The residual variance in this group is not a parameter of the model: in the other group it is 0 (at the boundary of the parameter space), so the baseline and the ratio cannot express it. Its estimate, standard error and interval come from the model with that variance at 0."
+msgstr ""
+"Residualvariansen i denna grupp är inte en parameter i modellen: i den andra "
+"gruppen är den 0 (vid parameterrummets rand), så basnivån och kvoten kan "
+"inte uttrycka den. Dess skattning, medelfel och intervall kommer från "
+"modellen där denna varians är 0."
+
+msgid "Baseline (Fisher z)"
+msgstr "Basnivå (Fisher-z)"
+
+msgid "Baseline (r)"
+msgstr "Basnivå (r)"
+
+msgid "%s (Fisher z)"
+msgstr "%s (Fisher-z)"
+
+msgid "Separation: in a group of cases, or along a moderator, all responses to this indicator are in its lowest or in its highest category, so this parameter has no finite estimate (it diverges). The value shown is where the estimation stopped; its standard error, test and interval are not shown."
+msgstr ""
+"Separation: i en grupp observationer eller längs en moderator ligger alla "
+"svar på denna indikator i dess lägsta eller högsta kategori. Parametern "
+"saknar därför en ändlig skattning (den divergerar). Det visade värdet är där "
+"skattningen stannade. Dess medelfel, test och intervall visas inte."
+
+msgid "Separation: only the cases whose responses to this indicator are all in one category informed this loading parameter, so the data do not determine it. The value shown is arbitrary; its standard error, test and interval are not shown."
+msgstr ""
+"Separation: denna laddningsparameter baserades enbart på observationer vars "
+"svar på indikatorn alla ligger i en kategori, så data bestämmer den inte. "
+"Det visade värdet är godtyckligt. Dess medelfel, test och intervall visas "
+"inte."
+
+msgid "all cases"
+msgstr "alla observationer"
+
+msgid "Heywood case: the residual variance of this indicator is 0 at the maximum for %s (at the boundary of the parameter space; verified with the likelihood at 0). The value shown is its limit (an infinite ratio is left empty); this parameter has no standard error, test or interval. The data may support no residual variance for this indicator, or the model may be misspecified."
+msgstr ""
+"Heywood-fall: denna indikators residualvarians är 0 vid maximum för %s (vid "
+"parameterrummets rand, verifierat med likelihooden vid 0). Värdet som visas "
+"är dess gränsvärde (en oändlig kvot lämnas tom). Parametern saknar medelfel, "
+"test och intervall. Data kan stödja att indikatorn saknar residualvarians, "
+"eller så kan modellen vara felspecificerad."
+
+msgid "Heywood case: the residual variance of this indicator is practically 0 for %s (possibly at the boundary of the parameter space; not verified for this model), and its information is numerically unstable, so this parameter has no standard error, test or interval. The data may support no residual variance for this indicator, or the model may be misspecified."
+msgstr ""
+"Heywood-fall: denna indikators residualvarians är i praktiken 0 för %s "
+"(möjligen vid parameterrummets rand, ej verifierat för denna modell) och "
+"dess information är numeriskt instabil. Parametern saknar därför medelfel, "
+"test och intervall. Data kan stödja att indikatorn saknar residualvarians, "
+"eller så kan modellen vara felspecificerad."
+
+msgid "Heywood case: the residual variance of this indicator is practically 0 for %s (possibly at the boundary of the parameter space; not verified for this model). The standard error, test and interval of this parameter may not be valid. The data may support no residual variance for this indicator, or the model may be misspecified."
+msgstr ""
+"Heywood-fall: denna indikators residualvarians är i praktiken 0 för %s "
+"(möjligen vid parameterrummets rand, ej verifierat för denna modell). "
+"Parameterns medelfel, test och intervall kan vara ogiltiga. Data kan stödja "
+"att indikatorn saknar residualvarians, eller så kan modellen vara "
+"felspecificerad."
+
+msgid "Large threshold shift: the thresholds of this indicator shift by %1$s %2$s units across the cases that answered it, so its response probabilities are practically 0 or 1 for some cases. If its responses are separated there, this effect diverges and its test and interval are not valid; check the indicator's responses across the moderator."
+msgstr ""
+"Stor tröskelförskjutning: denna indikators tröskelvärden förskjuts med %1$s "
+"enheter på %2$s-skalan över de observationer som besvarat den. "
+"Svarssannolikheterna är därför i praktiken 0 eller 1 för vissa "
+"observationer. Om svaren uppvisar separation där divergerar effekten och "
+"dess test och intervall är ogiltiga. Kontrollera indikatorns svar över "
+"moderatorns värden."
+
+msgid "The plot refers to the indicator '%s', which is not assigned to any factor."
+msgstr "Diagrammet avser indikatorn ”%s”, som inte är tilldelad någon faktor."
+
+msgid "Residual variances are not defined for the categorical indicator '%s'."
+msgstr ""
+"Residualvarianser är inte definierade för den kategoriska indikatorn ”%s”."
+
+msgid "The plot refers to the factor title '%s', which more than one factor has. Give the factors distinct titles to plot them."
+msgstr ""
+"Diagrammet avser faktorrubriken ”%s”, som flera faktorer har. Ge faktorerna "
+"olika rubriker för att rita dem."
+
+msgid "The plot refers to the factor '%s', which does not exist."
+msgstr "Diagrammet avser faktorn ”%s”, som inte finns."
+
+msgid "Factor correlations can be plotted with exactly two factors; with more factors they are constant."
+msgstr ""
+"Faktorkorrelationer kan ritas när det finns exakt två faktorer. Med fler "
+"faktorer är de konstanta."
+
+msgid "The plot refers to the factor pair '%1$s', which does not match the current factors ('%2$s')."
+msgstr ""
+"Diagrammet avser faktorparet ”%1$s”, som inte stämmer överens med de "
+"aktuella faktorerna (”%2$s”)."
+
+msgid "The plot setting '%1$s' / '%2$s' is not known."
+msgstr "Diagraminställningen ”%1$s” / ”%2$s” är okänd."
+
+msgid "The plot moderator '%s' is ambiguous: it can refer to more than one pair of moderators."
+msgstr ""
+"Diagrammoderatorn ”%s” är tvetydig: den kan avse fler än ett moderatorpar."
+
+msgid "The plot moderator '%s' is an interaction term that is not included in the model."
+msgstr ""
+"Diagrammoderatorn ”%s” är en interaktionsterm som inte ingår i modellen."
+
+msgid "The plot moderator '%s' is not a moderator of the model."
+msgstr "Diagrammoderatorn ”%s” är inte en moderator i modellen."
+
+msgid "Select a moderator for the plot."
+msgstr "Välj en moderator för diagrammet."
+
+msgid "An interaction term can only be plotted with the other moderator field empty: it then shows its first moderator on the x-axis and lines for the second. Select either the interaction term or two moderators."
+msgstr ""
+"En interaktionsterm kan endast ritas när det andra moderatorfältet är tomt. "
+"Då visas den första moderatorn på x-axeln och linjer för den andra. Välj "
+"antingen interaktionstermen eller två moderatorer."
+
+msgid "The interaction term %1$s is shown with %2$s on the x-axis and lines for %3$s."
+msgstr "Interaktionstermen %1$s visas med %2$s på x-axeln och linjer för %3$s."
+
+msgid "The moderator '%s' is selected twice; select a different second moderator or leave it empty."
+msgstr ""
+"Moderatorn ”%s” har valts två gånger. Välj en annan andra moderator eller "
+"lämna fältet tomt."
+
+msgid "The moderator design of this model cannot be evaluated for plotting."
+msgstr "Modellens moderatordesign kan inte utvärderas för diagramritning."
+
+msgid "The moderator columns of the plot grid do not match the model's columns."
+msgstr ""
+"Moderatorernas kolumner i diagrammets rutnät stämmer inte överens med "
+"modellens kolumner."
+
+msgid "The moderator '%s' is not part of the model's design."
+msgstr "Moderatorn ”%s” ingår inte i modellens design."
+
+msgid "The moderator '%s' has a type that cannot be plotted."
+msgstr "Moderatorn ”%s” har en typ som inte kan ritas."
+
+msgid "Mean − 1 SD (%s)"
+msgstr "Medelvärde − 1 standardavvikelse (%s)"
+
+msgid "Mean (%s)"
+msgstr "Medelvärde (%s)"
+
+msgid "Mean + 1 SD (%s)"
+msgstr "Medelvärde + 1 standardavvikelse (%s)"
+
+msgid "%1$s at its mean (%2$s)"
+msgstr "%1$s vid sitt medelvärde (%2$s)"
+
+msgid "%1$s = %2$s (reference group)"
+msgstr "%1$s = %2$s (referensgrupp)"
+
+msgid "%1$s at its reference level (%2$s)"
+msgstr "%1$s vid sin referensnivå (%2$s)"
+
+msgid "Threshold %1$d (%2$s | %3$s)"
+msgstr "Tröskelvärde %1$d (%2$s | %3$s)"
+
+msgid "%1$s (factor %2$d)"
+msgstr "%1$s (faktor %2$d)"
+
+msgid "The indicator is not part of this model."
+msgstr "Indikatorn ingår inte i denna modell."
+
+msgid "The factor is not part of this model."
+msgstr "Faktorn ingår inte i denna modell."
+
+msgid "The factor pair is not part of this model."
+msgstr "Faktorparet ingår inte i denna modell."
+
+msgid "The plotted parameter was not found in the model's parameters."
+msgstr "Den ritade parametern hittades inte bland modellens parametrar."
+
+msgid "%1$s (%2$d)"
+msgstr "%1$s (%2$d)"
+
+msgid "Other moderators: %s."
+msgstr "Övriga moderatorer: %s."
+
+msgid "Loading"
+msgstr "Laddning"
+
+msgid "Effective threshold (%s scale)"
+msgstr "Effektivt tröskelvärde (%s-skala)"
+
+msgid "Residual variance"
+msgstr "Residualvarians"
+
+msgid "Factor variance"
+msgstr "Faktorvarians"
+
+msgid "Factor mean"
+msgstr "Faktormedelvärde"
+
+msgid "Factor correlation (r)"
+msgstr "Faktorkorrelation (r)"
+
+msgid "Factor variances"
+msgstr "Faktorvarianser"
+
+msgid "Factor means"
+msgstr "Faktormedelvärden"
+
+msgid "Factor correlation"
+msgstr "Faktorkorrelation"
+
+msgid "Parameter Plots"
+msgstr "Parameterdiagram"
+
+msgid "The plot could not be drawn: %s"
+msgstr "Diagrammet kunde inte ritas: %s"
+
+msgid "Model %s is not enabled."
+msgstr "Modellen %s är inte aktiverad."
+
+msgid "Model %s is refused and has no estimates; the reason is shown in the table 'Global Invariance Fit'."
+msgstr ""
+"Modellen %s har avvisats och saknar skattningar. Orsaken visas i tabellen ”"
+"Global invariansanpassning”."
+
+msgid "Model %s has not been fitted. Check 'Sync Analysis'."
+msgstr "Modellen %s har inte anpassats. Markera ”Starta/synkronisera analys”."
+
+msgid "Model %s has no estimates."
+msgstr "Modellen %s saknar skattningar."
+
+msgid "Pointwise %1$s%% confidence bands."
+msgstr "Punktvisa %1$s %% konfidensband."
+
+msgid "The band is computed on the log scale and exponentiated."
+msgstr "Bandet beräknas på logaritmisk skala och exponentieras."
+
+msgid "The band is computed on the Fisher-z scale and transformed to the correlation scale."
+msgstr ""
+"Bandet beräknas på Fisher-z-skalan och transformeras till korrelationsskalan."
+
+msgid "Where the estimated sampling variance of the curve is negative or not finite, no band is shown."
+msgstr ""
+"Där kurvans skattade stickprovsvarians är negativ eller inte ändlig visas "
+"inget band."
+
+msgid "Separation: where the curve involves a parameter without a finite estimate (it diverges), no band is shown."
+msgstr ""
+"Separation: där kurvan omfattar en parameter utan ändlig skattning (den "
+"divergerar) visas inget band."
+
+msgid "Separation: where the curve involves a loading parameter that the data do not inform, no band is shown."
+msgstr ""
+"Separation: där kurvan omfattar en laddningsparameter som data inte ger "
+"information om visas inget band."
+
+msgid "Heywood case: where the curve involves a residual-variance parameter at the boundary of the parameter space, which has no standard error, no band is shown."
+msgstr ""
+"Heywood-fall: där kurvan omfattar en residualvariansparameter vid "
+"parameterrummets rand, som saknar medelfel, visas inget band."
+
+msgid "Heywood case: the curve involves a residual variance that is practically 0 (possibly at the boundary of the parameter space, not verified); its band may not be valid."
+msgstr ""
+"Heywood-fall: kurvan omfattar en residualvarians som i praktiken är 0 "
+"(möjligen vid parameterrummets rand, ej verifierat). Dess band kan vara "
+"ogiltigt."
+
+msgid "Large threshold shift: the curve involves an effect that may diverge (see the parameter tables); its band may not be valid."
+msgstr ""
+"Stor tröskelförskjutning: kurvan omfattar en effekt som kan divergera (se "
+"parametertabellerna). Dess band kan vara ogiltigt."
+
+msgid "The curve is shown without a confidence band."
+msgstr "Kurvan visas utan konfidensband."
+
+msgid "This parameter is not moderated in model %s; the curve is constant."
+msgstr "Denna parameter modereras inte i modellen %s. Kurvan är konstant."
+
+msgid "In model %s, this parameter does not depend on the plotted moderators; the curve is constant."
+msgstr ""
+"I modellen %s beror denna parameter inte på de ritade moderatorerna. Kurvan "
+"är konstant."
+
+msgid "Threshold"
+msgstr "Tröskelvärde"
+
+msgid "Residual Correlation"
+msgstr "Residualkorrelation"
+
+msgid "Indicators"
+msgstr "Indikatorer"
+
+msgid "Sign"
+msgstr "Tecken"
+
+msgid "Negative"
+msgstr "Negativ"
+
+msgid "Positive"
+msgstr "Positiv"
+
+msgid "Not verified as a maximum: the residual variance of %1$s, an indicator of the pair, is practically 0 for some or all cases, where the residual correlation has no effect, and refits from other starting values did not resolve this. Comparisons with this model are not available."
+msgstr ""
+"Inte verifierad som ett maximum: residualvariansen för %1$s, en indikator i "
+"paret, är i praktiken 0 för vissa eller alla observationer, där "
+"residualkorrelationen saknar effekt. Omanpassningar från andra startvärden "
+"löste inte problemet. Jämförelser med denna modell är inte tillgängliga."
+
+msgid "The correlation of the two indicators' residuals (for an ordinal indicator, its latent-response residual), conditional on the factors and moderators. It is part of each model's definition, not a hypothesis the model tests, so it is reported without standard error, test or interval."
+msgstr ""
+"Korrelationen mellan de två indikatorernas residualer (för en ordinal "
+"indikator, residualen på den latenta svarsskalan), betingat på faktorerna "
+"och moderatorerna. Den ingår i varje modells definition och är inte en "
+"hypotes som modellen testar. Den redovisas därför utan medelfel, test eller "
+"intervall."
+
+msgid "At its bound (0): the data show no dependence in the chosen direction. There may be little dependence, the opposite sign, or a small dependence that ends at 0 by sampling variation. At the bound the model equals the model without the pair."
+msgstr ""
+"Vid sin gräns (0): data visar inget beroende i den valda riktningen. "
+"Beroendet kan vara svagt, ha motsatt tecken eller vara litet och hamna vid 0 "
+"på grund av stickprovsvariation. Vid gränsen är modellen identisk med "
+"modellen utan paret."
+
+msgid "At its bound (0), but this solution is not verified as a maximum, so comparisons with this model are not available."
+msgstr ""
+"Vid sin gräns (0), men lösningen är inte verifierad som ett maximum. "
+"Jämförelser med denna modell är därför inte tillgängliga."
+
+msgid "Poorly determined by these data: its internal standard error exceeds 0.10."
+msgstr "Bestäms dåligt av dessa data: det interna medelfelet överstiger 0,10."
+
+msgid "The model did not reach a verified maximum (see 'Global Invariance Fit'); the estimate is shown for information only."
+msgstr ""
+"Modellen nådde inte ett verifierat maximum (se ”Global invariansanpassning”)"
+". Skattningen visas endast som information."
+
+msgid "No estimate: the model was not fitted or not accepted (see 'Global Invariance Fit')."
+msgstr ""
+"Ingen skattning: modellen anpassades inte eller godkändes inte (se ”Global "
+"invariansanpassning”)."
+
+msgid "The factor scores do not match the analysed cases."
+msgstr "Faktorpoängen stämmer inte överens med de analyserade observationerna."
+
+msgid "No factor scores were saved: WLE scores are not available for a model with a residual correlation. Use EAP scores."
+msgstr ""
+"Inga faktorpoäng sparades: WLE-poäng är inte tillgängliga för en modell med "
+"en residualkorrelation. Använd EAP-poäng."
+
+msgid "Factor Scores"
+msgstr "Faktorpoäng"
+
+msgid "Column"
+msgstr "Kolumn"
+
+msgid "Standard error column"
+msgstr "Medelfelskolumn"
+
+msgid "Cases with a score"
+msgstr "Observationer med faktorpoäng"
+
+msgid "Cases without a score"
+msgstr "Observationer utan faktorpoäng"
+
+msgid "No factor scores were saved: select an enabled model for the factor scores."
+msgstr "Inga faktorpoäng sparades: välj en aktiverad modell för faktorpoängen."
+
+msgid "No factor scores were saved: model %s is refused; the reason is shown in the table 'Global Invariance Fit'."
+msgstr ""
+"Inga faktorpoäng sparades: modellen %s har avvisats. Orsaken visas i "
+"tabellen ”Global invariansanpassning”."
+
+msgid "No factor scores were saved: model %s has not been fitted."
+msgstr "Inga faktorpoäng sparades: modellen %s har inte anpassats."
+
+msgid "No factor scores were saved: model %s did not converge to a usable solution."
+msgstr ""
+"Inga faktorpoäng sparades: modellen %s konvergerade inte till en användbar "
+"lösning."
+
+msgid "The factor scores cannot be saved: two columns would get the same name (%s). Check the factor titles and the standard error postfix."
+msgstr ""
+"Faktorpoängen kan inte sparas: två kolumner skulle få samma namn (%s). "
+"Kontrollera faktorrubrikerna och suffixet för medelfel."
+
+msgid "No factor scores were saved: MoFIA could not compute them (%s)."
+msgstr "Inga faktorpoäng sparades: MoFIA kunde inte beräkna dem (%s)."
+
+msgid "Expected a posteriori (EAP) factor scores of model %s, saved to the data. The scores include the moderated factor means and variances; their posterior standard deviations do not include parameter uncertainty."
+msgstr ""
+"Förväntade a posteriori-faktorpoäng (EAP) från modellen %s, sparade i data. "
+"Poängen inkluderar de modererade faktormedelvärdena och faktorvarianserna. "
+"Deras posteriorstandardavvikelser inkluderar inte parameterosäkerhet."
+
+msgid "The standard error of a score is its posterior standard deviation."
+msgstr "Medelfelet för en poäng är dess posteriorstandardavvikelse."
+
+msgid "Weighted likelihood estimates (WLE) of the factors of model %s, saved to the data. They use each case's moderated indicator parameters but not the moderated factor means and variances, and are on the scale of the factors at moderator value 0 (the mean of standardized moderators, the reference level of nominal ones)."
+msgstr ""
+"Viktade likelihoodskattningar (WLE) av faktorerna i modellen %s, sparade i "
+"data. De använder varje observations modererade indikatorparametrar men inte "
+"de modererade faktormedelvärdena och faktorvarianserna. De är på faktorernas "
+"skala vid moderatorvärdet 0 (standardiserade moderatorers medelvärde, "
+"nominala moderatorers referensnivå)."
+
+msgid "The standard error of a WLE score is 1/√I, with I the test information at the score; this large-sample approximation is poor with few indicators or extreme response patterns."
+msgstr ""
+"Medelfelet för en WLE-poäng är 1/√I, där I är testinformationen vid poängen. "
+"Denna approximation för stora stickprov är dålig med få indikatorer eller "
+"extrema svarsmönster."
+
+msgid "Analysed cases without a score on a factor have no observed indicator of that factor, or no WLE was found for them."
+msgstr ""
+"Analyserade observationer som saknar faktorpoäng för en faktor har ingen "
+"observerad indikator för den faktorn, eller så kunde ingen WLE-skattning "
+"hittas för dem."
+
+msgid "Cases excluded from the analysis (a missing moderator value or no observed indicator) have no score."
+msgstr ""
+"Observationer som uteslutits ur analysen (saknat moderatorvärde eller ingen "
+"observerad indikator) saknar faktorpoäng."
+
+msgid "Configural"
+msgstr "Konfigural"
+
+msgid "Metric"
+msgstr "Metrisk"
+
+msgid "Scalar"
+msgstr "Skalär"
+
+msgid "Strict"
+msgstr "Strikt"
+
+msgid "Custom"
+msgstr "Anpassad"
+
+msgid "threshold spacing"
+msgstr "avstånd mellan tröskelvärden"
+
+msgid "factor correlation"
+msgstr "faktorkorrelation"
+
+msgid "The indicator types of factor '%s' do not match its indicators."
+msgstr ""
+"Indikatortyperna för faktorn ”%s” stämmer inte överens med dess indikatorer."
+
+msgid "Indicator '%s' is assigned with different types to different factors."
+msgstr "Indikatorn ”%s” är tilldelad med olika typer till olika faktorer."
+
+msgid "Indicator '%1$s' has type '%2$s'; only scale (continuous) and ordinal (categorical) indicators are supported."
+msgstr ""
+"Indikatorn ”%1$s” har typen ”%2$s”. Endast skalindikatorer (kontinuerliga) "
+"och ordinala indikatorer (kategoriska) stöds."
+
+msgid "The moderator types do not match the moderators."
+msgstr "Moderatortyperna stämmer inte överens med moderatorerna."
+
+msgid "Moderator '%s' must be a scale or nominal variable."
+msgstr "Moderatorn ”%s” måste vara en skalvariabel eller nominal variabel."
+
+msgid "The squared/cubic settings of moderator '%s' are invalid."
+msgstr ""
+"Inställningarna för kvadratiska eller kubiska termer för moderatorn ”%s” är "
+"ogiltiga."
+
+msgid "Variable '%s' cannot be both an indicator and a moderator."
+msgstr "Variabeln ”%s” kan inte vara både en indikator och en moderator."
+
+msgid "The setting of interaction term '%s' is invalid."
+msgstr "Inställningen för interaktionstermen ”%s” är ogiltig."
+
+msgid "The interaction term '%s' does not refer to two assigned moderators."
+msgstr "Interaktionstermen ”%s” avser inte två tilldelade moderatorer."
+
+msgid "The interaction term '%s' is ambiguous: it can refer to more than one pair of moderators. Rename a moderator whose name contains ':'."
+msgstr ""
+"Interaktionstermen ”%s” är tvetydig: den kan avse fler än ett moderatorpar. "
+"Byt namn på en moderator vars namn innehåller ”:”."
+
+msgid "The interaction term '%s' is included more than once."
+msgstr "Interaktionstermen ”%s” är inkluderad mer än en gång."
+
+msgid "The categorical indicator link must be logit or probit."
+msgstr "Länken för kategoriska indikatorer måste vara logit eller probit."
+
+msgid "The standard error choice is invalid."
+msgstr "Valet av medelfel är ogiltigt."
+
+msgid "The threshold spacing choice is invalid."
+msgstr "Valet av avstånd mellan tröskelvärden är ogiltigt."
+
+msgid "The indicator preprocessing choice is invalid."
+msgstr "Valet av förbehandling av indikatorer är ogiltigt."
+
+msgid "Model %s: its moderation settings are missing."
+msgstr "Modellen %s: modereringsinställningarna saknas."
+
+msgid "Model %s: its moderation settings occur more than once."
+msgstr "Modellen %s: modereringsinställningarna förekommer mer än en gång."
+
+msgid "Residual correlation: choose a second indicator; until then no residual correlation is modelled."
+msgstr ""
+"Residualkorrelation: välj en andra indikator. Tills dess modelleras ingen "
+"residualkorrelation."
+
+msgid "Residual correlation: '%s' is not an indicator of the model."
+msgstr "Residualkorrelation: ”%s” är inte en indikator i modellen."
+
+msgid "Residual correlation: choose two different indicators ('%s' is chosen twice)."
+msgstr ""
+"Residualkorrelation: välj två olika indikatorer (”%s” har valts två gånger)."
+
+msgid "Residual correlation: the sign must be positive or negative."
+msgstr "Residualkorrelation: tecknet måste vara positivt eller negativt."
+
+msgid "Model %1$s: unknown moderation settings '%2$s'."
+msgstr "Modellen %1$s: okända modereringsinställningar ”%2$s”."
+
+msgid "Model %1$s: the %2$s settings are missing or occur more than once."
+msgstr ""
+"Modellen %1$s: inställningarna för %2$s saknas eller förekommer mer än en "
+"gång."
+
+msgid "Model %s: a factor correlation setting exists, but correlations can only be moderated with exactly two factors."
+msgstr ""
+"Modellen %s: det finns en inställning för faktorkorrelation, men "
+"korrelationer kan endast modereras när det finns exakt två faktorer."
+
+msgid "Model %1$s: the settings for the %2$s are missing or occur more than once."
+msgstr ""
+"Modellen %1$s: inställningarna för %2$s saknas eller förekommer mer än en "
+"gång."
+
+msgid "Residual variances are not defined for categorical indicators; the setting for %s was ignored."
+msgstr ""
+"Residualvarianser är inte definierade för kategoriska indikatorer. "
+"Inställningen för %s ignorerades."
+
+msgid "Threshold spacing is not defined for continuous indicators; the setting for %s was ignored."
+msgstr ""
+"Avstånd mellan tröskelvärden är inte definierade för kontinuerliga "
+"indikatorer. Inställningen för %s ignorerades."
+
+msgid "Model %1$s: the %2$s setting '%3$s' refers to an indicator that is not assigned to any factor."
+msgstr ""
+"Modellen %1$s: inställningen ”%3$s” för %2$s avser en indikator som inte är "
+"tilldelad någon faktor."
+
+msgid "Model %1$s: the %2$s settings contain '%3$s' more than once."
+msgstr ""
+"Modellen %1$s: inställningarna för %2$s innehåller ”%3$s” mer än en gång."
+
+msgid "Model %1$s: the %2$s setting of '%3$s' is not a checkbox value."
+msgstr ""
+"Modellen %1$s: värdet för ”%3$s” i inställningen för %2$s är inte ett "
+"kryssrutevärde."
+
+msgid "Model %1$s: the %2$s settings contain '%3$s', which is not allowed there."
+msgstr ""
+"Modellen %1$s: inställningarna för %2$s innehåller ”%3$s”, vilket inte är "
+"tillåtet där."
+
+msgid "Model %1$s: the moderators of the %2$s setting of '%3$s' cannot be read."
+msgstr ""
+"Modellen %1$s: det går inte att läsa moderatorerna för ”%3$s” i "
+"inställningen för %2$s."
+
+msgid "Model %1$s: the %2$s settings have no row for indicator '%3$s'. Settings are never filled in from defaults. Remove '%3$s' from its factor and assign it again to rebuild the settings."
+msgstr ""
+"Modellen %1$s: inställningarna för %2$s saknar en rad för indikatorn ”%3$s”. "
+"Inställningar fylls aldrig i med standardvärden. Ta bort ”%3$s” från dess "
+"faktor och tilldela den igen för att återskapa inställningarna."
+
+msgid "Model %1$s: the %2$s setting '%3$s' does not refer to a current factor."
+msgstr ""
+"Modellen %1$s: inställningen ”%3$s” för %2$s avser ingen aktuell faktor."
+
+msgid "Model %1$s: the %2$s settings have no row for factor '%3$s'. Settings are never filled in from defaults."
+msgstr ""
+"Modellen %1$s: inställningarna för %2$s saknar en rad för faktorn ”%3$s”. "
+"Inställningar fylls aldrig i med standardvärden."
+
+msgid "Model %1$s: there must be exactly one factor correlation setting ('%2$s')."
+msgstr ""
+"Modellen %1$s: det måste finnas exakt en inställning för faktorkorrelation "
+"(”%2$s”)."
+
+msgid "Model %1$s: the factor correlation setting refers to '%2$s', which matches neither the current factor names ('%3$s') nor the current factor titles ('%4$s')."
+msgstr ""
+"Modellen %1$s: inställningen för faktorkorrelation avser ”%2$s”, vilket "
+"varken motsvarar de aktuella faktornamnen (”%3$s”) eller de aktuella "
+"faktorrubrikerna (”%4$s”)."
+
+msgid "Model %s: the factor correlation setting is not a checkbox value."
+msgstr ""
+"Modellen %s: inställningen för faktorkorrelation är inte ett kryssrutevärde."
+
+msgid "Prepare the data"
+msgstr "Förbered data"
+
+msgid "Use the level order from JASP"
+msgstr "Använd nivåordningen från JASP"
+
+msgid "Set the reference groups"
+msgstr "Ange referensgrupperna"
+
+msgid "Center the continuous indicators"
+msgstr "Centrera de kontinuerliga indikatorerna"
+
+msgid "Standardize the continuous indicators"
+msgstr "Standardisera de kontinuerliga indikatorerna"
+
+msgid "The single moderators cannot be written as code with these variable names."
+msgstr ""
+"De enskilda moderatorerna kan inte skrivas som kod med dessa variabelnamn."
+
+msgid "Specify the model"
+msgstr "Ange modellen"
+
+msgid "Fit the model and summarize the estimates"
+msgstr "Anpassa modellen och sammanfatta skattningarna"
+
+msgid "See Global Invariance Fit for the reason JASP could not fit this model."
+msgstr ""
+"Se Global invariansanpassning för orsaken till att JASP inte kunde anpassa "
+"modellen."
+
+msgid "Specify both factor indicator variables and moderator variables to run the analysis."
+msgstr ""
+"Ange både faktorindikatorvariabler och moderatorvariabler för att köra "
+"analysen."
+
+msgid "Check the 'Sync Analysis' box to run the analysis."
+msgstr "Markera rutan ”Starta/synkronisera analys” för att köra analysen."
+
+msgid "Group %1$s has %2$d cases with all indicators observed, not more than its %3$d indicators; it is not fitted."
+msgstr ""
+"Grupp %1$s har %2$d observationer med alla indikatorer observerade, vilket "
+"inte överstiger antalet indikatorer (%3$d). Modellen anpassas därför inte."
+
+msgid "The model for group %1$s could not be fitted: %2$s"
+msgstr "Modellen för grupp %1$s kunde inte anpassas: %2$s"
+
+msgid "The model for group %s did not converge."
+msgstr "Modellen för grupp %s konvergerade inte."
+
+msgid "Group %1$s: %2$s could not be computed."
+msgstr "Grupp %1$s: %2$s kunde inte beräknas."
+
+msgid "Group %s: the solution is not admissible (an estimated variance is negative, or a correlation matrix is not positive definite); interpret its fit with caution."
+msgstr ""
+"Grupp %s: lösningen är inte tillåten (en skattad varians är negativ eller en "
+"korrelationsmatris är inte positivt definit). Tolka anpassningen försiktigt."
+
+msgid "Group %s: its residual correlations are outside the possible range (the fit is numerically degenerate) and are not listed."
+msgstr ""
+"Grupp %s: residualkorrelationerna ligger utanför det möjliga intervallet "
+"(anpassningen är numeriskt degenererad) och visas inte i listan."
+
+msgid "%1$s has %2$s values; each value forms a group (group 1 has the lowest value)."
+msgstr ""
+"%1$s har %2$s värden. Varje värde bildar en grupp (grupp 1 har det lägsta "
+"värdet)."
+
+msgid "%1$s was split at its median (%2$s); group 1 has the lower values."
+msgstr "%1$s delades vid medianen (%2$s). Grupp 1 har de lägre värdena."
+
+msgid "%1$s was split at its quantiles (%2$s); group 1 has the lowest values."
+msgstr "%1$s delades vid kvantilerna (%2$s). Grupp 1 har de lägsta värdena."
+
+msgid "Because of tied values, %1$s forms %2$s instead of %3$s groups."
+msgstr "På grund av lika värden bildar %1$s %2$s grupper i stället för %3$s."
+
+msgid "Each group's model includes the residual correlation of %1$s and %2$s, as the MNLFA models do; this pair is not ranked among the largest residual correlations."
+msgstr ""
+"Varje grupps modell inkluderar residualkorrelationen mellan %1$s och %2$s, "
+"liksom MNLFA-modellerna. Detta par rangordnas inte bland de största "
+"residualkorrelationerna."
+
+msgid "Χ² (scaled)"
+msgstr "Χ² (skalad)"
+
+msgid "RMSEA (robust)"
+msgstr "RMSEA (robust)"
+
+msgid "RMSEA"
+msgstr "RMSEA"
+
+msgid "CFI (robust)"
+msgstr "CFI (robust)"
+
+msgid "CFI"
+msgstr "CFI"
+
+msgid "SRMR"
+msgstr "SRMR"
+
+msgid "Fit per Group Test"
+msgstr "Anpassningstest per grupp"
+
+msgid "CFA fit statistics computed separately for each group defined by the moderators, after removing the linear trends of the indicators in the continuous moderators within each group. This checks whether the factor model fits adequately within each group before testing invariance."
+msgstr ""
+"Mått på CFA-anpassning beräknade separat för varje grupp som definieras av "
+"moderatorerna, efter att indikatorernas linjära trender i de kontinuerliga "
+"moderatorerna tagits bort inom varje grupp. Detta kontrollerar att "
+"faktormodellen passar tillräckligt väl inom varje grupp innan invarians "
+"testas."
+
+msgid "Group Model"
+msgstr "Gruppmodell"
+
+msgid "No case has a value on every moderator, so there are no groups."
+msgstr ""
+"Ingen observation har ett värde för varje moderator, så det finns inga "
+"grupper."
+
+msgid "N"
+msgstr "N"
+
+msgid "Within each group, every indicator was regressed on %s and the model was fitted to the residuals. This removes changes of the item and factor means within a group, which the MNLFA models itself."
+msgstr ""
+"Inom varje grupp regresserades varje indikator på %s och modellen anpassades "
+"till residualerna. Detta tar bort förändringar av indikatorernas och "
+"faktorernas medelvärden inom en grupp, som MNLFA själv modellerar."
+
+msgid "Within each group, the model includes a regression of every indicator on %s (WLSMV). This removes changes of the item and factor means within a group, which the MNLFA models itself. Χ² is the scaled and shifted test statistic."
+msgstr ""
+"Inom varje grupp inkluderar modellen en regression av varje indikator på %s "
+"(WLSMV). Detta tar bort förändringar av indikatorernas och faktorernas "
+"medelvärden inom en grupp, som MNLFA själv modellerar. Χ² är den skalade och "
+"förskjutna teststatistikan."
+
+msgid "RMSEA and CFI are not available for ordinal indicators with moderators in the model, and uncorrected ones overstate fit."
+msgstr ""
+"RMSEA och CFI är inte tillgängliga för ordinala indikatorer med moderatorer "
+"i modellen, och okorrigerade värden överskattar anpassningen."
+
+msgid "With ordinal indicators, the model is estimated by WLSMV. Χ² is the scaled and shifted test statistic; RMSEA and CFI are the robust versions for categorical data, which approximate the values the data would give had they not been categorized."
+msgstr ""
+"Med ordinala indikatorer skattas modellen med WLSMV. Χ² är den skalade och "
+"förskjutna teststatistikan. RMSEA och CFI är de robusta versionerna för "
+"kategoriska data, som approximerar de värden data skulle ge om de inte hade "
+"kategoriserats."
+
+msgid "Largest Residual Correlations per Group"
+msgstr "Största residualkorrelationerna per grupp"
+
+msgid "The three largest residual correlations (observed minus model-implied) of each group's fit."
+msgstr ""
+"De tre största residualkorrelationerna (observerade minus modellimplicerade) "
+"för varje grupps anpassning."
+
+msgid "Indicator 1"
+msgstr "Indikator 1"
+
+msgid "Indicator 2"
+msgstr "Indikator 2"
+
+msgid "For each group, the table shows up to three correlation residuals (observed minus model-implied), ranked by absolute value with their signs retained. Large residuals may indicate local misfit. Differences in rankings across groups may reflect sampling variation."
+msgstr ""
+"För varje grupp visar tabellen upp till tre korrelationsresidualer "
+"(observerade minus modellimplicerade), rangordnade efter absolutvärde med "
+"tecknen bevarade. Stora residualer kan tyda på lokal bristande anpassning. "
+"Skillnader i rangordning mellan grupper kan bero på stickprovsvariation."
+
+msgid "Grouping variable has fewer than 3 observations in group %s"
+msgstr "Gruppvariabeln har färre än 3 observationer i grupp %s"
+
+msgid "Enter a model"
+msgstr "Ange en modell"
+
+msgid "Variable(s) in model syntax not recognized: %s"
+msgstr "Variabler i modellsyntaxen känns inte igen: %s"
+
+msgid "Using '~~' is not supported for composite covariances. Try '~' instead"
+msgstr "”~~” stöds inte för kovarianser mellan kompositer. Prova ”~” i stället"
+
+msgid "Using '~~' is not supported. Try '~' instead"
+msgstr "”~~” stöds inte. Prova ”~” i stället"
+
+msgid "Estimation failed Message: %s"
+msgstr "Skattningen misslyckades. Meddelande: %s"
+
+msgid "Estimation failed! Message: Model %s did not converge!"
+msgstr "Skattningen misslyckades! Meddelande: Modellen %s konvergerade inte!"
+
+msgid "Overall model fit test using bootstrap-based distance measures. The test statistic is compared to a critical value obtained from bootstrapping. If the test statistic exceeds the critical value, the model is rejected at the chosen significance level."
+msgstr ""
+"Övergripande modellanpassningstest med bootstrapbaserade avståndsmått. "
+"Teststatistikan jämförs med ett kritiskt värde från bootstrap. Om "
+"teststatistikan överstiger det kritiska värdet förkastas modellen vid den "
+"valda signifikansnivån."
+
+msgid "Group"
+msgstr "Grupp"
+
+msgid "Distance Measure"
+msgstr "Avståndsmått"
+
+msgid "Test Statistic"
+msgstr "Teststatistika"
+
+msgid "Critical Value (%s%% Quantile)"
+msgstr "Kritiskt värde (%s %%-kvantil)"
+
+msgid "Model selection criteria could not be computed: %s"
+msgstr "Modellvalskriterier kunde inte beräknas: %s"
+
+msgid "Model selection criteria could not be computed for group %1$s: %2$s"
+msgstr "Modellvalskriterier kunde inte beräknas för grupp %1$s: %2$s"
+
+msgid "At least one result is inadmissible."
+msgstr "Minst ett resultat är otillåtet."
+
+msgid "Denotes the fit of the model including a saturated structural model."
+msgstr ""
+"Betecknar anpassningen av modellen inklusive en mättad strukturell modell."
+
+msgid "Parameter estimates for the PLS-SEM model, including outer weights, outer loadings, inner model path coefficients, total effects, and residual correlations."
+msgstr ""
+"Parameterskattningar för PLS-SEM-modellen, inklusive yttre vikter, yttre "
+"laddningar, stigkoefficienter i den inre modellen, totala effekter och "
+"residualkorrelationer."
+
+msgid "Weights"
+msgstr "Vikter"
+
+msgid "Outer weights relating observed indicators to their composite constructs. Weights determine how indicators are combined to form construct scores and reflect each indicator's relative contribution."
+msgstr ""
+"Yttre vikter som relaterar observerade indikatorer till deras "
+"kompositkonstrukt. Vikterna bestämmer hur indikatorerna kombineras till "
+"konstruktvärden och återspeglar varje indikators relativa bidrag."
+
+msgid "Construct"
+msgstr "Konstrukt"
+
+msgid "Outer loadings (correlations) between indicators and their constructs. Loadings above 0.708 indicate that the construct explains more than 50%% of the indicator's variance."
+msgstr ""
+"Yttre laddningar (korrelationer) mellan indikatorer och deras konstrukt. "
+"Laddningar över 0,708 innebär att konstruktet förklarar mer än 50 %% av "
+"indikatorns varians."
+
+msgid "Regression Coefficients"
+msgstr "Regressionskoefficienter"
+
+msgid "Inner model path coefficients between constructs. The f² effect size indicates the substantive impact of removing each predictor: 0.02 (small), 0.15 (medium), 0.35 (large)."
+msgstr ""
+"Stigkoefficienter mellan konstrukt i den inre modellen. Effektstorleken f² "
+"anger den faktiska betydelsen av att ta bort varje prediktor: 0,02 (liten), "
+"0,15 (medelstor), 0,35 (stor)."
+
+msgid "Outcome"
+msgstr "Utfall"
+
+msgid "Total effects combining direct and all indirect paths between constructs."
+msgstr ""
+"Totala effekter som kombinerar direkta och alla indirekta stigar mellan "
+"konstrukt."
+
+msgid "Residual Correlations"
+msgstr "Residualkorrelationer"
+
+msgid "Residual correlations between indicators after accounting for the construct model. These represent correlated measurement errors between indicator pairs."
+msgstr ""
+"Residualkorrelationer mellan indikatorer efter att hänsyn tagits till "
+"konstruktmodellen. De representerar korrelerade mätfel mellan indikatorpar."
+
+msgid "VIF"
+msgstr "VIF"
+
+msgid "VIF could not be computed."
+msgstr "VIF kunde inte beräknas."
+
+msgid "Endogenous Indicator Prediction"
+msgstr "Prediktion av endogena indikatorer"
+
+msgid "Cross-validated prediction of endogenous indicators using PLSpredict. The prediction metrics assess how well the PLS-SEM model predicts indicator scores out of sample."
+msgstr ""
+"Korsvaliderad prediktion av endogena indikatorer med PLSpredict. "
+"Prediktionsmåtten bedömer hur väl PLS-SEM-modellen predikterar "
+"indikatorvärden utanför stickprovet."
+
+msgid "Prediction Metrics"
+msgstr "Prediktionsmått"
+
+msgid "MAE (mean absolute error), RMSE (root mean squared error), and Q² prediction metrics for endogenous indicators. Q² > 0 indicates that prediction error is less than using the training sample mean. When benchmarks are included, lower MAE/RMSE than the benchmark suggests the PLS-SEM model predicts better."
+msgstr ""
+"Prediktionsmåtten MAE (genomsnittligt absolut fel), RMSE "
+"(rotmedelkvadratfel) och Q² för endogena indikatorer. Q² > 0 innebär att "
+"prediktionsfelet är mindre än när träningsstickprovets medelvärde används. "
+"När jämförelsemodeller ingår tyder lägre MAE/RMSE än jämförelsemodellens på "
+"att PLS-SEM-modellen predikterar bättre."
+
+msgid "Target MAE"
+msgstr "Målmodellens MAE"
+
+msgid "LM MAE"
+msgstr "LM:s MAE"
+
+msgid "GSCA MAE"
+msgstr "GSCA:s MAE"
+
+msgid "PCA MAE"
+msgstr "PCA:s MAE"
+
+msgid "MAXVAR MAE"
+msgstr "MAXVAR:s MAE"
+
+msgid "Target RMSE"
+msgstr "Målmodellens RMSE"
+
+msgid "LM RMSE"
+msgstr "LM:s RMSE"
+
+msgid "GSCA RMSE"
+msgstr "GSCA:s RMSE"
+
+msgid "PCA RMSE"
+msgstr "PCA:s RMSE"
+
+msgid "MAXVAR RMSE"
+msgstr "MAXVAR:s RMSE"
+
+msgid "Target Q2 Prediction"
+msgstr "Målmodellens Q² för prediktion"
+
+msgid "There are not enough observations for each k-fold, try setting 'cross-validation k-folds' to a lower number"
+msgstr ""
+"Det finns inte tillräckligt många observationer i varje del av "
+"korsvalideringen. Prova ett lägre värde för ”Antal delar i korsvalideringen”"
+
+msgid "Are all indicator variables set to 'scale'?"
+msgstr "Är alla indikatorvariabler inställda som skalvariabler?"
+
+msgid "Prediction failed Message: %1$s"
+msgstr "Prediktionen misslyckades. Meddelande: %1$s"
+
+msgid "Additional Fit Measures"
+msgstr "Ytterligare anpassningsmått"
+
+msgid "Additional model fit measures for PLS-SEM. Includes CFI, GFI, RMSEA, SRMR for the model-implied indicator correlation matrix, Goodness-of-Fit (GoF) as geometric mean of AVE and R², and bootstrap-based distance measures (dG, dL, dML)."
+msgstr ""
+"Ytterligare mått på modellanpassning för PLS-SEM. Omfattar CFI, GFI, RMSEA "
+"och SRMR för den modellimplicerade indikatorkorrelationsmatrisen, GoF som "
+"geometriskt medelvärde av AVE och R² samt bootstrapbaserade avståndsmått "
+"(dG, dL, dML)."
+
+msgid "Hoelter's critical N (CN)"
+msgstr "Hoelters kritiska N (CN)"
+
+msgid "Root mean square residual covariance (RMS theta)"
+msgstr "Rotmedelkvadrat för residualkovarianser (RMS theta)"
+
+msgid "Goodness of Fit (GoF)"
+msgstr "Anpassningsmått (GoF)"
+
+msgid "Geodesic distance"
+msgstr "Geodetiskt avstånd"
+
+msgid "Squared Euclidean distance"
+msgstr "Kvadrerat euklidiskt avstånd"
+
+msgid "Maximum likelihood-based distance"
+msgstr "Maximum likelihood-baserat avstånd"
+
+msgid "Model assessment could not be computed: %s"
+msgstr "Modellbedömningen kunde inte beräknas: %s"
+
+msgid "Model assessment could not be computed for group %1$s: %2$s"
+msgstr "Modellbedömningen kunde inte beräknas för grupp %1$s: %2$s"
+
+msgid "R² and adjusted R² for each endogenous construct. R² represents the proportion of variance in the construct explained by its predictors in the structural model. Values of 0.75, 0.50, and 0.25 are considered substantial, moderate, and weak."
+msgstr ""
+"R² och justerat R² för varje endogent konstrukt. R² representerar den andel "
+"av variansen i konstruktet som förklaras av dess prediktorer i den "
+"strukturella modellen. Värdena 0,75, 0,50 och 0,25 betraktas som hög, "
+"måttlig respektive låg förklaringsgrad."
+
+msgid "R²"
+msgstr "R²"
+
+msgid "Adjusted R²"
+msgstr "Justerat R²"
+
+msgid "Reliability Measures"
+msgstr "Reliabilitetsmått"
+
+msgid "Construct reliability measures. Cronbach's α assumes equal indicator weights (tau-equivalence). Jöreskog's ρ uses the outer loadings and is the preferred measure for PLS-SEM. Dijkstra-Henseler's ρ_A is a consistent reliability estimate. Values above 0.70 indicate acceptable reliability."
+msgstr ""
+"Reliabilitetsmått för konstrukt. Cronbachs α förutsätter tau-ekvivalens "
+"(lika faktorladdningar). Jöreskogs ρ använder de yttre laddningarna och är "
+"det föredragna måttet för PLS-SEM. Dijkstra–Henselers ρ_A är en konsistent "
+"reliabilitetsskattning. Värden över 0,70 tyder på acceptabel reliabilitet."
+
+msgid "Latent"
+msgstr "Latent"
+
+msgid "Cronbach's %s"
+msgstr "Cronbachs %s"
+
+msgid "J%1$sreskog's %2$s"
+msgstr "J%1$sreskogs %2$s"
+
+msgid "Dijkstra-Henseler's %s"
+msgstr "Dijkstra–Henselers %s"
+
+msgid "Correlation Tables"
+msgstr "Korrelationstabeller"
+
+msgid "Observed and model-implied correlation matrices for indicators and constructs. Comparing observed and implied matrices helps assess model fit at the indicator and construct level."
+msgstr ""
+"Observerade och modellimplicerade korrelationsmatriser för indikatorer och "
+"konstrukt. Jämförelse av observerade och modellimplicerade matriser hjälper "
+"till att bedöma modellanpassningen på indikator- och konstruktnivå."
+
+msgid "Observed Indicator Correlation Matrix"
+msgstr "Observerad indikatorkorrelationsmatris"
+
+msgid "Sample correlation matrix of the observed indicator variables."
+msgstr ""
+"Stickprovets korrelationsmatris för de observerade indikatorvariablerna."
+
+msgid "Implied Indicator Correlation Matrix"
+msgstr "Modellimplicerad indikatorkorrelationsmatris"
+
+msgid "Model-implied correlation matrix of the indicator variables. Closeness to the observed matrix indicates good model fit at the indicator level."
+msgstr ""
+"Modellimplicerad korrelationsmatris för indikatorvariablerna. God "
+"överensstämmelse med den observerade matrisen tyder på god modellanpassning "
+"på indikatornivå."
+
+msgid "Observed Construct Correlation Matrix"
+msgstr "Observerad korrelationsmatris för konstrukt"
+
+msgid "Sample correlation matrix of the composite construct scores."
+msgstr "Stickprovets korrelationsmatris för kompositkonstruktvärdena."
+
+msgid "Implied Construct Correlation Matrix"
+msgstr "Modellimplicerad korrelationsmatris för konstrukt"
+
+msgid "Model-implied correlation matrix of the constructs. Closeness to the observed construct correlations indicates good structural model fit."
+msgstr ""
+"Modellimplicerad korrelationsmatris för konstrukten. God överensstämmelse "
+"med de observerade konstruktens korrelationer tyder på god anpassning av den "
+"strukturella modellen."
+
+msgid "Sample correlation matrix of the observed indicator variables, shown per group."
+msgstr ""
+"Stickprovets korrelationsmatris för de observerade indikatorvariablerna, "
+"visad per grupp."
+
+msgid "Model-implied correlation matrix of the indicator variables, shown per group."
+msgstr ""
+"Modellimplicerad korrelationsmatris för indikatorvariablerna, visad per "
+"grupp."
+
+msgid "Sample correlation matrix of the composite construct scores, shown per group."
+msgstr ""
+"Stickprovets korrelationsmatris för kompositkonstruktvärdena, visad per "
+"grupp."
+
+msgid "Model-implied correlation matrix of the constructs, shown per group."
+msgstr "Modellimplicerad korrelationsmatris för konstrukten, visad per grupp."
+
+msgid "Implied indicator correlations could not be computed: %s"
+msgstr "Modellimplicerade indikatorkorrelationer kunde inte beräknas: %s"
+
+msgid "Implied construct correlations could not be computed: %s"
+msgstr ""
+"Modellimplicerade korrelationer mellan konstrukt kunde inte beräknas: %s"
+
+msgid "Column name %s already exists in the dataset"
+msgstr "Kolumnnamnet %s finns redan i datamängden"
+
+msgid "Mean structure can not be included when data is variance-covariance matrix"
+msgstr ""
+"Medelvärdesstruktur kan inte inkluderas när data är en varians-"
+"kovariansmatris"
+
+msgid "Please set the sample size!"
+msgstr "Ange stickprovsstorleken!"
+
+msgid "Multiple group analysis not supported when data is variance-covariance matrix"
+msgstr "Flergruppsanalys stöds inte när data är en varians-kovariansmatris"
+
+msgid "Not more cases than number of variables. Is your data a variance-covariance matrix?"
+msgstr "Antalet observationer är inte större än antalet variabler. Är dina data en varians-kovariansmatris?"
+
+msgid "When conditioning estimation on exogenous covariates, the 'Exogenous covariate(s) fixed' box must be checked."
+msgstr ""
+"När skattningen betingas på exogena kovariater måste rutan ”Exogena "
+"kovariater fixerade” vara markerad."
+
+msgid "Bootstrapped standard errors are not yet available when 'Condition on exogenous covariate(s)' box is checked."
+msgstr ""
+"Bootstrapbaserade medelfel är ännu inte tillgängliga när rutan ”Betinga på "
+"exogena kovariater” är markerad."
+
+msgid "Only %1$d of %2$d bootstrap samples succeeded. Standard errors require at least two successful samples. Check model convergence and increase the number of bootstrap samples."
+msgstr ""
+"Endast %1$d av %2$d bootstrapstickprov lyckades. Medelfel kräver minst två "
+"lyckade stickprov. Kontrollera modellens konvergens och öka antalet "
+"bootstrapstickprov."
+
+msgid "Invalid model specification. Did you pass a variable name as a string?"
+msgstr "Ogiltig modellspecifikation. Angav du ett variabelnamn som en sträng?"
+
+msgid "One or more variables are constants or contain only missing values."
+msgstr ""
+"En eller flera variabler är konstanta eller innehåller endast saknade värden."
+
+msgid "FIML is unavailable for models with ordered outcomes. Under Missing data handling, select Listwise deletion or another method compatible with your model."
+msgstr ""
+"FIML är inte tillgängligt för modeller med ordinala utfall. Välj ”Uteslut "
+"observationer med saknade värden” under Hantering av saknade data eller en "
+"annan metod som är förenlig med modellen."
+
+msgid "Estimation failed. Message: %s"
+msgstr "Skattningen misslyckades. Meddelande: %s"
+
+msgid "Estimation failed! Message: %s did not converge!"
+msgstr "Skattningen misslyckades! Meddelande: %s konvergerade inte!"
+
+msgid "Estimation failed! Message: %s has negative degrees of freedom."
+msgstr "Skattningen misslyckades! Meddelande: %s har negativa frihetsgrader."
+
+msgid "Bootstrapping failed for model '%1$s'. %2$s"
+msgstr "Bootstrap misslyckades för modellen ”%1$s”. %2$s"
+
+msgid "The data is not a symmetric covariance matrix. It needs one row and one column per variable, in the same order."
+msgstr ""
+"Data är inte en symmetrisk kovariansmatris. Det krävs en rad och en kolumn "
+"per variabel, i samma ordning."
+
+msgid "Model fit statistics including AIC, BIC, number of parameters, and a chi-square test for exact fit. A non-significant chi-square suggests the model fits the data well, though this test is sensitive to sample size."
+msgstr ""
+"Mått på modellanpassning, inklusive AIC, BIC, antal parametrar och ett chi-"
+"tvåtest av exakt anpassning. Ett icke-signifikant chi-tvåvärde tyder på att "
+"modellen passar data väl, men testet är känsligt för stickprovsstorleken."
+
+msgid "n(Observations)"
+msgstr "Antal observationer"
+
+msgid "Total"
+msgstr "Totalt"
+
+msgid "n(Parameters)"
+msgstr "Antal parametrar"
+
+msgid "Free"
+msgstr "Fria"
+
+msgid "Baseline test"
+msgstr "Basmodellstest"
+
+msgid "Difference test"
+msgstr "Differenstest"
+
+msgid "%1$sdf"
+msgstr "%1$sdf"
+
+msgid "Model '%1$s' used %2$d of %3$d bootstrap samples. The other fits failed or did not converge. Interpret the standard errors and confidence intervals with caution."
+msgstr ""
+"Modellen ”%1$s” använde %2$d av %3$d bootstrapstickprov. Övriga anpassningar "
+"misslyckades eller konvergerade inte. Tolka medelfel och konfidensintervall "
+"försiktigt."
+
+msgid "%sFitting the model resulted in warnings. Check the 'Show warnings' box in the Output Options to see the warnings."
+msgstr ""
+"%sModellanpassningen gav varningar. Markera rutan ”Visa varningar” under "
+"Resultatalternativ för att se varningarna."
+
+msgid "A total of %g cases were removed due to missing values."
+msgstr "Totalt %g observationer togs bort på grund av saknade värden."
+
+msgid "Model test is %s."
+msgstr "Modelltestet är %s."
+
+msgid "Information matrix is %s."
+msgstr "Informationsmatrisen är %s."
+
+msgid "Standard errors are %s."
+msgstr "Medelfelen är %s."
+
+msgid "%s The AIC, BIC and additional information criteria are only available with ML-type estimators."
+msgstr ""
+"%s AIC, BIC och ytterligare informationskriterier är endast tillgängliga med "
+"ML-baserade skattningsmetoder."
+
+msgid "all"
+msgstr "alla"
+
+msgid "<b>Warnings:</b> %s"
+msgstr "<b>Varningar:</b> %s"
+
+msgid "Parameter estimates from the structural equation model, organized by type: factor loadings, regression coefficients, variances, covariances, and additional parameters."
+msgstr ""
+"Parameterskattningar från den strukturella ekvationsmodellen, ordnade efter "
+"typ: faktorladdningar, regressionskoefficienter, varianser, kovarianser och "
+"ytterligare parametrar."
+
+msgid "Factor Loadings"
+msgstr "Faktorladdningar"
+
+msgid "Factor loadings from the measurement model (=~ operator). Each loading reflects how strongly a latent variable is related to its observed indicator. The first indicator loading is typically fixed to 1 to set the scale of the latent variable."
+msgstr ""
+"Faktorladdningar från mätmodellen (operatorn =~). Varje laddning återspeglar "
+"hur starkt en latent variabel är relaterad till sin observerade indikator. "
+"Den första indikatorns laddning fixeras vanligen till 1 för att bestämma den "
+"latenta variabelns skala."
+
+msgid "Regression coefficients from the structural part of the model (~ operator). These represent directed effects of predictors on outcomes among latent and/or observed variables."
+msgstr ""
+"Regressionskoefficienter från modellens strukturella del (operatorn ~). De "
+"representerar riktade effekter av prediktorer på utfall bland latenta och/"
+"eller observerade variabler."
+
+msgid "Estimated variances of the latent variables. For exogenous latent variables these are total variances; for endogenous latent variables these are residual variances (the variance not explained by predictors)."
+msgstr ""
+"Skattade varianser för de latenta variablerna. För exogena latenta variabler "
+"är dessa totala varianser. För endogena latenta variabler är de "
+"residualvarianser (varians som inte förklaras av prediktorer)."
+
+msgid "Factor Covariances"
+msgstr "Faktorkovarianser"
+
+msgid "Estimated covariances between latent variables (~~ operator). These represent undirected associations between latent variables."
+msgstr ""
+"Skattade kovarianser mellan latenta variabler (operatorn ~~). De "
+"representerar oriktade samband mellan latenta variabler."
+
+msgid "Residual variances of the observed variables: the variance not explained by the latent variables. Negative residual variances (Heywood cases) may indicate model misspecification."
+msgstr ""
+"Residualvarianser för de observerade variablerna: varians som inte förklaras "
+"av de latenta variablerna. Negativa residualvarianser (Heywood-fall) kan "
+"tyda på felspecificering av modellen."
+
+msgid "Residual Covariances"
+msgstr "Residualkovarianser"
+
+msgid "Residual covariances between observed variables (~~ operator). These represent correlated errors, i.e., shared variance between indicators not accounted for by the latent variables."
+msgstr ""
+"Residualkovarianser mellan observerade variabler (operatorn ~~). De "
+"representerar korrelerade fel, det vill säga gemensam varians mellan "
+"indikatorer som inte förklaras av de latenta variablerna."
+
+msgid "Intercept (mean) parameters for observed and latent variables in the mean structure. For observed variables, these are the expected values when all predictors are zero."
+msgstr ""
+"Interceptparametrar (medelvärden) för observerade och latenta variabler i "
+"medelvärdesstrukturen. För observerade variabler är dessa de förväntade "
+"värdena när alla prediktorer är noll."
+
+msgid "Missing data method 'FIML' forces meanstructure."
+msgstr "Metoden FIML för saknade data kräver en medelvärdesstruktur."
+
+msgid "Threshold parameters for ordinal observed variables. These define the cut-points on the underlying continuous distribution that separate the observed categories."
+msgstr ""
+"Tröskelparametrar för ordinala observerade variabler. De definierar de "
+"gränser i den underliggande kontinuerliga fördelningen som skiljer de "
+"observerade kategorierna åt."
+
+msgid "Defined Parameters"
+msgstr "Definierade parametrar"
+
+msgid "User-defined parameters specified with the := operator. These are functions of existing model parameters, such as indirect effects or sums of coefficients. Standard errors use the delta method unless bootstrap standard errors are requested."
+msgstr ""
+"Användardefinierade parametrar angivna med operatorn :=. De är funktioner av "
+"befintliga modellparametrar, till exempel indirekta effekter eller summor av "
+"koefficienter. Medelfel beräknas med deltametoden om inte bootstrapbaserade "
+"medelfel begärs."
+
+msgid "Name"
+msgstr "Namn"
+
+msgid "Indirect Effects"
+msgstr "Indirekta effekter"
+
+msgid "Indirect effects of predictors on outcomes transmitted through mediating variables. These are computed as the product of the path coefficients along the indirect pathway."
+msgstr ""
+"Indirekta effekter av prediktorer på utfall som förmedlas via "
+"mediatorvariabler. De beräknas som produkten av stigkoefficienterna längs "
+"den indirekta vägen."
+
+msgid "Total effects combining direct and all indirect effects of predictors on outcomes."
+msgstr ""
+"Totala effekter som kombinerar prediktorernas direkta och alla indirekta "
+"effekter på utfallen."
+
+msgid "Bias-corrected confidence intervals could not be computed. Increase the number of bootstrap samples or select Percentile intervals."
+msgstr ""
+"Biasjusterade konfidensintervall kunde inte beräknas. Öka antalet "
+"bootstrapstickprov eller välj percentilintervall."
+
+msgid "Additional model fit indices and information criteria for evaluating overall model quality."
+msgstr ""
+"Ytterligare modellanpassningsindex och informationskriterier för att "
+"utvärdera modellens övergripande kvalitet."
+
+msgid "Model fit indices including incremental indices (CFI, TLI, NFI), absolute indices (RMSEA, SRMR, GFI), and information criteria (AIC, BIC). Common guidelines: CFI/TLI > .95, RMSEA < .06, SRMR < .08 indicate good fit, though these should be interpreted cautiously."
+msgstr ""
+"Modellanpassningsindex, inklusive inkrementella index (CFI, TLI, NFI), "
+"absoluta index (RMSEA, SRMR, GFI) och informationskriterier (AIC, BIC). "
+"Vanliga riktlinjer är att CFI/TLI > 0,95, RMSEA < 0,06 och SRMR < 0,08 tyder "
+"på god anpassning, men de bör tolkas försiktigt."
+
+msgid "Fit indices are based on the scaled test statistic."
+msgstr "Anpassningsindex bygger på den skalade teststatistikan."
+
+msgid "Fit indices are based on the %s test statistic."
+msgstr "Anpassningsindex bygger på teststatistikan %s."
+
+msgid "T-Size Fit Indices"
+msgstr "T-size-anpassningsindex"
+
+msgid "T-size equivalence testing fit indices (Marcoulides & Yuan, 2017). These provide data-driven cutoff values for CFI and RMSEA that replace conventional rules of thumb. The poor-fair and fair-close limits define ranges for interpreting fit."
+msgstr ""
+"Anpassningsindex för ekvivalenstestning med T-size (Marcoulides och Yuan, "
+"2017). De ger databaserade gränsvärden för CFI och RMSEA som ersätter "
+"traditionella tumregler. Gränserna dålig–måttlig och måttlig–nära anpassning "
+"definierar intervall för tolkning av anpassningen."
+
+msgid "Poor-fair limit"
+msgstr "Gräns mellan dålig och måttlig anpassning"
+
+msgid "Fair-close limit"
+msgstr "Gräns mellan måttlig och nära anpassning"
+
+msgid "T-size statistics are computed for <i>%s = 0.05</i>."
+msgstr "T-size-statistiken beräknas för <i>%s = 0,05</i>."
+
+msgid "Proportion of variance in each endogenous variable explained by its predictors in the model. Values range from 0 to 1, with higher values indicating more variance explained."
+msgstr ""
+"Andel av variansen i varje endogen variabel som förklaras av dess "
+"prediktorer i modellen. Värdena ligger mellan 0 och 1, där högre värden "
+"innebär mer förklarad varians."
+
+msgid "Average Variance Extracted"
+msgstr "Genomsnittlig extraherad varians"
+
+msgid "Average Variance Extracted (AVE) measures the amount of variance captured by a latent construct relative to measurement error. AVE values above 0.5 indicate adequate convergent validity, meaning the construct explains more than half the variance of its indicators."
+msgstr ""
+"Genomsnittlig extraherad varians (AVE) mäter den varians som ett latent "
+"konstrukt fångar i förhållande till mätfel. AVE-värden över 0,5 tyder på "
+"tillräcklig konvergent validitet, vilket innebär att konstruktet förklarar "
+"mer än hälften av sina indikatorers varians."
+
+msgid "AVE"
+msgstr "AVE"
+
+msgid "Average variance extracted requires a model with at least one latent variable."
+msgstr ""
+"Genomsnittlig extraherad varians kräver en modell med minst en latent "
+"variabel."
+
+msgid "Reliability"
+msgstr "Reliabilitet"
+
+msgid "Composite reliability coefficients for each latent construct. Coefficient α (alpha) assumes tau-equivalence (equal loadings), while coefficient ω (omega) allows for congeneric indicators (unequal loadings) and is generally preferred. Values above 0.7 are commonly considered acceptable."
+msgstr ""
+"Koefficienter för sammansatt reliabilitet för varje latent konstrukt. "
+"Koefficienten α (alfa) förutsätter tau-ekvivalens (lika laddningar), medan "
+"koefficienten ω (omega) tillåter kongeneriska indikatorer (olika laddningar) "
+"och vanligen föredras. Värden över 0,7 betraktas ofta som acceptabla."
+
+msgid "Coefficient α"
+msgstr "Koefficient α"
+
+msgid "Coefficient ω"
+msgstr "Koefficient ω"
+
+msgid "Reliability requires a model with at least one latent variable."
+msgstr "Reliabilitet kräver en modell med minst en latent variabel."
+
+msgid "Measurement-model reliability is not yet supported with grouping; default omega values are shown."
+msgstr ""
+"Mätmodellens reliabilitet stöds ännu inte med gruppindelning. Standardvärden "
+"för omega visas."
+
+msgid "Heterotrait-Monotrait Ratio"
+msgstr "Heterotrait-monotrait-kvot"
+
+msgid "Heterotrait-Monotrait (HTMT) ratio of correlations for assessing discriminant validity. HTMT values below 0.85 (conservative) or 0.90 (liberal) suggest that constructs are empirically distinct from each other."
+msgstr ""
+"Heterotrait-monotrait-kvoten (HTMT) för korrelationer används för att bedöma "
+"diskriminant validitet. HTMT-värden under 0,85 (konservativt) eller 0,90 "
+"(liberalt) tyder på att konstrukten är empiriskt åtskilda."
+
+msgid "The heterotrait-monotrait ratio requires a model with at least two latent variables."
+msgstr ""
+"Heterotrait-monotrait-kvoten kräver en modell med minst två latenta "
+"variabler."
+
+msgid "Mardia's Coefficients"
+msgstr "Mardias koefficienter"
+
+msgid "Mardia's multivariate skewness and kurtosis coefficients for assessing whether the data meet the multivariate normality assumption. Significant values suggest non-normality, which may affect chi-square tests and standard errors under ML estimation."
+msgstr ""
+"Mardias koefficienter för multivariat skevhet och kurtosis används för att "
+"bedöma om data uppfyller antagandet om multivariat normalitet. Signifikanta "
+"värden tyder på avvikelser från normalfördelning, vilket kan påverka chi-"
+"tvåtest och medelfel vid ML-skattning."
+
+msgid "Coefficient"
+msgstr "Koefficient"
+
+msgid "z"
+msgstr "z"
+
+msgid "Multivariate skewness and kurtosis calculated for observed variables from all models."
+msgstr ""
+"Multivariat skevhet och kurtosis beräknade för observerade variabler från "
+"alla modeller."
+
+msgid "Not all used variables are continuous: Mardia's coefficients not available."
+msgstr ""
+"Alla använda variabler är inte kontinuerliga. Mardias koefficienter är inte "
+"tillgängliga."
+
+msgid "The data covariance matrix could not be inverted: Mardia's coefficients not available."
+msgstr ""
+"Datas kovariansmatris kunde inte inverteras. Mardias koefficienter är inte "
+"tillgängliga."
+
+msgid "Skewness"
+msgstr "Skevhet"
+
+msgid "Kurtosis"
+msgstr "Kurtosis"
+
+msgid "Covariance Tables"
+msgstr "Kovarianstabeller"
+
+msgid "Observed, model-implied, and residual covariance matrices. Comparing these matrices helps evaluate local model fit."
+msgstr ""
+"Observerade och modellimplicerade kovariansmatriser samt "
+"residualkovariansmatriser. Jämförelse av dessa matriser hjälper till att "
+"utvärdera lokal modellanpassning."
+
+msgid "Observed Covariance Matrix"
+msgstr "Observerad kovariansmatris"
+
+msgid "Sample covariance matrix of the observed variables used for model estimation."
+msgstr ""
+"Stickprovets kovariansmatris för de observerade variabler som används vid "
+"modellskattningen."
+
+msgid "Model-implied covariance matrix derived from the estimated parameters. Close correspondence with the observed covariance matrix indicates good model fit."
+msgstr ""
+"Modellimplicerad kovariansmatris härledd från de skattade parametrarna. God "
+"överensstämmelse med den observerade kovariansmatrisen tyder på god "
+"modellanpassning."
+
+msgid "Difference between the observed and model-implied covariance matrices. Small residuals indicate that the model reproduces the observed covariances well."
+msgstr ""
+"Skillnaden mellan de observerade och modellimplicerade kovariansmatriserna. "
+"Små residualer tyder på att modellen återger de observerade kovarianserna "
+"väl."
+
+msgid "Standardized Residual Covariance Matrix"
+msgstr "Standardiserad residualkovariansmatris"
+
+msgid "Standardized residual covariances. Values exceeding |2| may indicate localized areas of poor fit for specific pairs of variables."
+msgstr ""
+"Standardiserade residualkovarianser. Värden som överstiger |2| kan tyda på "
+"lokala områden med dålig anpassning för specifika variabelpar."
+
+msgid "The standardized residual covariance table is currently unavailable when the error calculation method is 'Bootstrap'"
+msgstr ""
+"Tabellen med standardiserade residualkovarianser är för närvarande inte "
+"tillgänglig när metoden för felberäkning är ”Bootstrap”"
+
+msgid "The standardized residual covariance matrix could not be computed"
+msgstr "Den standardiserade residualkovariansmatrisen kunde inte beräknas"
+
+msgid "The standardized residual covariance tables are currently unavailable when the error calculation method is 'Bootstrap'"
+msgstr ""
+"Tabellerna med standardiserade residualkovarianser är för närvarande inte "
+"tillgängliga när metoden för felberäkning är ”Bootstrap”"
+
+msgid "The standardized residual covariance matrices could not be computed"
+msgstr "De standardiserade residualkovariansmatriserna kunde inte beräknas"
+
+msgid "Modification Indices"
+msgstr "Modifikationsindex"
+
+msgid "Modification indices (MI) estimate the expected decrease in the model chi-square statistic if a currently fixed parameter were freed. The expected parameter change (EPC) indicates the approximate value of the freed parameter."
+msgstr ""
+"Modifikationsindex (MI) skattar den förväntade minskningen av modellens chi-"
+"tvåstatistika om en nu fixerad parameter frigörs. Den förväntade "
+"parameterförändringen (EPC) anger den frigjorda parameterns ungefärliga "
+"värde."
+
+msgid "MI is the expected chi-square decrease if a fixed parameter is freed. EPC is the expected parameter change. SEPC columns show standardized versions (lv = latent only, all = fully, nox = excluding exogenous observed)."
+msgstr ""
+"MI är den förväntade minskningen av chi-tvåvärdet om en fixerad parameter "
+"frigörs. EPC är den förväntade parameterförändringen. SEPC-kolumner visar "
+"standardiserade versioner (lv = endast latenta variabler, all = fullständig, "
+"nox = utan exogena observerade variabler)."
+
+msgid "MI"
+msgstr "MI"
+
+msgid "EPC"
+msgstr "EPC"
+
+msgid "SEPC (lv)"
+msgstr "SEPC (lv)"
+
+msgid "SEPC (all)"
+msgstr "SEPC (all)"
+
+msgid "SEPC (nox)"
+msgstr "SEPC (nox)"
+
+msgid "The modification indices could not be computed, most likely because the model's information matrix is singular. This often indicates that the model is not identified (for example, with ordinal indicators combined with (near-)collinear predictors)."
+msgstr ""
+"Modifikationsindex kunde inte beräknas, sannolikt för att modellens "
+"informationsmatris är singulär. Detta tyder ofta på att modellen inte är "
+"identifierad (till exempel med ordinala indikatorer i kombination med nästan "
+"eller helt kolinjära prediktorer)."
+
+msgid "Sensitivity Analysis"
+msgstr "Känslighetsanalys"
+
+msgid "Sensitivity analysis using phantom variables to assess the robustness of path estimates to unmeasured confounding. Evaluates whether conclusions change when an unobserved common cause is introduced."
+msgstr ""
+"Känslighetsanalys med fantomvariabler för att bedöma stigskattningarnas "
+"robusthet mot omätta störfaktorer. Utvärderar om slutsatserna ändras när en "
+"oobserverad gemensam orsak införs."
+
+msgid "Summary of Sensitivity Analysis"
+msgstr "Sammanfattning av känslighetsanalysen"
+
+msgid "Summary of how path estimates and their significance change when phantom variables representing unmeasured confounders are introduced. P* denotes the p-value from the sensitivity model."
+msgstr ""
+"Sammanfattning av hur stigskattningar och deras signifikans ändras när "
+"fantomvariabler som representerar omätta störfaktorer införs. P* betecknar p-"
+"värdet från känslighetsmodellen."
+
+msgid "Path"
+msgstr "Stig"
+
+msgid "Standardized estimate"
+msgstr "Standardiserad skattning"
+
+msgid "Original model"
+msgstr "Ursprunglig modell"
+
+msgid "p*"
+msgstr "p*"
+
+msgid "Sensitivity model"
+msgstr "Känslighetsmodell"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Max"
+msgstr "Max"
+
+msgid "Please include at least one regression path in the model to perform a sensitivity analysis."
+msgstr ""
+"Inkludera minst en regressionsstig i modellen för att utföra en "
+"känslighetsanalys."
+
+msgid "Performing sensitivity analysis (model: %1$s, group: %2$s)"
+msgstr "Utför känslighetsanalys (modell: %1$s, grupp: %2$s)"
+
+msgid "Performing sensitivity analysis (model: %1$s)"
+msgstr "Utför känslighetsanalys (modell: %1$s)"
+
+msgid "Sensitivity Parameters That Led to a Change in Significance"
+msgstr "Känslighetsparametrar som ledde till ändrad signifikans"
+
+msgid "Phantom variable coefficients from sensitivity models where the statistical significance of a path changed compared to the original model."
+msgstr ""
+"Koefficienter för fantomvariabler från känslighetsmodeller där en stigs "
+"statistiska signifikans ändrades jämfört med den ursprungliga modellen."
+
+msgid "Sensitivity parameters"
+msgstr "Känslighetsparametrar"
+
+msgid "Summary of Sensitivity Parameters"
+msgstr "Sammanfattning av känslighetsparametrar"
+
+msgid "Summary statistics (mean, min, max) of the phantom variable coefficients across all sensitivity analyses, indicating the range of unmeasured confounding explored."
+msgstr ""
+"Sammanfattande mått (medelvärde, min, max) för fantomvariablernas "
+"koefficienter över alla känslighetsanalyser, som visar det undersökta "
+"området av omätta störfaktorer."
+
+msgid "Sensitivity parameter"
+msgstr "Känslighetsparameter"
+
+msgid "Path Diagram"
+msgstr "Stigdiagram"
+
+msgid "Graphical representation of the model showing latent variables (circles), observed variables (squares), and the paths between them."
+msgstr ""
+"Grafisk framställning av modellen med latenta variabler (cirklar), "
+"observerade variabler (kvadrater) och stigarna mellan dem."
+
+msgid "Satorra-Bentler"
+msgstr "Satorra–Bentler"
+
+msgid "Yuan-Bentler"
+msgstr "Yuan–Bentler"
+
+msgid "Yuan-Bentler Mplus"
+msgstr "Yuan–Bentler Mplus"
+
+msgid "mean and variance-adjusted"
+msgstr "medelvärdes- och variansjusterat"
+
+msgid "scaled and shifted"
+msgstr "skalat och förskjutet"
+
+msgid "bootstrap (Bollen-Stine)"
+msgstr "bootstrap (Bollen–Stine)"
+
+msgid "Browne residual based (ADF)"
+msgstr "Browne residualbaserad (ADF)"
+
+msgid "Browne residual based (NT)"
+msgstr "Browne residualbaserad (NT)"
+
+msgid "robust"
+msgstr "robusta"
+
+msgid "robust Huber-White"
+msgstr "robusta Huber–White"
+
+msgid "first-order"
+msgstr "av första ordningen"
+
+msgid "The data do not contain the variable %s."
+msgid_plural "The data do not contain the variables %s."
+msgstr[0] "Data innehåller inte variabeln %s."
+msgstr[1] "Data innehåller inte variablerna %s."
+
+msgid "%1$d case was excluded: %2$d with a missing moderator value and %3$d without any observed indicator."
+msgid_plural "%1$d cases were excluded: %2$d with a missing moderator value and %3$d without any observed indicator."
+msgstr[0] ""
+"%1$d observation uteslöts: %2$d med ett saknat moderatorvärde och %3$d utan "
+"någon observerad indikator."
+msgstr[1] ""
+"%1$d observationer uteslöts: %2$d med ett saknat moderatorvärde och %3$d "
+"utan någon observerad indikator."
+
+msgid "A level of the moderator '%1$s' without cases in the analysed sample was dropped: %2$s."
+msgid_plural "Levels of the moderator '%1$s' without cases in the analysed sample were dropped: %2$s."
+msgstr[0] ""
+"En nivå av moderatorn ”%1$s” utan observationer i det analyserade "
+"stickprovet togs bort: %2$s."
+msgstr[1] ""
+"Nivåer av moderatorn ”%1$s” utan observationer i det analyserade stickprovet "
+"togs bort: %2$s."
+
+msgid "The residual variance of %s is practically 0 (possibly a maximum at the boundary of the parameter space, a Heywood case, not verified for this model), and the information matrix is singular or unstable in that direction, so standard errors and tests are not available. The data may support no residual variance for this indicator, or the model may be misspecified."
+msgid_plural "The residual variances of %s are practically 0 (possibly maxima at the boundary of the parameter space, Heywood cases, not verified for this model), and the information matrix is singular or unstable in those directions, so standard errors and tests are not available. The data may support no residual variance for these indicators, or the model may be misspecified."
+msgstr[0] ""
+"Residualvariansen för %s är i praktiken 0 (möjligen ett maximum vid "
+"parameterrummets rand, ett Heywood-fall, ej verifierat för denna modell), "
+"och informationsmatrisen är singulär eller instabil i den riktningen. "
+"Medelfel och test är därför inte tillgängliga. Data kan stödja att "
+"indikatorn saknar residualvarians, eller så kan modellen vara "
+"felspecificerad."
+msgstr[1] ""
+"Residualvarianserna för %s är i praktiken 0 (möjligen maxima vid "
+"parameterrummets rand, Heywood-fall, ej verifierade för denna modell), och "
+"informationsmatrisen är singulär eller instabil i dessa riktningar. Medelfel "
+"och test är därför inte tillgängliga. Data kan stödja att indikatorerna "
+"saknar residualvarians, eller så kan modellen vara felspecificerad."
+
+msgid "Heywood case: the residual variance of %s is 0 at the maximum (at the boundary of the parameter space; verified with the likelihood at 0). Its parameters have no standard error, test or interval, and the other standard errors are conditional on this boundary. The data may support no residual variance for this indicator, or the model may be misspecified."
+msgid_plural "Heywood cases: the residual variances of %s are 0 at the maximum (at the boundary of the parameter space; verified with the likelihood at 0). Their parameters have no standard error, test or interval, and the other standard errors are conditional on this boundary. The data may support no residual variance for these indicators, or the model may be misspecified."
+msgstr[0] ""
+"Heywood-fall: residualvariansen för %s är 0 vid maximum (vid "
+"parameterrummets rand, verifierat med likelihooden vid 0). Dess parametrar "
+"saknar medelfel, test och intervall, och övriga medelfel är betingade på "
+"denna rand. Data kan stödja att indikatorn saknar residualvarians, eller så "
+"kan modellen vara felspecificerad."
+msgstr[1] ""
+"Heywood-fall: residualvarianserna för %s är 0 vid maximum (vid "
+"parameterrummets rand, verifierat med likelihooden vid 0). Deras parametrar "
+"saknar medelfel, test och intervall, och övriga medelfel är betingade på "
+"denna rand. Data kan stödja att indikatorerna saknar residualvarians, eller "
+"så kan modellen vara felspecificerad."
+
+msgid "Heywood case: the residual variance of %s is practically 0 (possibly at the boundary of the parameter space; not verified for this model). Its information is numerically unstable, so its parameters have no standard error, test or interval, and the other standard errors are conditional on these parameters held at their values. The data may support no residual variance for this indicator, or the model may be misspecified."
+msgid_plural "Heywood cases: the residual variances of %s are practically 0 (possibly at the boundary of the parameter space; not verified for this model). Their information is numerically unstable, so their parameters have no standard error, test or interval, and the other standard errors are conditional on these parameters held at their values. The data may support no residual variance for these indicators, or the model may be misspecified."
+msgstr[0] ""
+"Heywood-fall: residualvariansen för %s är i praktiken 0 (möjligen vid "
+"parameterrummets rand, ej verifierat för denna modell). Dess information är "
+"numeriskt instabil, så dess parametrar saknar medelfel, test och intervall. "
+"Övriga medelfel är betingade på att dessa parametrar hålls vid sina värden. "
+"Data kan stödja att indikatorn saknar residualvarians, eller så kan modellen "
+"vara felspecificerad."
+msgstr[1] ""
+"Heywood-fall: residualvarianserna för %s är i praktiken 0 (möjligen vid "
+"parameterrummets rand, ej verifierat för denna modell). Deras information är "
+"numeriskt instabil, så deras parametrar saknar medelfel, test och intervall. "
+"Övriga medelfel är betingade på att dessa parametrar hålls vid sina värden. "
+"Data kan stödja att indikatorerna saknar residualvarians, eller så kan "
+"modellen vara felspecificerad."
+
+msgid "Heywood case: the residual variance of %s is practically 0 (possibly at the boundary of the parameter space; not verified for this model). The standard errors and tests of its parameters may not be valid. The data may support no residual variance for this indicator, or the model may be misspecified."
+msgid_plural "Heywood cases: the residual variances of %s are practically 0 (possibly at the boundary of the parameter space; not verified for this model). The standard errors and tests of their parameters may not be valid. The data may support no residual variance for these indicators, or the model may be misspecified."
+msgstr[0] ""
+"Heywood-fall: residualvariansen för %s är i praktiken 0 (möjligen vid "
+"parameterrummets rand, ej verifierat för denna modell). Medelfel och test "
+"för dess parametrar kan vara ogiltiga. Data kan stödja att indikatorn saknar "
+"residualvarians, eller så kan modellen vara felspecificerad."
+msgstr[1] ""
+"Heywood-fall: residualvarianserna för %s är i praktiken 0 (möjligen vid "
+"parameterrummets rand, ej verifierat för denna modell). Medelfel och test "
+"för deras parametrar kan vara ogiltiga. Data kan stödja att indikatorerna "
+"saknar residualvarians, eller så kan modellen vara felspecificerad."
+
+msgid "The model log-likelihood was approximated using %1$d quadrature points per factor. The model was refitted %2$d time after the accuracy check."
+msgid_plural "The model log-likelihood was approximated using %1$d quadrature points per factor. The model was refitted %2$d times after the accuracy check."
+msgstr[0] ""
+"Modellens log-likelihood approximerades med %1$d kvadraturpunkter per "
+"faktor. Modellen anpassades om %2$d gång efter noggrannhetskontrollen."
+msgstr[1] ""
+"Modellens log-likelihood approximerades med %1$d kvadraturpunkter per "
+"faktor. Modellen anpassades om %2$d gånger efter noggrannhetskontrollen."
+
+msgid "The estimated sampling variance of %s is not positive or not finite; its standard error is not shown."
+msgid_plural "The estimated sampling variances of %s are not positive or not finite; their standard errors are not shown."
+msgstr[0] ""
+"Den skattade stickprovsvariansen för %s är inte positiv eller inte ändlig. "
+"Dess medelfel visas inte."
+msgstr[1] ""
+"De skattade stickprovsvarianserna för %s är inte positiva eller inte "
+"ändliga. Deras medelfel visas inte."
+
+msgid "%1$s has a Heywood case: the residual variance of %2$s is 0 at the maximum (at the boundary of the parameter space; verified). The test compares the models with this variance at 0, a data-selected event."
+msgid_plural "%1$s has Heywood cases: the residual variances of %2$s are 0 at the maximum (at the boundary of the parameter space; verified). The test compares the models with these variances at 0, a data-selected event."
+msgstr[0] ""
+"%1$s har ett Heywood-fall: residualvariansen för %2$s är 0 vid maximum (vid "
+"parameterrummets rand, verifierat). Testet jämför modellerna med denna "
+"varians vid 0, en händelse vald utifrån data."
+msgstr[1] ""
+"%1$s har Heywood-fall: residualvarianserna för %2$s är 0 vid maximum (vid "
+"parameterrummets rand, verifierat). Testet jämför modellerna med dessa "
+"varianser vid 0, en händelse vald utifrån data."
+
+msgid "%1$s has a Heywood case: the residual variance of %2$s is practically 0 (possibly at the boundary of the parameter space; not verified for this model). A test that involves this residual variance may not be valid."
+msgid_plural "%1$s has Heywood cases: the residual variances of %2$s are practically 0 (possibly at the boundary of the parameter space; not verified for this model). A test that involves these residual variances may not be valid."
+msgstr[0] ""
+"%1$s har ett Heywood-fall: residualvariansen för %2$s är i praktiken 0 "
+"(möjligen vid parameterrummets rand, ej verifierat för denna modell). Ett "
+"test som omfattar denna residualvarians kan vara ogiltigt."
+msgstr[1] ""
+"%1$s har Heywood-fall: residualvarianserna för %2$s är i praktiken 0 "
+"(möjligen vid parameterrummets rand, ej verifierat för denna modell). Ett "
+"test som omfattar dessa residualvarianser kan vara ogiltigt."
+
+msgid "Category of %1$s never observed in the analysed sample: %2$s. Its thresholds lie between the observed categories."
+msgid_plural "Categories of %1$s never observed in the analysed sample: %2$s. Its thresholds lie between the observed categories."
+msgstr[0] ""
+"Kategori för %1$s som aldrig observerats i det analyserade stickprovet: "
+"%2$s. Dess tröskelvärden ligger mellan de observerade kategorierna."
+msgstr[1] ""
+"Kategorier för %1$s som aldrig observerats i det analyserade stickprovet: "
+"%2$s. Deras tröskelvärden ligger mellan de observerade kategorierna."
+
+msgid "Category of %1$s with fewer than 5 responses (category: responses): %2$s. Its thresholds can be unstable."
+msgid_plural "Categories of %1$s with fewer than 5 responses (category: responses): %2$s. Their thresholds can be unstable."
+msgstr[0] ""
+"Kategori för %1$s med färre än 5 svar (kategori: svar): %2$s. Dess "
+"tröskelvärden kan vara instabila."
+msgstr[1] ""
+"Kategorier för %1$s med färre än 5 svar (kategori: svar): %2$s. Deras "
+"tröskelvärden kan vara instabila."
+
+msgid "Values of the moderator %s are missing."
+msgid_plural "Values of the moderators %s are missing."
+msgstr[0] "Värden för moderatorn %s saknas."
+msgstr[1] "Värden för moderatorerna %s saknas."
+
+msgid "The parameter does not depend on the moderator %s."
+msgid_plural "The parameter does not depend on the moderators %s."
+msgstr[0] "Parametern beror inte på moderatorn %s."
+msgstr[1] "Parametern beror inte på moderatorerna %s."
+
+msgid "No factor scores were saved: WLE scores need each indicator to load on one factor, and %s loads on several. Use EAP scores."
+msgid_plural "No factor scores were saved: WLE scores need each indicator to load on one factor, and %s load on several. Use EAP scores."
+msgstr[0] ""
+"Inga faktorpoäng sparades: WLE-poäng kräver att varje indikator laddar på en "
+"faktor, och indikatorn %s laddar på flera. Använd EAP-poäng."
+msgstr[1] ""
+"Inga faktorpoäng sparades: WLE-poäng kräver att varje indikator laddar på en "
+"faktor, och indikatorerna %s laddar på flera. Använd EAP-poäng."
+
+msgid "The factor scores cannot be saved: the data already contain a column named %s that was not created by this analysis. Change the column name prefix."
+msgid_plural "The factor scores cannot be saved: the data already contain columns named %s that were not created by this analysis. Change the column name prefix."
+msgstr[0] ""
+"Faktorpoängen kan inte sparas: data innehåller redan en kolumn med namnet %s "
+"som inte skapats av denna analys. Ändra prefixet för kolumnnamnet."
+msgstr[1] ""
+"Faktorpoängen kan inte sparas: data innehåller redan kolumner med namnen %s "
+"som inte skapats av denna analys. Ändra prefixet för kolumnnamnet."
+
+msgid "For %d case the WLE equation has several maxima; the one with the largest weighted likelihood is used."
+msgid_plural "For %d cases the WLE equation has several maxima; the one with the largest weighted likelihood is used."
+msgstr[0] ""
+"För %d observation har WLE-ekvationen flera maxima. Det med störst viktad "
+"likelihood används."
+msgstr[1] ""
+"För %d observationer har WLE-ekvationen flera maxima. Det med störst viktad "
+"likelihood används."
+
+msgid "%d case with a missing moderator value is in no group."
+msgid_plural "%d cases with a missing moderator value are in no group."
+msgstr[0] "%d observation med ett saknat moderatorvärde ingår inte i någon grupp."
+msgstr[1] ""
+"%d observationer med ett saknat moderatorvärde ingår inte i någon grupp."
+
+msgid "%d case with a missing indicator value is left out of its group (listwise deletion)."
+msgid_plural "%d cases with a missing indicator value are left out of their groups (listwise deletion)."
+msgstr[0] ""
+"%d observation med ett saknat indikatorvärde utelämnas från sin grupp "
+"(listvis uteslutning)."
+msgstr[1] ""
+"%d observationer med ett saknat indikatorvärde utelämnas från sina grupper "
+"(listvis uteslutning)."
