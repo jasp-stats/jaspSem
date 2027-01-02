@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.15.0\n"
 "POT-Creation-Date: 2027-01-02 02:40\n"
-"PO-Revision-Date: 2027-01-02 11:16+0000\n"
+"PO-Revision-Date: 2027-01-02 11:23+0000\n"
 "Last-Translator: 陳正昌 <chencc99@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/jasp/jaspsem-r/zh_Hant/>\n"
@@ -1898,64 +1898,67 @@ msgid "The setting of interaction term '%s' is invalid."
 msgstr "交互作用項「%s」的設定無效。"
 
 msgid "The interaction term '%s' does not refer to two assigned moderators."
-msgstr ""
+msgstr "交互作用項「%s」未對應至 2 個已指定的調節變項。"
 
 msgid ""
 "The interaction term '%s' is ambiguous: it can refer to more than one pair "
 "of moderators. Rename a moderator whose name contains ':'."
 msgstr ""
+"交互作用項「%s」的意義不明確：它可能對應至多組調節變項配對。請重新命名名稱中"
+"包含「:」的調節變項。"
 
 msgid "The interaction term '%s' is included more than once."
-msgstr ""
+msgstr "交互作用項「%s」重複納入。"
 
 msgid "The categorical indicator link must be logit or probit."
-msgstr ""
+msgstr "類別指標的連結函數必須為 logit 或 probit。"
 
-#, fuzzy
 msgid "The standard error choice is invalid."
-msgstr "%1$s 標準誤, %2$s 信賴區間"
+msgstr "標準誤選項無效。"
 
 msgid "The threshold spacing choice is invalid."
-msgstr ""
+msgstr "閾值間距選項無效。"
 
 msgid "The indicator preprocessing choice is invalid."
-msgstr ""
+msgstr "指標前處理選項無效。"
 
 msgid "Model %s: its moderation settings are missing."
-msgstr ""
+msgstr "模型 %s：缺少其調節設定。"
 
 msgid "Model %s: its moderation settings occur more than once."
-msgstr ""
+msgstr "模型 %s：其調節設定重複出現。"
 
 msgid ""
 "Residual correlation: choose a second indicator; until then no residual "
 "correlation is modelled."
-msgstr ""
+msgstr "殘差相關：請選擇第 2 個指標；在選擇之前，不會建立殘差相關模型。"
 
 msgid "Residual correlation: '%s' is not an indicator of the model."
-msgstr ""
+msgstr "殘差相關：「%s」不是模型的指標。"
 
 msgid ""
 "Residual correlation: choose two different indicators ('%s' is chosen twice)."
-msgstr ""
+msgstr "殘差相關：請選擇 2 個不同的指標（「%s」被選取了 2 次）。"
 
 msgid "Residual correlation: the sign must be positive or negative."
-msgstr ""
+msgstr "殘差相關：符號必須為正或負。"
 
 msgid "Model %1$s: unknown moderation settings '%2$s'."
-msgstr ""
+msgstr "模型 %1$s：未知的調節設定「%2$s」。"
 
 msgid "Model %1$s: the %2$s settings are missing or occur more than once."
-msgstr ""
+msgstr "模型 %1$s：缺少 %2$s 設定，或該設定重複出現。"
 
 msgid ""
 "Model %s: a factor correlation setting exists, but correlations can only be "
 "moderated with exactly two factors."
 msgstr ""
+"模型 %s：已設定因素相關係數，但只有在模型恰好包含 2 個因素時，才能對因素相關"
+"係數進行調節。"
 
 msgid ""
 "Model %1$s: the settings for the %2$s are missing or occur more than once."
-msgstr ""
+msgstr "模型 %1$s：缺少 %2$s 的設定，或該設定重複出現。"
 
 msgid ""
 "Residual variances are not defined for categorical indicators; the setting "
