@@ -2097,7 +2097,7 @@ msgid "%1$s was split at its quantiles (%2$s); group 1 has the lowest values."
 msgstr "%1$s 已依其分位數（%2$s）分割；第 1 組為最低的數值。"
 
 msgid "Because of tied values, %1$s forms %2$s instead of %3$s groups."
-msgstr ""
+msgstr "由於同值，%1$s 形成 %2$s 組而非 %3$s 組。"
 
 msgid ""
 "Each group's model includes the residual correlation of %1$s and %2$s, as "
