@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: jaspSem 0.15.0\n"
 "POT-Creation-Date: 2027-01-02 02:40\n"
-"PO-Revision-Date: 2026-12-27 03:51+0000\n"
+"PO-Revision-Date: 2027-01-02 11:16+0000\n"
 "Last-Translator: 陳正昌 <chencc99@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/jasp/jaspsem-r/zh_Hant/>\n"
@@ -436,7 +436,7 @@ msgstr "估計法為 %s。"
 msgid ""
 "FIML is unavailable for %s. Missing values were handled using two-stage "
 "estimation."
-msgstr ""
+msgstr "FIML 不適用於 %s。遺漏值已採用兩階段估計處理。"
 
 msgid ""
 "%1$s Not all bootstrap samples were successful: CI based on %2$.0f samples."
@@ -570,64 +570,64 @@ msgstr ""
 msgid ""
 "Indicator '%s' is assigned as a continuous (scale) variable, but its column "
 "is not numeric."
-msgstr ""
+msgstr "指標「%s」被指派為連續（尺度）變項，但其欄位不是數值。"
 
 msgid ""
 "Indicator '%s' is assigned as an ordinal variable, but its column is not "
 "categorical."
-msgstr ""
+msgstr "指標「%s」被指派為次序變項，但其欄位不是類別變項。"
 
 msgid "Indicator '%s' has no observed values."
-msgstr ""
+msgstr "指標「%s」沒有觀察值。"
 
 msgid "Moderator '%s' is a scale variable, but its column is not numeric."
-msgstr ""
+msgstr "調節變項「%s」是尺度變項，但其欄位不是數值。"
 
 msgid ""
 "Moderator '%s' is a nominal variable, but its column is not categorical."
-msgstr ""
+msgstr "調節變項「%s」是名義變項，但其欄位不是類別。"
 
 msgid ""
 "No cases remain after excluding cases with a missing moderator value and "
 "cases without any observed indicator."
-msgstr ""
+msgstr "排除調節變項值遺漏的個案以及沒有任何觀察指標的案件後，已無剩餘個案。"
 
 msgid "Indicator '%s' has no observed values in the analysed sample."
-msgstr ""
+msgstr "指標「%s」在分析樣本中沒有觀察值。"
 
 msgid ""
 "Indicator preprocessing applies to continuous indicators only; no continuous "
 "indicators are assigned, so it had no effect."
-msgstr ""
+msgstr "指標前處理僅適用於連續指標；目前未指派任何連續指標，因此前處理沒有作用。"
 
 msgid ""
 "Indicator '%s' has no variance in the analysed sample, so it cannot be z-"
 "standardized."
-msgstr ""
+msgstr "指標「%s」在分析樣本中沒有變異，因此無法進行 Z 標準化。"
 
 msgid "Continuous indicators were z-standardized on the analysed sample."
-msgstr ""
+msgstr "連續指標已依分析樣本進行 Z 標準化。"
 
 msgid "The moderator '%s' is constant in the analysed sample."
-msgstr ""
+msgstr "調節變項「%s」在分析樣本中為常數。"
 
 msgid ""
 "The moderator '%s' has fewer than two levels with cases in the analysed "
 "sample."
-msgstr ""
+msgstr "調節變項「%s」在分析樣本中少於兩個有個案的階層。"
 
 msgid ""
 "The squared and cubic terms of the binary moderator '%s' were not included: "
 "they are collinear with its linear term."
-msgstr ""
+msgstr "二元調節變項「%s」的平方項與立方項未被納入：它們與其線性項共線。"
 
 msgid ""
 "Squared and cubic terms are not defined for the nominal moderator '%s'; they "
 "were not included."
-msgstr ""
+msgstr "名義調節變項「%s」未定義平方項與立方項；這些項未被納入。"
 
 msgid "MoFIA reported a quadrature problem: %s"
-msgstr ""
+msgstr "MoFIA 回報求積問題：%s"
 
 msgid ""
 "Model %s could not be fitted: the distance between two adjacent thresholds "
@@ -635,15 +635,19 @@ msgid ""
 "spacing keeps the thresholds ordered; fewer moderator terms (squares, cubes, "
 "interactions) or merging sparse categories can also help."
 msgstr ""
+"模型 %s 無法配適：某指標的兩個相鄰閾值在某些調節變項數值下距離達到零。對數線"
+"性閾值間距可使閾值保持有序；減少調節項（平方項、立方項、交互作用）或合併稀疏"
+"類別也有幫助。"
 
 msgid ""
 "Model %s could not be fitted: the estimation did not reach a valid solution. "
 "The model may not be identified by these data; check the anchor indicators."
 msgstr ""
+"模型 %s 無法配適：估計未達到有效解。此模型可能無法由這些資料辨識；請檢查錨定"
+"指標。"
 
-#, fuzzy
 msgid "Model %1$s could not be fitted. MoFIA reported: %2$s"
-msgstr "無法計算模型評估：%s"
+msgstr "模型%1$s 無法配適。MoFIA 回報：%2$s"
 
 msgid ""
 "The residual variance of %s, an indicator of the residual correlation, is "
@@ -651,49 +655,57 @@ msgid ""
 "effect; refits from other starting values did not resolve this, so the "
 "solution is not a verified maximum. Standard errors and tests are not shown."
 msgstr ""
+"%s 的殘差變異數（該指標屬於殘差相關）對部分或所有個案而言實際上為 0，此時殘差"
+"相關沒有作用；以其他起始值重新配適並未解決此問題，因此此解不是經驗證的最大值"
+"。未顯示標準誤與檢定。"
 
 msgid ""
 "The model did not converge (Newton decrement %s). Standard errors and tests "
 "are not shown."
-msgstr ""
+msgstr "模型未收斂（Newton 減量 %s）。未顯示標準誤與檢定。"
 
 msgid ""
 "The solution is a saddle point, not a maximum. Standard errors and tests are "
 "not available."
-msgstr ""
+msgstr "此解為鞍點，而非最大值。無法取得標準誤與檢定。"
 
 msgid ""
 "The information matrix is singular, so standard errors and tests are not "
 "available. Separation can make it singular, e.g. when the group with the "
 "extreme responses is the reference level or the moderator is not coded 0/1."
 msgstr ""
+"訊息矩陣為奇異矩陣，因此無法取得標準誤與檢定。分離現象會使其奇異，例如當極端"
+"反應的組別為參照水準，或調節變項未以 0/1 編碼時。"
 
 msgid ""
 "The information matrix is singular: the model is not identified by these "
 "data. Standard errors and tests are not available. Check the anchor "
 "indicators."
 msgstr ""
+"訊息矩陣為奇異矩陣：此模型無法由這些資料辨識。無法取得標準誤與檢定。請檢查錨"
+"定指標。"
 
 msgid ""
 "A moderator is far from 0 relative to its spread (%s); this can make an "
 "identified model look singular. Recoding it, e.g. to 0/1, helps."
 msgstr ""
+"某個調節變項相對於其離散程度而言遠離 0（%s）；這可能使已辨識的模型看起來像是"
+"奇異。將其重新編碼（例如改為 0/1）會有幫助。"
 
 msgid ""
 "MoFIA reported the fit status '%s', which this version does not recognize. "
 "Standard errors and tests are not shown."
-msgstr ""
+msgstr "MoFIA 回報的配適狀態為「%s」，此版本無法辨識。未顯示標準誤與檢定。"
 
 msgid "The estimated factor correlation matrix is not positive definite."
-msgstr ""
+msgstr "估計的因素相關矩陣不是正定矩陣。"
 
-#, fuzzy
 msgid "%1$s (%2$s)"
-msgstr "J%1$sreskog 的 %2$s"
+msgstr ""
 
 #, fuzzy
 msgid "%1$s by %2$s"
-msgstr "J%1$sreskog 的 %2$s"
+msgstr "%1$s 乘以 %2$s"
 
 msgid ""
 "Separation (%s): in a group of cases, or along a moderator, all responses to "
@@ -701,31 +713,39 @@ msgid ""
 "thresholds or threshold shifts concerned have no finite estimate (they "
 "diverge)."
 msgstr ""
+"分離現象（%s）：在某個個案組別中，或沿著某個調節變項，該指標的所有反應皆落在"
+"其最低或最高類別，因此其相關閾值或閾值位移沒有有限估計值（會發散）。"
 
 msgid ""
 "Loadings that only these cases informed are not informed by the data (%s)."
-msgstr ""
+msgstr "僅由這些個案提供資訊的負荷量，無法由資料提供資訊（%s）。"
 
 msgid ""
 "Their standard errors, tests and intervals are not shown, and likelihood-"
 "ratio tests that involve this model are not available. Remove that "
 "moderation, or combine groups or categories."
 msgstr ""
+"其標準誤、檢定與區間未顯示，且涉及此模型的概似比檢定無法取得。請移除該調節，"
+"或合併組別或類別。"
 
 msgid "The coefficients of the MoFIA fit do not match its parameter table."
-msgstr ""
+msgstr "MoFIA 配適的係數與其參數表不相符。"
 
 msgid ""
 "The model log-likelihood was approximated using %d quadrature points per "
 "factor. The number of refits after the accuracy check could not be "
 "determined."
 msgstr ""
+"模型對數概似值係使用每個因素 %d 個求積點近似。精度檢核後重新配適的次數無法判"
+"定。"
 
 msgid ""
 "The quadrature check failed at its limit, so the estimates may miss the "
 "maximum; standard errors and tests are not shown. Very discriminating "
 "indicators can cause this."
 msgstr ""
+"求積檢核已達上限而失敗，因此估計值可能未達到最大值；未顯示標準誤與檢定。區辨"
+"力極高的指標可能造成此情形。"
 
 msgid ""
 "The quadrature check failed at its limit. The log-likelihood could not be "
@@ -733,6 +753,9 @@ msgid ""
 "estimates may therefore miss the maximum, so standard errors and tests are "
 "not shown. Very discriminating indicators can cause this."
 msgstr ""
+"求積檢核已達上限而失敗。無法以每個因素 %d 個求積點的中間規則評估對數概似值。"
+"因此估計值可能未達到最大值，故未顯示標準誤與檢定。區辨力極高的指標可能造成此"
+"情形。"
 
 msgid ""
 "The quadrature check failed at its limit. Using %1$d instead of %2$d "
@@ -741,6 +764,9 @@ msgid ""
 "maximum, so standard errors and tests are not shown. Very discriminating "
 "indicators can cause this."
 msgstr ""
+"求積檢核已達上限而失敗。每個因素使用 %1$d 個而非%2$d 個求積點，使總對數概似值"
+"的絕對變化量為 %3$s（允許上限為 0.005）。因此估計值可能未達到最大值，故未顯示"
+"標準誤與檢定。區辨力極高的指標可能造成此情形。"
 
 msgid ""
 "The quadrature check failed at its limit. Using %1$d instead of %2$d "
@@ -749,26 +775,31 @@ msgid ""
 "miss the maximum, so standard errors and tests are not shown. Very "
 "discriminating indicators can cause this."
 msgstr ""
+"求積檢核已達上限而失敗。每個因素使用 %1$d 個而非 %1$d 個求積點，使對數概似值"
+"跨個案加總的絕對變化量為 %3$s（允許上限為 0.005）。因此估計值可能未達到最大值"
+"，故未顯示標準誤與檢定。區辨力極高的指標可能造成此情形。"
 
-#, fuzzy
 msgid "Unknown standard error choice: %s"
-msgstr "標準誤為 %s。"
+msgstr "未知的標準誤選擇：%s"
 
 msgid ""
 "Standard errors with reduced information are not computed for a model with a "
 "residual variance at the boundary of the parameter space (see the Heywood "
 "note). The default (exact information) standard errors are available."
 msgstr ""
+"對於參數空間邊界上有殘差變異數的模型（見 Heywood 註記），不計算使用簡化資訊的"
+"標準誤。預設（精確資訊）標準誤可供使用。"
 
 msgid ""
 "Standard errors with reduced information are not available for this model, "
 "because the reduced information matrix is not positive definite. The default "
 "(exact information) standard errors are available."
 msgstr ""
+"此模型無法取得使用簡化資訊的標準誤，因為簡化資訊矩陣不是正定矩陣。預設（精確"
+"資訊）標準誤可供使用。"
 
-#, fuzzy
 msgid "Standard errors are not available for this model."
-msgstr "資料個數少於變數個數，您是以變異數-共變數矩陣為資料進行分析嗎？"
+msgstr "此模型無法取得標準誤。"
 
 msgid "n(par)"
 msgstr ""
@@ -786,60 +817,58 @@ msgid "SABIC"
 msgstr "樣本量調整 BIC"
 
 msgid "Compared with"
-msgstr ""
+msgstr "相較於"
 
 msgid "Scaling factor"
-msgstr ""
+msgstr "尺度因子"
 
-#, fuzzy
 msgid "Statistic"
-msgstr "檢定統計量"
+msgstr "統計量"
 
 msgid "Global Invariance Fit"
 msgstr "整體恆等性擬合"
 
 msgid "Fit in progress."
-msgstr ""
+msgstr "配適進行中。"
 
-#, fuzzy
 msgid "Waiting to fit."
-msgstr "沒有可列印的內容。"
+msgstr "等待配適。"
 
 msgid "Not fitted: check 'Start/Sync Analysis' to fit this model."
-msgstr ""
+msgstr "未配適：請勾選「開始 / 同步分析」以配適此模型。"
 
 #, fuzzy
 msgid "loadings"
 msgstr "因素負荷量"
 
 msgid "intercepts or thresholds"
-msgstr ""
+msgstr "截距或閾值"
 
-#, fuzzy
 msgid "residual variances"
 msgstr "殘差變異數"
 
-#, fuzzy
 msgid "factor means"
 msgstr "因素平均數"
 
-#, fuzzy
 msgid "factor variances"
 msgstr "因素變異數"
 
-#, fuzzy
 msgid "factor correlations"
-msgstr "因子相關 (Fisher z)"
+msgstr "因素相關"
 
 msgid ""
 "%1$s is not compared with %2$s: the models are not nested (%1$s has "
 "parameters that %2$s does not have)."
 msgstr ""
+"%1$s 未與 %2$s 進行比較：這些模型並非巢套模型（%1$s 包含 %2$s 所沒有的參數）"
+"。"
 
 msgid ""
 "%1$s is not compared with %2$s: the models are not nested, because %1$s "
 "moderates parameters that %2$s does not (%3$s)."
 msgstr ""
+"%1$s 未與 %2$s 進行比較：這些模型並非巢套模型，因為 %1$s 對 %2$s 所沒有的參數"
+"進行調節（%3$s）。"
 
 msgid ""
 "The Satorra-Bentler (2010) scaled test is used: in %1$s the residual "
@@ -847,17 +876,22 @@ msgid ""
 "correction of the 2001 version depends on whether the parameter at the bound "
 "is counted."
 msgstr ""
+"採用 Satorra-Bentler（2010）尺度化檢定：在 %1$s 中，殘差相關位於其界限（0），"
+"而在另一個模型中則否，且 2001 年版本的校正取決於位於界限上的參數是否計入。"
 
 msgid ""
 "The 2001 scaling factor was not positive; the strictly positive 2010 version "
 "is used."
-msgstr ""
+msgstr "2001 年版本的尺度因子不是正數；故採用嚴格為正的 2010 年版本。"
 
 msgid ""
 "Its scaling factor for %1$s is %2$s at the estimates of %3$s and %4$s at its "
 "own; a large difference means that %3$s fits much worse, and the 2010 test "
 "can then be very conservative."
 msgstr ""
+"在 %3$s 的估計值下，%1$s 的尺度校正因子為 %2$s；在其自身的估計值下則為 %4$s。"
+"兩者差異很大表示 %3$s 的模型適配度明顯較差，此時 2010 年的檢定可能會非常保守"
+"。"
 
 msgid ""
 "No p-value for the test against %s: both models have the same residual "
@@ -865,6 +899,9 @@ msgid ""
 "tested include parameters at that boundary, so the test is about the "
 "boundary itself, whose reference distribution is not established."
 msgstr ""
+"無法計算與 %s 比較之檢定的 p 值：兩個模型的殘差變異數均為 0（位於參數空間的邊"
+"界），且受檢定的參數包含位於該邊界的參數，因此此檢定實際上是針對參數空間的邊"
+"界進行檢定，而其參考分配尚未確立。"
 
 msgid ""
 "No p-value for the test against %s: the models differ in which residual "
@@ -872,29 +909,36 @@ msgid ""
 "verified, so the statistic is shown, but its reference distribution is not "
 "established when the boundary differs between the models."
 msgstr ""
+"沒有相對於 %s 的檢定 p 值：這兩個模型在哪些殘差變異數為 0（位於參數空間邊界）"
+"上有所不同。兩個最大值皆已驗證，因此顯示統計量，但當模型之間的邊界不同時，其"
+"參照分配尚未建立。"
 
 msgid "No scaled test is available: the 2010 scaling factor is not positive."
-msgstr ""
+msgstr "無法取得尺度化檢定：2010 年版本的尺度因子不是正數。"
 
 msgid ""
 "No scaled test is available: neither the 2001 nor the 2010 scaling factor is "
 "positive."
-msgstr ""
+msgstr "無法取得尺度化檢定：2001 年與 2010 年版本的尺度因子皆不是正數。"
 
 msgid ""
 "The test against %s is not available: a likelihood-ratio test needs the "
 "maximum of both models, and one of them has not converged."
 msgstr ""
+"無法取得相對於 %s 的檢定：概似比檢定需要兩個模型的最大值，而其中一個尚未收斂"
+"。"
 
 msgid ""
 "The test against %s is not available: one of the models was fitted without "
 "standard errors, so its maximum is not verified."
 msgstr ""
+"無法取得相對於 %s 的檢定：其中一個模型在未計算標準誤的情況下完成配適，因此其"
+"最大值未經驗證。"
 
 msgid ""
 "The test against %s is not available: one of the models has a parameter at "
 "its bound whose maximum is not verified."
-msgstr ""
+msgstr "無法取得相對於 %s 的檢定：其中一個模型有參數位於其界限，且其最大值未經驗證。"
 
 msgid ""
 "The test against %s is not available: in one of the models, the residual "
@@ -902,21 +946,27 @@ msgid ""
 "some or all cases, so its maximum is not verified (see 'Residual "
 "Correlation')."
 msgstr ""
+"無法取得相對於 %s 的檢定：在其中一個模型中，殘差相關所指指標的殘差變異數對部"
+"分或所有個案而言實際上為 0，因此其最大值未經驗證（見「殘差相關」）。"
 
 msgid ""
 "The test against %s is not available: one of the models has separation (some "
 "estimates diverge), so its likelihood has no finite maximum, and the "
 "supremum the fit approaches is not verified."
 msgstr ""
+"無法取得相對於 %s 的檢定：其中一個模型出現分離現象（部分估計值發散），因此其"
+"概似函數沒有有限最大值，且配適所趨近的上確界未經驗證。"
 
 msgid "The test against %1$s is not available. MoFIA reported: %2$s"
-msgstr ""
+msgstr "無法進行與 %1$s 比較的檢定。MoFIA 回報：%2$s"
 
 msgid ""
 "In %s the residual correlation is at its bound (0) and in the other model it "
 "is not; whether a model ends at the bound depends on the data, so the test "
 "is conditional on that event."
 msgstr ""
+"在 %s 中，殘差相關位於其界限（0），而在另一個模型中則否；模型是否落在界限上取"
+"決於資料，因此此檢定以此事件為條件。"
 
 msgid ""
 "In both models the residual correlation is at its bound (0), so the "
@@ -924,6 +974,8 @@ msgid ""
 "end at the bound depends on the data, so the test is conditional on that "
 "event."
 msgstr ""
+"兩個模型中的殘差相關皆位於其界限（0），因此此比較等同於不含殘差相關之模型的比"
+"較；模型是否落在界限上取決於資料，因此此檢定以該事件為條件。"
 
 msgid ""
 "The log-likelihoods for %1$s and %2$s were approximated using different "
@@ -931,115 +983,129 @@ msgid ""
 "likelihood by at most 0.005 at the fitted estimates. Changes of this size "
 "can shift Δ(−2LL) by up to 0.02."
 msgstr ""
+"%1$s 和 %2$s 的對數概似值是使用不同數量的數值積分點近似計算的。對於每個模型，"
+"在估計參數值下，採用更精細的積分規則所造成的對數概似值變動幅度最多為 0.005。"
+"此程度的變動可能使 Δ(−2LL) 最多產生 0.02 的變化。"
 
 msgid ""
 "Test of %1$s (fit0) against %2$s (fit1): MoFIA reported a quadrature "
 "problem: %3$s"
-msgstr ""
+msgstr "%1$s（fit0）與 %2$s（fit1）的檢定：MoFIA 回報數值積分問題：%3$s"
 
 msgid "Test of %1$s (fit0) against %2$s (fit1): MoFIA warning: %3$s"
-msgstr ""
+msgstr "%1$s（fit0）與 %2$s（fit1）的檢定：MoFIA 警告：%3$s"
 
 msgid "%1$s has separation (%2$s): some estimates diverge."
-msgstr ""
+msgstr "%1$s 存在完全分離現象（%2$s）：部分參數估計值發散。"
 
 msgid ""
 "%1$s has a large threshold shift that may diverge (%2$s): if its responses "
 "are separated, this test is not valid."
 msgstr ""
+"%1$s 的閾值偏移幅度過大，可能導致估計值發散（%2$s）：若其反應資料呈現分離現象"
+"，則此檢定無效。"
 
 msgid ""
 "With only continuous indicators, the model log-likelihood is calculated by "
 "integrating over the factors exactly, up to rounding."
-msgstr ""
+msgstr "若僅有連續指標，模型對數概似值係對因素精確積分而得（僅有捨入誤差）。"
 
 msgid ""
 "With only categorical indicators, the scalar and strict models are identical."
-msgstr ""
+msgstr "若僅有類別指標，Scalar 與 Strict 模型相同。"
 
 msgid ""
 "Δ(−2LL) is the difference in −2 log-likelihood. Test: likelihood-ratio test; "
 "Statistic = Δ(−2LL)."
-msgstr ""
+msgstr "Δ(−2LL) 為 −2 對數概似值的差異。檢定：概似比檢定；統計量 = Δ(−2LL)。"
 
 msgid ""
 "Δ(−2LL) is the difference in −2 log-likelihood. Test: Satorra-Bentler (2001) "
 "scaled likelihood-ratio test; Statistic = Δ(−2LL) / Scaling factor."
 msgstr ""
+"Δ(−2LL) 為 −2 對數概似值的差異。檢定：Satorra-Bentler（2001）尺度化概似比檢定"
+"；統計量 = Δ(−2LL)／尺度因子。"
 
 msgid ""
 "Continuous moderators were standardized on the analysed sample; their "
 "effects are per standard deviation."
-msgstr ""
+msgstr "連續調節變項已依分析樣本標準化；其效果以每標準差計。"
 
 msgid "%1$s: %2$s = 0 (reference group), %3$s = 1"
-msgstr ""
+msgstr "%1$s：%2$s = 0（參照組），%3$s = 1"
 
 msgid ""
 "Two-valued moderators are coded 0 for the lower value (the reference group: "
 "the baselines refer to it) and 1 for the higher value (%s)."
 msgstr ""
+"二值調節變項以較低值編碼為 0（參照組：基線值以它為準），較高值編碼為 1（%s）"
+"。"
 
 msgid ""
 "Estimates involving %1$s compare the group with %1$s = %2$s to the reference "
 "group (%1$s = %3$s)."
-msgstr ""
+msgstr "涉及 %1$s 的估計值，是比較 %1$s = %2$s 的組別與參照組（%1$s = %3$s）。"
 
-#, fuzzy
 msgid "%1$s: %2$s"
-msgstr "警告! %1$s: %2$s"
+msgstr "%1$s: %2$s"
 
 msgid "Nominal moderators are dummy-coded against the reference level (%s)."
-msgstr ""
+msgstr "名義調節變項以參照水準（%s）為基準進行虛擬編碼。"
 
 msgid ""
 "Residual correlation: both indicators must load on one factor only; '%s' "
 "loads on more than one factor."
-msgstr ""
+msgstr "殘差相關：兩個指標皆須僅負荷於一個因素；「%s」負荷於多個因素。"
 
 msgid ""
 "Residual correlation: both indicators must belong to the same factor ('%1$s' "
 "is in '%2$s', '%3$s' in '%4$s')."
 msgstr ""
+"殘差相關：2 個指標必須隸屬於同一個因素（「%1$s」隸屬於「%2$s」，「%3$s」隸屬"
+"於「%4$s」）。"
 
 msgid ""
 "Residual correlation of '%1$s' and '%2$s': '%3$s' needs at least two further "
 "indicators that load only on it (it has %4$d). The residual correlation is "
 "fitted only under this condition, which guarantees that it is identified."
 msgstr ""
+"「%1$s」與「%2$s」的殘差相關：%3$s 至少需要另外 2 個僅負荷於該因素的指標（目"
+"前有 %4$d 個）。只有符合此條件時，才會估計殘差相關，以確保模型具有可識別性。"
 
 msgid ""
 "Residual correlation of '%1$s' and '%2$s': no case answers both of them and "
 "two further indicators of '%3$s', so it cannot be estimated from these data."
 msgstr ""
+"「%1$s」與「%2$s」的殘差相關：沒有任何個案同時回答這 2 個指標及「%3$s」的另"
+"外 2 個指標，因此無法根據這些資料估計此殘差相關。"
 
 msgid ""
 "Residual correlation of '%1$s' and '%2$s': only %3$s cases answer both of "
 "them and two further indicators of '%4$s', so it is poorly determined by "
 "these data."
 msgstr ""
+"「%1$s」與「%2$s」的殘差相關：僅有 %3$s 個個案同時回答這 2 個指標及「%4$s」的"
+"另外 2 個指標，因此根據這些資料難以精確估計此殘差相關。"
 
-#, fuzzy
 msgid "Residual correlation: MoFIA reported: %s"
-msgstr "殘差相關"
+msgstr "殘差相關：MoFIA 回報：%s"
 
 msgid "Factor '%s' needs at least two indicators."
-msgstr ""
+msgstr "因素「%s」至少需要兩個指標。"
 
-#, fuzzy
 msgid "Model %1$s could not be set up. MoFIA reported: %2$s"
-msgstr "無法計算模型評估：%s"
+msgstr "無法建立模型 %1$s。MoFIA 回報：%2$s"
 
 msgid "Model %1$s is not identified. MoFIA reported: %2$s"
-msgstr ""
+msgstr "模型 %1$s 不具可識別性。MoFIA 回報：%2$s"
 
 msgid "Model %1$s: MoFIA reported an identification problem: %2$s"
-msgstr ""
+msgstr "模型 %1$s：MoFIA 回報模型可識別性問題：%2$s"
 
 msgid ""
 "Model %s: MoFIA excluded cases that the analysis had kept. Please report "
 "this problem."
-msgstr ""
+msgstr "模型 %s：MoFIA 排除了原分析中保留的個案。請回報此問題。"
 
 msgid ""
 "Model %1$s is not identified: factor '%2$s' has only two indicators, all "
@@ -1047,6 +1113,9 @@ msgid ""
 "indicators' residual variances depend on the moderators, so its loadings and "
 "residual variances cannot be told apart. Use at least three indicators."
 msgstr ""
+"模型 %1$s 不具可識別性：因素「%2$s」僅有 2 個指標，且皆為連續變項；其平均數、"
+"變異數、因素負荷量及指標的殘差變異數均不受調節變項影響，因此無法區分其因素負"
+"荷量與殘差變異數。請至少使用 3 個指標。"
 
 msgid ""
 "Model %1$s: factor '%2$s' has only two indicators. Its loadings are "
@@ -1054,6 +1123,9 @@ msgid ""
 "of its indicators' residual variances; estimates can be unstable. Check the "
 "fit status and the standard errors."
 msgstr ""
+"模型 %1$s：因素「%2$s」僅有 2 個指標。其因素負荷量僅能透過其平均數、變異數、"
+"因素負荷量或指標殘差變異數的調節作用來識別，因此估計結果可能不穩定。請檢查模"
+"型適配狀態及標準誤。"
 
 msgid ""
 "Model %1$s: factor '%2$s' has only two indicators and nothing about it "
@@ -1062,6 +1134,10 @@ msgid ""
 "indicators. Estimates can be unstable; check the fit status and the standard "
 "errors."
 msgstr ""
+"模型 %1$s：因素「%2$s」僅有 2 個指標，且沒有任何與該因素相關的參數受到調節變"
+"項影響。其因素負荷量僅能透過邏輯斯連結函數的曲線形狀來識別；若採用 Probit 連"
+"結函數，或 2 個指標皆為二元指標，則無法識別。估計結果可能不穩定，請檢查模型適"
+"配狀態及標準誤。"
 
 msgid ""
 "Model %1$s is not identified: the mean of factor '%2$s' and the intercepts "
@@ -1070,11 +1146,15 @@ msgid ""
 "thresholds. Keep at least one anchor indicator (leave its intercepts "
 "unchecked) or uncheck the factor mean."
 msgstr ""
+"模型 %1$s 不具可識別性：因素「%2$s」的平均數，以及其所有指標的截距或閾值，均"
+"受到調節變項（%3$s）的影響；因素平均數的變動會被指標截距或閾值的變動完全抵銷"
+"。請至少保留 1 個錨定指標（取消勾選其截距的調節選項），或取消勾選因素平均數的"
+"調節選項。"
 
 msgid ""
 "Moderating the loadings does not help here, because their products with "
 "these moderators are absorbed by the intercepts or thresholds."
-msgstr ""
+msgstr "在此調節負荷量沒有幫助，因為它們與這些調節變項的乘積會被截距或閾值吸收。"
 
 msgid ""
 "Model %1$s: the mean of factor '%2$s' and the intercepts or thresholds of "
@@ -1082,6 +1162,9 @@ msgid ""
 "only through the moderated loadings (only if those effects are not zero). "
 "Consider keeping an anchor indicator."
 msgstr ""
+"模型 %1$s：因素「%2$s」的平均數，以及其所有指標的截距或閾值，均受到調節變項"
+"（%3$s）的影響。因素平均數僅能透過受調節的因素負荷量來識別（且僅在這些調節效"
+"果不為 0 時才能識別）。建議考慮保留 1 個錨定指標。"
 
 msgid ""
 "Model %1$s is not identified: the variance of factor '%2$s' and the loadings "
@@ -1090,6 +1173,10 @@ msgid ""
 "anchor indicator (leave its loadings unchecked) or uncheck the factor "
 "variance."
 msgstr ""
+"模型 %1$s 不具可識別性：因素「%2$s」的變異數及其所有指標的因素負荷量，均受到"
+"二元調節變項（%3$s）的影響；因素變異數增加會被因素負荷量降低完全抵銷。請至少"
+"保留 1 個錨定指標（取消勾選其因素負荷量的調節選項），或取消勾選因素變異數的調"
+"節選項。"
 
 msgid ""
 "Model %1$s: the variance of factor '%2$s' and the loadings of all its "
@@ -1097,19 +1184,19 @@ msgid ""
 "through the functional form of the moderation (if at all). Consider keeping "
 "an anchor indicator."
 msgstr ""
+"模型 %1$s：因素「%2$s」的變異數及其所有指標的因素負荷量，均受到調節變項（%3$s"
+"）的影響。因素變異數僅能透過調節作用的函數形式來識別（且不一定能夠識別）。建"
+"議考慮保留 1 個錨定指標。"
 
 msgid "moderator terms not reported"
-msgstr ""
+msgstr "未報告的調節項"
 
-#, fuzzy
 msgid "means"
 msgstr "平均數"
 
-#, fuzzy
 msgid "intercepts"
 msgstr "截距"
 
-#, fuzzy
 msgid "variances"
 msgstr "變異數"
 
@@ -1119,6 +1206,9 @@ msgid ""
 "(leave the %5$s of another of its indicators unchecked) or uncheck the %4$s "
 "of one of them."
 msgstr ""
+"模型 %1$s：因素 %2$s 共用其錨定指標（%3$s），因此無法將它們的 %4$s 全部區分。"
+"請為其中 1 個因素增加 1 個錨定指標（取消勾選其另一個指標的 %5$s），或取消勾選"
+"其中 1 個因素的 %4$s。"
 
 msgid ""
 "Model %1$s: the factors %2$s share their anchor indicators (%3$s), so their "
@@ -1126,51 +1216,47 @@ msgid ""
 "factors an additional anchor (leave the %5$s of another of its indicators "
 "unchecked) or unchecking the %4$s of one of them."
 msgstr ""
+"模型 %1$s：因素 %2$s 共用其錨定指標（%3$s），因此可能難以或無法區分它們的 "
+"%4$s。建議為其中 1 個因素增加 1 個錨定指標（取消勾選其另一個指標的 %5$s），或"
+"取消勾選其中 1 個因素的 %4$s。"
 
 msgid "This concerns the moderators: %s."
-msgstr ""
+msgstr "這涉及下列調節變項：%s。"
 
-#, fuzzy
 msgid "Model Specification"
-msgstr "模型配適"
+msgstr "模型設定"
 
-#, fuzzy
 msgid "The model specification cannot be used"
-msgstr "無法擬合 %s 模型"
+msgstr "無法使用此模型設定"
 
 msgid "Data"
-msgstr ""
+msgstr "資料"
 
-#, fuzzy
 msgid "Residual correlation"
 msgstr "殘差相關"
 
-#, fuzzy
 msgid "Select at least one invariance model."
-msgstr "擬合恆等性模型"
+msgstr "請至少選擇 1 個測量恆等性模型。"
 
-#, fuzzy
 msgid "Fitting the %1$s model"
-msgstr "擬合恆等性模型"
+msgstr "正在配適 %1$s 模型"
 
-#, fuzzy
 msgid "Fitting invariance models"
-msgstr "擬合恆等性模型"
+msgstr "正在配適測量恆等性模型"
 
 msgid "MoFIA error: %s"
-msgstr ""
+msgstr "MoFIA 錯誤：%s"
 
 msgid "MoFIA warning: %s"
-msgstr ""
+msgstr "MoFIA 警告：%s"
 
-#, fuzzy
 msgid "Syntax"
-msgstr "模型的 Lavaan 程式碼"
+msgstr "語法"
 
 msgid ""
 "No code is shown: the moderation settings of this model are invalid (see the "
 "table 'Global Invariance Fit')."
-msgstr ""
+msgstr "未顯示程式碼：此模型的調節設定無效（請參閱「整體恆等性模型適配度」表格）。"
 
 msgid "Loadings"
 msgstr "因素負荷量"
@@ -1179,7 +1265,7 @@ msgid "Intercepts"
 msgstr "截距"
 
 msgid "Intercepts and Thresholds"
-msgstr ""
+msgstr "截距與閾值"
 
 msgid "Thresholds"
 msgstr "閾限"
@@ -1190,111 +1276,120 @@ msgstr "因素變異數"
 msgid "Factor Means"
 msgstr "因素平均數"
 
-#, fuzzy
 msgid "Factor Correlations"
-msgstr "因子相關 (Fisher z)"
+msgstr "因素相關"
 
 msgid "Factor"
 msgstr "因素"
 
 msgid "%s%% CI"
-msgstr ""
+msgstr "%s%% 信賴區間"
 
 msgid "Effect"
 msgstr "效果"
 
 msgid "SE"
-msgstr ""
+msgstr "標準誤（SE）"
 
 msgid ""
 "The estimated sampling variance of this parameter is negative or not finite; "
 "its standard error, test and interval are not shown."
-msgstr ""
+msgstr "此參數的估計抽樣變異數為負值或非有限值；未顯示其標準誤、檢定與區間。"
 
 msgid ""
 "Residual variances are not defined for categorical indicators; the model has "
 "no continuous indicators."
-msgstr ""
+msgstr "類別指標未定義殘差變異數；此模型沒有連續指標。"
 
 msgid "The model has one factor; there are no factor correlations."
-msgstr ""
+msgstr "此模型只有一個因素；沒有因素相關。"
 
 msgid "The model has no parameters of this type."
-msgstr ""
+msgstr "此模型沒有此類型的參數。"
 
 msgid "A positive shift lowers all thresholds of the indicator."
-msgstr ""
+msgstr "正向位移會降低該指標的所有閾值。"
 
 msgid "A positive shift lowers the average threshold of the indicator."
-msgstr ""
+msgstr "正向位移會降低該指標的平均閾值。"
 
 msgid ""
 "Spacing rows: the change in the distance between two adjacent thresholds per "
 "unit of the moderator term (per standard deviation for continuous "
 "moderators); a positive value widens the category between them."
 msgstr ""
+"間距列：每單位調節項（連續調節變項則為每標準差）使兩個相鄰閾值之間距離的變化"
+"；正值會加寬其間的類別。"
 
 msgid ""
 "Spacing rows show multiplicative ratios: the distance between two adjacent "
 "thresholds is multiplied by the ratio per unit of the moderator term (per "
 "standard deviation for continuous moderators); z and p test a ratio of 1."
 msgstr ""
+"間距列顯示乘性比值：兩個相鄰閾值之間的距離，會依每單位調節項（連續調節變項則"
+"為每標準差）的比值相乘；z 與 p 檢定比值是否為 1。"
 
 msgid ""
 "Baseline rows show the residual variance with its standard error and "
 "interval; no z or p is shown, because a test of a residual variance of 1 "
 "depends on the scale of the indicator."
 msgstr ""
+"基線列顯示殘差變異數及其標準誤與區間；不顯示 z 或 p，因為殘差變異數為 1 的檢"
+"定取決於指標的尺度。"
 
 msgid ""
 "Moderation rows show multiplicative ratios: the residual variance is "
 "multiplied by the ratio per unit of the moderator term (per standard "
 "deviation for continuous moderators); z and p test a ratio of 1."
 msgstr ""
+"調節列顯示乘性比值：殘差變異數會依每單位調節項（連續調節變項則為每標準差）的"
+"比值相乘；z 與 p 檢定比值是否為 1。"
 
 msgid "The baseline factor variance is fixed to 1 for identification."
-msgstr ""
+msgstr "為辨識起見，基線因素變異數固定為 1。"
 
 msgid ""
 "Moderation rows show multiplicative ratios: the factor variance is "
 "multiplied by the ratio per unit of the moderator term (per standard "
 "deviation for continuous moderators); z and p test a ratio of 1."
 msgstr ""
+"調節列顯示乘性比值：因素變異數會依每單位調節項（連續調節變項則為每標準差）的"
+"比值相乘；z 與 p 檢定比值是否為 1。"
 
 msgid "The baseline factor mean is fixed to 0 for identification."
-msgstr ""
+msgstr "為辨識起見，基線因素平均數固定為 0。"
 
 msgid ""
 "Rows marked (Fisher z) are on the Fisher-z scale. The row 'Baseline (r)' "
 "shows the baseline correlation r = tanh(z) and the transformed Fisher-z "
 "interval."
 msgstr ""
+"標示為（Fisher z）的列位於 Fisher-z 尺度。列「基線（r）」顯示基線相關 r = "
+"tanh(z) 及轉換後的 Fisher-z 區間。"
 
 msgid "Parameters of a type this version does not display were omitted: %s."
-msgstr ""
+msgstr "此版本不顯示之某類型的參數已被省略：%s。"
 
 msgid "Baseline"
 msgstr "基準線"
 
-#, fuzzy
 msgid "Threshold (%1$s | %2$s)"
-msgstr "閾限"
+msgstr "閾值（%1$s | %2$s）"
 
 msgid "Shift: %s"
-msgstr ""
+msgstr "位移：%s"
 
 msgid "Spacing for category %1$s: %2$s (ratio)"
-msgstr ""
+msgstr "類別 %1$s 的間距：%2$s（比率）"
 
 msgid "Spacing for category %1$s: %2$s"
-msgstr ""
+msgstr "類別 %1$s 的間距：%2$s"
 
 msgid "%s (ratio)"
-msgstr ""
+msgstr "%s（比率）"
 
-#, fuzzy
 msgid "Group %s"
-msgstr "組別"
+msgstr "組別 %s"
 
 msgid ""
 "The residual variance in this group is not a parameter of the model: in the "
@@ -1302,18 +1397,17 @@ msgid ""
 "baseline and the ratio cannot express it. Its estimate, standard error and "
 "interval come from the model with that variance at 0."
 msgstr ""
+"此組的殘差變異數不是模型的參數：在另一組中它為 0（位於參數空間邊界），因此基"
+"線與比值無法表達它。其估計值、標準誤與區間來自將該變異數設為 0 的模型。"
 
-#, fuzzy
 msgid "Baseline (Fisher z)"
-msgstr "因子相關 (Fisher z)"
+msgstr "基線（Fisher z）"
 
-#, fuzzy
 msgid "Baseline (r)"
-msgstr "基準線"
+msgstr "基線（r）"
 
-#, fuzzy
 msgid "%s (Fisher z)"
-msgstr "Fisher z"
+msgstr "%s (Fisher z)"
 
 msgid ""
 "Separation: in a group of cases, or along a moderator, all responses to this "
@@ -1321,6 +1415,9 @@ msgid ""
 "has no finite estimate (it diverges). The value shown is where the "
 "estimation stopped; its standard error, test and interval are not shown."
 msgstr ""
+"分離現象：在某個個案組別中，或沿著某個調節變項，此指標的所有反應皆落在其最低"
+"或最高類別，因此此參數沒有有限估計值（會發散）。顯示的值為估計停止之處；未顯"
+"示其標準誤、檢定與區間。"
 
 msgid ""
 "Separation: only the cases whose responses to this indicator are all in one "
@@ -1328,9 +1425,11 @@ msgid ""
 "The value shown is arbitrary; its standard error, test and interval are not "
 "shown."
 msgstr ""
+"分離現象：僅有對該指標的反應全落在同一類別的個案，提供了此負荷量參數的資訊，"
+"因此資料無法決定它。顯示的值是任意的；未顯示其標準誤、檢定與區間。"
 
 msgid "all cases"
-msgstr ""
+msgstr "所有個案"
 
 msgid ""
 "Heywood case: the residual variance of this indicator is 0 at the maximum "
@@ -1339,6 +1438,9 @@ msgid ""
 "parameter has no standard error, test or interval. The data may support no "
 "residual variance for this indicator, or the model may be misspecified."
 msgstr ""
+"Heywood 個案：此指標的殘差變異數在 %s 的最大值處為 0（位於參數空間邊界；已以 "
+"0 處的概似值驗證）。顯示的值為其極限（無窮大比值則留空）；此參數沒有標準誤、"
+"檢定或區間。資料可能不支持此指標有殘差變異數，或模型可能設定錯誤。"
 
 msgid ""
 "Heywood case: the residual variance of this indicator is practically 0 for "
@@ -1347,6 +1449,9 @@ msgid ""
 "no standard error, test or interval. The data may support no residual "
 "variance for this indicator, or the model may be misspecified."
 msgstr ""
+"Heywood 個案：此指標的殘差變異數對 %s 而言實際上為 0（可能位於參數空間邊界；"
+"未針對此模型驗證），且其資訊在數值上不穩定，因此此參數沒有標準誤、檢定或區間"
+"。資料可能不支持此指標有殘差變異數，或模型可能設定錯誤。"
 
 msgid ""
 "Heywood case: the residual variance of this indicator is practically 0 for "
@@ -1355,6 +1460,9 @@ msgid ""
 "valid. The data may support no residual variance for this indicator, or the "
 "model may be misspecified."
 msgstr ""
+"Heywood 個案：此指標的殘差變異數對 %s 而言實際上為 0（可能位於參數空間邊界；"
+"未針對此模型驗證）。此參數的標準誤、檢定與區間可能無效。資料可能不支持此指標"
+"有殘差變異數，或模型可能設定錯誤。"
 
 msgid ""
 "Large threshold shift: the thresholds of this indicator shift by %1$s %2$s "
@@ -1363,251 +1471,249 @@ msgid ""
 "this effect diverges and its test and interval are not valid; check the "
 "indicator's responses across the moderator."
 msgstr ""
+"大幅閾值位移：此指標的閾值在作答該指標的個案之間位移了 %1$s %2$s 個單位，因此"
+"其反應機率對某些個案而言實際上為 0 或 1。若其反應在該處出現分離，此效果會發散"
+"，且其檢定與區間無效；請檢查該指標在調節變項各水準下的反應。"
 
 msgid ""
 "The plot refers to the indicator '%s', which is not assigned to any factor."
-msgstr ""
+msgstr "此圖所指的指標「%s」未指派給任何因素。"
 
 msgid "Residual variances are not defined for the categorical indicator '%s'."
-msgstr ""
+msgstr "類別指標「%s」未定義殘差變異數。"
 
 msgid ""
 "The plot refers to the factor title '%s', which more than one factor has. "
 "Give the factors distinct titles to plot them."
-msgstr ""
+msgstr "此圖所指的因素標題「%s」為多個因素所共用。請為因素設定不同的標題以便繪製。"
 
 msgid "The plot refers to the factor '%s', which does not exist."
-msgstr ""
+msgstr "此圖所指的因素「%s」不存在。"
 
 msgid ""
 "Factor correlations can be plotted with exactly two factors; with more "
 "factors they are constant."
-msgstr ""
+msgstr "僅有恰兩個因素時才能繪製因素相關；因素多於兩個時，相關為常數。"
 
 msgid ""
 "The plot refers to the factor pair '%1$s', which does not match the current "
 "factors ('%2$s')."
-msgstr ""
+msgstr "此圖所對應的因素配對為「%1$s」，與目前的因素（「%2$s」）不一致。"
 
 msgid "The plot setting '%1$s' / '%2$s' is not known."
-msgstr ""
+msgstr "未知的繪圖設定「%1$s」 / 「%2$s」。"
 
 msgid ""
 "The plot moderator '%s' is ambiguous: it can refer to more than one pair of "
 "moderators."
-msgstr ""
+msgstr "圖形調節變項「%s」不明確：它可能指涉多於一對調節變項。"
 
 msgid ""
 "The plot moderator '%s' is an interaction term that is not included in the "
 "model."
-msgstr ""
+msgstr "圖形調節變項「%s」是未納入模型的交互作用項。"
 
 msgid "The plot moderator '%s' is not a moderator of the model."
-msgstr ""
+msgstr "圖形調節變項「%s」不是該模型的調節變項。"
 
 msgid "Select a moderator for the plot."
-msgstr ""
+msgstr "請為圖形選取一個調節變項。"
 
 msgid ""
 "An interaction term can only be plotted with the other moderator field "
 "empty: it then shows its first moderator on the x-axis and lines for the "
 "second. Select either the interaction term or two moderators."
 msgstr ""
+"交互作用項僅能在另一個調節變項欄位留空時繪製：此時會將其第一個調節變項置於橫"
+"軸，並以線條表示第二個。請選取交互作用項或兩個調節變項其中之一。"
 
 msgid ""
 "The interaction term %1$s is shown with %2$s on the x-axis and lines for "
 "%3$s."
-msgstr ""
+msgstr "交互作用項 %1$s 以 %2$s 為 X 軸，並以 %3$s 繪製不同的線條。"
 
 msgid ""
 "The moderator '%s' is selected twice; select a different second moderator or "
 "leave it empty."
-msgstr ""
+msgstr "調節變項「%s」被選取兩次；請選取不同的第二個調節變項或將其留空。"
 
 msgid "The moderator design of this model cannot be evaluated for plotting."
-msgstr ""
+msgstr "此模型的調節變項設計無法評估以進行繪圖。"
 
 msgid ""
 "The moderator columns of the plot grid do not match the model's columns."
-msgstr ""
+msgstr "繪圖格點中的調節變項欄位與模型的欄位不相符。"
 
 msgid "The moderator '%s' is not part of the model's design."
-msgstr ""
+msgstr "調節變項「%s」不屬於該模型的設計。"
 
 msgid "The moderator '%s' has a type that cannot be plotted."
-msgstr ""
+msgstr "調節變項「%s」的類型無法繪製。"
 
 msgid "Mean − 1 SD (%s)"
-msgstr ""
+msgstr "平均數 − 1 個標準差（%s）"
 
-#, fuzzy
 msgid "Mean (%s)"
-msgstr "平均數"
+msgstr "平均數（%s）"
 
 msgid "Mean + 1 SD (%s)"
-msgstr ""
+msgstr "平均數 + 1 個標準差（%s）"
 
 msgid "%1$s at its mean (%2$s)"
-msgstr ""
+msgstr "%1$s 取其平均數（%2$s）"
 
 msgid "%1$s = %2$s (reference group)"
-msgstr ""
+msgstr "%1$s = %2$s（參照組）"
 
 msgid "%1$s at its reference level (%2$s)"
-msgstr ""
+msgstr "%1$s 取其參照水準（%2$s）"
 
 msgid "Threshold %1$d (%2$s | %3$s)"
-msgstr ""
+msgstr "閾值 %1$d（%2$s | %3$s）"
 
 msgid "%1$s (factor %2$d)"
-msgstr ""
+msgstr "%1$s（因素 %2$d）"
 
 msgid "The indicator is not part of this model."
-msgstr ""
+msgstr "此指標不屬於此模型。"
 
 msgid "The factor is not part of this model."
-msgstr ""
+msgstr "此因素不屬於此模型。"
 
 msgid "The factor pair is not part of this model."
-msgstr ""
+msgstr "此因素配對不屬於此模型。"
 
 msgid "The plotted parameter was not found in the model's parameters."
-msgstr ""
+msgstr "在模型的參數中找不到所繪製的參數。"
 
 msgid "%1$s (%2$d)"
 msgstr ""
 
 msgid "Other moderators: %s."
-msgstr ""
+msgstr "其他調節變項：%s。"
 
-#, fuzzy
 msgid "Loading"
-msgstr "因素負荷量"
+msgstr "負荷量"
 
 msgid "Effective threshold (%s scale)"
-msgstr ""
+msgstr "有效閾值（%s 尺度）"
 
-#, fuzzy
 msgid "Residual variance"
 msgstr "殘差變異數"
 
-#, fuzzy
 msgid "Factor variance"
 msgstr "因素變異數"
 
-#, fuzzy
 msgid "Factor mean"
 msgstr "因素平均數"
 
-#, fuzzy
 msgid "Factor correlation (r)"
-msgstr "因子相關 (Fisher z)"
+msgstr "因素相關（r）"
 
 msgid "Factor variances"
 msgstr "因素變異數"
 
-#, fuzzy
 msgid "Factor means"
 msgstr "因素平均數"
 
-#, fuzzy
 msgid "Factor correlation"
-msgstr "因子相關 (Fisher z)"
+msgstr "因素相關"
 
 msgid "Parameter Plots"
 msgstr "參數圖"
 
-#, fuzzy
 msgid "The plot could not be drawn: %s"
-msgstr "無法擬合 %s 模型"
+msgstr "無法繪製圖形：%s"
 
 msgid "Model %s is not enabled."
-msgstr ""
+msgstr "模型 %s 未啟用。"
 
 msgid ""
 "Model %s is refused and has no estimates; the reason is shown in the table "
 "'Global Invariance Fit'."
-msgstr ""
+msgstr "模型 %s 被拒絕且沒有估計值；原因顯示於「全域恆等性配適」表中。"
 
 msgid "Model %s has not been fitted. Check 'Sync Analysis'."
-msgstr ""
+msgstr "模型 %s 尚未配適。請勾選「同步分析」。"
 
 msgid "Model %s has no estimates."
-msgstr ""
+msgstr "模型 %s 沒有估計值。"
 
 msgid "Pointwise %1$s%% confidence bands."
-msgstr ""
+msgstr "逐點 %1$s%% 信賴帶。"
 
 msgid "The band is computed on the log scale and exponentiated."
-msgstr ""
+msgstr "信賴帶是在對數尺度上計算後，再經指數轉換所得。"
 
 msgid ""
 "The band is computed on the Fisher-z scale and transformed to the "
 "correlation scale."
-msgstr ""
+msgstr "信賴帶是在 Fisher-z 尺度上計算後，再轉換至相關尺度。"
 
 msgid ""
 "Where the estimated sampling variance of the curve is negative or not "
 "finite, no band is shown."
-msgstr ""
+msgstr "若曲線的估計抽樣變異數為負值或非有限值，則不顯示信賴帶。"
 
 msgid ""
 "Separation: where the curve involves a parameter without a finite estimate "
 "(it diverges), no band is shown."
-msgstr ""
+msgstr "分離現象：若曲線涉及沒有有限估計值的參數（會發散），則不顯示信賴帶。"
 
 msgid ""
 "Separation: where the curve involves a loading parameter that the data do "
 "not inform, no band is shown."
-msgstr ""
+msgstr "分離現象：若曲線涉及資料未提供資訊的負荷量參數，則不顯示信賴帶。"
 
 msgid ""
 "Heywood case: where the curve involves a residual-variance parameter at the "
 "boundary of the parameter space, which has no standard error, no band is "
 "shown."
 msgstr ""
+"Heywood 個案：若曲線涉及位於參數空間邊界且沒有標準誤的殘差變異數參數，則不顯"
+"示信賴帶。"
 
 msgid ""
 "Heywood case: the curve involves a residual variance that is practically 0 "
 "(possibly at the boundary of the parameter space, not verified); its band "
 "may not be valid."
 msgstr ""
+"Heywood 個案：此曲線涉及實際上為 0 的殘差變異數（可能位於參數空間邊界，未經驗"
+"證）；其信賴帶可能無效。"
 
 msgid ""
 "Large threshold shift: the curve involves an effect that may diverge (see "
 "the parameter tables); its band may not be valid."
-msgstr ""
+msgstr "大幅閾值位移：此曲線涉及可能發散的效果（見參數表）；其信賴帶可能無效。"
 
 msgid "The curve is shown without a confidence band."
-msgstr ""
+msgstr "此曲線未附信賴帶顯示。"
 
 msgid "This parameter is not moderated in model %s; the curve is constant."
-msgstr ""
+msgstr "此參數在模型 %s 中未受調節；曲線為常數。"
 
 msgid ""
 "In model %s, this parameter does not depend on the plotted moderators; the "
 "curve is constant."
-msgstr ""
+msgstr "在模型 %s 中，此參數不取決於所繪製的調節變項；曲線為常數。"
 
 msgid "Threshold"
 msgstr "閾限"
 
-#, fuzzy
 msgid "Residual Correlation"
 msgstr "殘差相關"
 
-#, fuzzy
 msgid "Indicators"
 msgstr "指標"
 
 msgid "Sign"
-msgstr ""
+msgstr "符號"
 
 msgid "Negative"
-msgstr ""
+msgstr "負"
 
 msgid "Positive"
-msgstr ""
+msgstr "正"
 
 msgid ""
 "Not verified as a maximum: the residual variance of %1$s, an indicator of "
@@ -1615,6 +1721,9 @@ msgid ""
 "correlation has no effect, and refits from other starting values did not "
 "resolve this. Comparisons with this model are not available."
 msgstr ""
+"未驗證為最大值：此配對的指標 %1$s 的殘差變異數對部分或所有個案而言實際上為 0"
+"，此時殘差相關沒有作用，且以其他起始值重新配適並未解決此問題。無法與此模型進"
+"行比較。"
 
 msgid ""
 "The correlation of the two indicators' residuals (for an ordinal indicator, "
@@ -1622,6 +1731,9 @@ msgid ""
 "is part of each model's definition, not a hypothesis the model tests, so it "
 "is reported without standard error, test or interval."
 msgstr ""
+"兩個指標殘差（次序指標則為其潛在反應殘差）在給定因素與調節變項下的相關。此相"
+"關屬於每個模型定義的一部分，而非模型所檢定的假設，因此報告時不附標準誤、檢定"
+"或區間。"
 
 msgid ""
 "At its bound (0): the data show no dependence in the chosen direction. There "
@@ -1629,83 +1741,85 @@ msgid ""
 "at 0 by sampling variation. At the bound the model equals the model without "
 "the pair."
 msgstr ""
+"位於其界限（0）：資料在所選方向上未顯示依賴。可能是依賴很小、符號相反，或存在"
+"微小依賴但因抽樣變異而落在 0。位於界限時，此模型等同於不含該配對的模型。"
 
 msgid ""
 "At its bound (0), but this solution is not verified as a maximum, so "
 "comparisons with this model are not available."
-msgstr ""
+msgstr "位於其界限（0），但此解未經驗證為最大值，因此無法與此模型進行比較。"
 
 msgid ""
 "Poorly determined by these data: its internal standard error exceeds 0.10."
-msgstr ""
+msgstr "受這些資料決定不佳：其內部標準誤超過 0.10。"
 
 msgid ""
 "The model did not reach a verified maximum (see 'Global Invariance Fit'); "
 "the estimate is shown for information only."
-msgstr ""
+msgstr "模型未達到經驗證的最大值（見「全域恆等性配適」）；估計值僅供參考。"
 
 msgid ""
 "No estimate: the model was not fitted or not accepted (see 'Global "
 "Invariance Fit')."
-msgstr ""
+msgstr "無估計值：模型未配適或未被接受（見「全域恆等性配適」）。"
 
 msgid "The factor scores do not match the analysed cases."
-msgstr ""
+msgstr "因素分數與分析個案不相符。"
 
 msgid ""
 "No factor scores were saved: WLE scores are not available for a model with a "
 "residual correlation. Use EAP scores."
-msgstr ""
+msgstr "未儲存任何因素分數：含殘差相關的模型無法取得 WLE 分數。請使用 EAP 分數。"
 
-#, fuzzy
 msgid "Factor Scores"
-msgstr "指標得分"
+msgstr "因素分數"
 
 msgid "Column"
-msgstr ""
+msgstr "欄"
 
-#, fuzzy
 msgid "Standard error column"
-msgstr "標準誤為 %s。"
+msgstr "標準誤欄"
 
 msgid "Cases with a score"
-msgstr ""
+msgstr "有分數的個案數"
 
 msgid "Cases without a score"
-msgstr ""
+msgstr "無分數的個案數"
 
 msgid ""
 "No factor scores were saved: select an enabled model for the factor scores."
-msgstr ""
+msgstr "未儲存任何因素分數：請為因素分數選取一個已啟用的模型。"
 
 msgid ""
 "No factor scores were saved: model %s is refused; the reason is shown in the "
 "table 'Global Invariance Fit'."
-msgstr ""
+msgstr "未儲存任何因素分數：模型 %s 被拒絕；原因顯示於「全域恆等性配適」表中。"
 
 msgid "No factor scores were saved: model %s has not been fitted."
-msgstr ""
+msgstr "未儲存任何因素分數：模型 %s 尚未配適。"
 
 msgid ""
 "No factor scores were saved: model %s did not converge to a usable solution."
-msgstr ""
+msgstr "未儲存任何因素分數：模型 %s 未收斂至可用的解。"
 
 msgid ""
 "The factor scores cannot be saved: two columns would get the same name (%s). "
 "Check the factor titles and the standard error postfix."
-msgstr ""
+msgstr "無法儲存因素分數：將有兩欄取得相同名稱（%s）。請檢查因素標題與標準誤後綴。"
 
 msgid "No factor scores were saved: MoFIA could not compute them (%s)."
-msgstr ""
+msgstr "未儲存任何因素分數：MoFIA 無法計算它們（%s）。"
 
 msgid ""
 "Expected a posteriori (EAP) factor scores of model %s, saved to the data. "
 "The scores include the moderated factor means and variances; their posterior "
 "standard deviations do not include parameter uncertainty."
 msgstr ""
+"模型 %s 的後驗期望（EAP）因素分數，已儲存至資料。分數包含經調節的因素平均數與"
+"變異數；其後驗標準差未包含參數不確定性。"
 
 msgid "The standard error of a score is its posterior standard deviation."
-msgstr ""
+msgstr "分數的標準誤為其後驗標準差。"
 
 msgid ""
 "Weighted likelihood estimates (WLE) of the factors of model %s, saved to the "
@@ -1714,72 +1828,74 @@ msgid ""
 "moderator value 0 (the mean of standardized moderators, the reference level "
 "of nominal ones)."
 msgstr ""
+"模型 %s 的因素加權概似估計（WLE），已儲存至資料。其使用每個個案經調節的指標參"
+"數，但不使用經調節的因素平均數與變異數，且位於調節變項值為 0 時的因素尺度上（"
+"標準化調節變項的平均數、名義調節變項的參照水準）。"
 
 msgid ""
 "The standard error of a WLE score is 1/√I, with I the test information at "
 "the score; this large-sample approximation is poor with few indicators or "
 "extreme response patterns."
 msgstr ""
+"WLE 分數的標準誤為 1/√I，其中 I 為該分數處的測驗訊息；此大樣本近似在指標很少"
+"或反應型態極端時表現不佳。"
 
 msgid ""
 "Analysed cases without a score on a factor have no observed indicator of "
 "that factor, or no WLE was found for them."
-msgstr ""
+msgstr "分析個案中對某因素無分數者，係因該因素沒有觀察到的指標，或找不到其 WLE。"
 
 msgid ""
 "Cases excluded from the analysis (a missing moderator value or no observed "
 "indicator) have no score."
-msgstr ""
+msgstr "被排除於分析之外的個案（調節變項值遺漏或無觀察指標）沒有分數。"
 
 msgid "Configural"
-msgstr ""
+msgstr "樣態恆等性"
 
 msgid "Metric"
 msgstr "量尺"
 
 msgid "Scalar"
-msgstr ""
+msgstr "截距恆等性"
 
-#, fuzzy
 msgid "Strict"
-msgstr "量尺"
+msgstr "嚴格恆等性"
 
 msgid "Custom"
-msgstr ""
+msgstr "自訂"
 
-#, fuzzy
 msgid "threshold spacing"
-msgstr "閾限"
+msgstr "閾值間距"
 
-#, fuzzy
 msgid "factor correlation"
-msgstr "因子相關 (Fisher z)"
+msgstr "因素相關"
 
 msgid "The indicator types of factor '%s' do not match its indicators."
-msgstr ""
+msgstr "因素「%s」的指標類型與其指標不一致。"
 
 msgid "Indicator '%s' is assigned with different types to different factors."
-msgstr ""
+msgstr "指標「%s」在不同因素中被指定為不同類型。"
 
 msgid ""
 "Indicator '%1$s' has type '%2$s'; only scale (continuous) and ordinal "
 "(categorical) indicators are supported."
-msgstr ""
+msgstr "指標「%1$s」的類型為「%2$s」；僅支援尺度（連續）與次序（類別）指標。"
 
 msgid "The moderator types do not match the moderators."
-msgstr ""
+msgstr "調節變項的類型與調節變項不一致。"
 
 msgid "Moderator '%s' must be a scale or nominal variable."
-msgstr ""
+msgstr "調節變項「%s」必須為尺度或名義變項。"
 
 msgid "The squared/cubic settings of moderator '%s' are invalid."
-msgstr ""
+msgstr "調節變項「%s」的平方 / 立方設定無效。"
 
 msgid "Variable '%s' cannot be both an indicator and a moderator."
-msgstr ""
+msgstr "變項「%s」不能同時作為指標與調節變項。"
 
 msgid "The setting of interaction term '%s' is invalid."
-msgstr ""
+msgstr "交互作用項「%s」的設定無效。"
 
 msgid "The interaction term '%s' does not refer to two assigned moderators."
 msgstr ""
